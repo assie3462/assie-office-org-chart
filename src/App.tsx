@@ -146,19 +146,19 @@ export default function App() {
             <div className="space-y-1.5 text-xs text-slate-200">
               <div className="flex items-center justify-between gap-4">
                 <span>🤖 グルグルさん</span>
-                <span className="text-emerald-300 font-mono text-[11px]">Free AI Supporter</span>
+                <span className="text-emerald-300 font-mono text-[11px]">アプリ構築・開発支援</span>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <span>⚡ Replit</span>
-                <span className="text-indigo-300 font-mono text-[11px]">Infrastructure</span>
+                <span className="text-indigo-300 font-mono text-[11px]">アプリケーション開発・実行環境の支援</span>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <span>🎨 Adobe Firefly</span>
-                <span className="text-amber-300 font-mono text-[11px]">Creative Support</span>
+                <span className="text-amber-300 font-mono text-[11px]">画像・ビジュアル制作支援</span>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <span>💻 Codex</span>
-                <span className="text-cyan-300 font-mono text-[11px]">Code Support</span>
+                <span className="text-cyan-300 font-mono text-[11px]">コード作成・開発支援</span>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <span>🐙 GitHub</span>

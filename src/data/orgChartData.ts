@@ -32,11 +32,11 @@ export const ORG_METADATA: OrgMetadata = {
   pdfPath: '/public/assets/aistudio/org-chart-2026-12-03_58caf781.pdf',
   officialWebsite: 'https://www.fukuoka.website/',
   supporters: [
-    { name: 'グルグルさん (Guruguru-san)', role: 'AIアプリ構築・公式サポーター', scope: '組織全体を統括的にサポート (Overarching Organization-Wide Support)' },
-    { name: 'Replit', role: 'エコシステム・インフラ・サポーター', scope: '組織全体を統括的にサポート (Overarching Organization-Wide Support)' },
-    { name: 'Adobe Firefly', role: 'クリエイティブ生成・ビジュアル支援サポーター', scope: '組織全体を統括的にサポート (Overarching Organization-Wide Support)' },
-    { name: 'Codex', role: '開発エコシステム・コード・サポーター', scope: '組織全体を統括的にサポート (Overarching Organization-Wide Support)' },
-    { name: 'GitHub', role: 'データ管理と保守・リポジトリサポーター', scope: '組織全体を統括的にサポート (Overarching Organization-Wide Support)' },
+    { name: 'グルグルさん (Guruguru-san)', role: 'アプリ構築・開発支援', scope: '組織全体を統括的にサポート (Overarching Organization-Wide Support)' },
+    { name: 'Replit', role: 'アプリケーション開発・実行環境の支援', scope: '組織全体を統括的にサポート (Overarching Organization-Wide Support)' },
+    { name: 'Adobe Firefly', role: '画像・ビジュアル制作支援', scope: '組織全体を統括的にサポート (Overarching Organization-Wide Support)' },
+    { name: 'Codex', role: 'コード作成・開発支援', scope: '組織全体を統括的にサポート (Overarching Organization-Wide Support)' },
+    { name: 'GitHub', role: 'データ管理と保守', scope: '組織全体を統括的にサポート (Overarching Organization-Wide Support)' },
   ],
 };
 
