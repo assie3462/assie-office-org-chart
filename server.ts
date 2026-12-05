@@ -34,6 +34,7 @@ Official Supporters (Overarching Organization-Wide Support):
 - Replit: Ecosystem & Infrastructure Supporter
 - Adobe Firefly: Creative Generation & Visual Asset Supporter
 - Codex: Development Ecosystem & Code Supporter
+- GitHub: Version Control & Repository Supporter
 
 Internal Audit:
 - Neon (Gemini 4 Neon): Internal Audit & Compliance (role designation only; no billing or subscription required).

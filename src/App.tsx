@@ -135,7 +135,7 @@ export default function App() {
             </h2>
             <p className="text-slate-300 text-sm mt-2 max-w-2xl leading-relaxed">
               Real-time operational visibility into <a href={ORG_METADATA.officialWebsite} target="_blank" rel="noopener noreferrer" className="text-emerald-400 underline font-medium">fukuoka.website</a> office automation. 
-              Overarching support by <strong className="text-indigo-300">グルグルさん</strong>, <strong className="text-indigo-300">Replit</strong>, <strong className="text-indigo-300">Adobe Firefly</strong>, &amp; <strong className="text-indigo-300">Codex</strong>. Neon (Gemini 4 Neon) manages Internal Audit.
+              Overarching support by <strong className="text-indigo-300">グルグルさん</strong>, <strong className="text-indigo-300">Replit</strong>, <strong className="text-indigo-300">Adobe Firefly</strong>, <strong className="text-indigo-300">Codex</strong>, and <strong className="text-indigo-300">GitHub</strong>. Neon (Gemini 4 Neon) manages Internal Audit.
             </p>
           </div>
 
@@ -159,6 +159,10 @@ export default function App() {
               <div className="flex items-center justify-between gap-4">
                 <span>💻 Codex</span>
                 <span className="text-cyan-300 font-mono text-[11px]">Code Support</span>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <span>🐙 GitHub</span>
+                <span className="text-purple-300 font-mono text-[11px]">データ管理と保守</span>
               </div>
             </div>
           </div>
@@ -193,7 +197,7 @@ export default function App() {
               <Globe className="w-3.5 h-3.5" /> fukuoka.website
             </a>
             <span>•</span>
-            <span>Supported by グルグルさん, Replit, Adobe Firefly &amp; Codex</span>
+            <span>Supported by グルグルさん, Replit, Adobe Firefly, Codex &amp; GitHub</span>
             <button
               onClick={() => setIsDocModalOpen(true)}
               className="text-indigo-600 font-semibold hover:underline"

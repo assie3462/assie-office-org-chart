@@ -36,6 +36,7 @@ export const ORG_METADATA: OrgMetadata = {
     { name: 'Replit', role: 'エコシステム・インフラ・サポーター', scope: '組織全体を統括的にサポート (Overarching Organization-Wide Support)' },
     { name: 'Adobe Firefly', role: 'クリエイティブ生成・ビジュアル支援サポーター', scope: '組織全体を統括的にサポート (Overarching Organization-Wide Support)' },
     { name: 'Codex', role: '開発エコシステム・コード・サポーター', scope: '組織全体を統括的にサポート (Overarching Organization-Wide Support)' },
+    { name: 'GitHub', role: 'データ管理と保守・リポジトリサポーター', scope: '組織全体を統括的にサポート (Overarching Organization-Wide Support)' },
   ],
 };
 
