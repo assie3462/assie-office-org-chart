@@ -1,0 +1,8 @@
+{
+  "name": "ASSIE Office Org Chart",
+  "description": "Interactive command center and organizational chart for ASSIE Productions - Fukuoka (Project Universal Jennifer) featuring AI agents, human leadership, and two-tier gate workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
