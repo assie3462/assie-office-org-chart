@@ -1,0 +1,28 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Office Org Chart",
+  "version": "0.1.0",
+  "identifier": "jp.fukuoka.officeorgchart",
+  "build": {
+    "frontendDist": "../../../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Office Org Chart",
+        "width": 1360,
+        "height": 900,
+        "minWidth": 900,
+        "minHeight": 650,
+        "center": true
+      }
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["all"],
+    "shortDescription": "ASSIE OFFICE organization and AI workflow console",
+    "category": "Business"
+  }
+}

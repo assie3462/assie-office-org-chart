@@ -77,7 +77,8 @@ export const AgentDelegationPanel: React.FC = () => {
     setLoading(true);
 
     try {
-      const res = await fetch('/api/agent-task', {
+      const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+      const res = await fetch(`${apiBaseUrl}/api/agent-task`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

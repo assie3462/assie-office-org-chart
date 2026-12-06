@@ -33,7 +33,7 @@ export default function App() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-lg font-bold font-display tracking-tight text-slate-900">
-                  ASSIE Office Org Chart
+                  Office Org Chart
                 </h1>
                 <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase tracking-wider">
                   Fukuoka
