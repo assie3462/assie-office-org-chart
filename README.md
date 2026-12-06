@@ -1,4 +1,4 @@
-# ASSIE Office Org Chart
+# Office Org Chart
 
 ASSIE OFFICE | assie, Productions - Fukuoka .
 Project Universal Jennifer
@@ -9,7 +9,7 @@ Google AI Studio Buildを利用して開発された、ASSIE OFFICEの組織管�
 
 ## 🌐 プロジェクト概要
 
-ASSIE Office Org Chart は、ASSIE OFFICEに所属するAIメンバーとサポーターの役割を可視化し、各AIへの業務委任、承認ゲート、タスク履歴、成果物管理を一元化することを目的としています。
+Office Org Chart は、ASSIE OFFICEに所属するAIメンバーとサポーターの役割を可視化し、各AIへの業務委任、承認ゲート、タスク履歴、成果物管理を一元化することを目的としています。
 
 単なる組織図ではなく、複数のAIがそれぞれの専門性を活かしながら連携するための指令・管理基盤です。
 
@@ -196,7 +196,7 @@ ASSIE OFFICEが大切にしているのは、単なる自動化や効率化で�
 
 ## 📌 プロジェクトの位置づけ
 
-ASSIE Office Org Chart は、ASSIE OFFICEの組織運営とAI統合を支えるプロジェクトです。
+Office Org Chart は、ASSIE OFFICEの組織運営とAI統合を支えるプロジェクトです。
 
 Project Universal Jenniferの構想のもと、人間と複数のAIが協力し、それぞれの役割を果たしながら、一つの組織として機能することを目指します。
 
@@ -206,3 +206,32 @@ assie, Productions - Fukuoka .
 Project Universal Jennifer
 
 Human and AI. One team. One purpose.
+
+## ネイティブアプリと自動ビルド
+
+表示名は **Office Org Chart**、アプリバージョンは **0.1** です。デスクトップは Tauri、Android／iOS は Capacitor で、Web ソースを `dist/` にビルドして各アプリへ同梱します。
+
+GitHub Actions の `Build Office Org Chart apps` は、`main` への push、pull request、`app-v*` タグ、手動実行で次を作成します。
+
+- Windows x64 のインストーラー
+- macOS Apple Silicon／Intel のアプリ
+- Linux x64 の AppImage／deb など
+- Android の debug APK（テスト配布用）
+- iOS の未署名 `.app` バンドル（zip）
+
+iOS のインストール可能な `.ipa` を作るには Apple Developer の証明書と provisioning profile が必要です。署名情報は GitHub Actions Secrets に設定してから追加の署名手順を有効にしてください。Apple の署名なしの iOS zip は実機へインストールできません。Android の debug APK は Play ストア公開用ではありません。
+
+AI Studio の公開実行URLは認証リダイレクトを返すため、アプリには埋め込まず、GitHub のソースから画面を同梱します。AI Q&A と Agent Delegation はサーバーAPIが必要です。API を用意した後、GitHub Actions の Variables に `VITE_API_BASE_URL` を設定してください。APIサーバー側では `.env.example` の `APP_CORS_ORIGINS` に Tauri／Capacitor のオリジンを設定し、`GEMINI_API_KEY` はサーバーのSecretsだけに置きます。CORSの許可だけではAPI認証にならないため、公開・配布前にAPI認証とレート制限も実装してください。API URLを空にしたまま作ったアプリでは、AI対話機能は応答しません。
+
+### 手動ビルド
+
+リポジトリのルートで Web ソースをビルドします。
+
+```sh
+npm install
+npm run build
+```
+
+Windows、macOS、Linux は Rust と Tauri の各 OS 前提条件が必要です。Android は Java 21 と Android SDK、iOS は macOS と Xcode 27 が必要です。初回のプラットフォームプロジェクト生成と各 OS のビルドコマンドは `.github/workflows/build-apps.yml` を参照してください。
+
+GitHub Actions で署名済み iOS `.ipa` も作る場合は、Actions Secrets に `IOS_CERTIFICATE_P12_BASE64`、`IOS_CERTIFICATE_PASSWORD`、`IOS_PROVISIONING_PROFILE_BASE64`、`IOS_TEAM_ID`、`IOS_SIGNING_CERTIFICATE` を登録します。これらを設定しない場合は未署名アプリの zip のみ作成します。
