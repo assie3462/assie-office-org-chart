@@ -1,0 +1,9 @@
+{
+  "name": "Office Org Chart",
+  "short_name": "Org Chart",
+  "description": "［ assie, Productions - Fukuoka . ］組織図・業務自動化・動画制作・権限管理アプリ",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a"
+}
