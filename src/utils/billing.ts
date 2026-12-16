@@ -148,6 +148,19 @@ export function getPlanLabel(planTier: PlanTier): string {
   return planTier === 'paid' ? '有料プラン' : '無料プラン';
 }
 
+export function formatAccountRoleSummary(
+  globalRole: WorkspaceRole | undefined,
+  workspaceRole: WorkspaceRole | undefined
+): string {
+  if (globalRole === 'admin') {
+    return 'システム管理者';
+  }
+  if (workspaceRole === 'admin') {
+    return 'WS管理者（一般ユーザー）';
+  }
+  return getRoleLabel(resolveEffectiveRole(globalRole, workspaceRole));
+}
+
 const VALID_ROLE_TYPES: OrgMember['roleType'][] = [
   'leadership',
   'planning',

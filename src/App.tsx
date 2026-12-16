@@ -19,6 +19,7 @@ import { ORG_METADATA, ORG_MEMBERS, type OrgMember } from './data/orgChartData';
 import { auth } from './lib/firebase';
 import {
   adminProcessUpgradeRequest,
+  adminUpdateSupportTicket,
   adminUpdateUserRoleAndPlan,
   createAdditionalWorkspace,
   createWorkspaceInvite,
@@ -33,8 +34,10 @@ import {
   saveAllWebLeadsToCloud,
   saveOrgMemberToCloud,
   saveWebLeadToCloud,
+  submitSupportTicket,
   submitUpgradeRequest,
   subscribeAdminDirectory,
+  subscribeMySupportTickets,
   subscribeMyUpgradeRequests,
   subscribeUserProfile,
   subscribeWorkspaceState,
@@ -45,6 +48,7 @@ import {
 import type {
   AuditLog,
   PlanTier,
+  SupportTicket,
   UpgradeRequest,
   UserMembership,
   UserProfile,
@@ -57,6 +61,7 @@ import type {
 import {
   canAddOrgNode,
   canRolePerform,
+  formatAccountRoleSummary,
   getPlanLabel,
   getRoleLabel,
   getSeatLimitForPlan,
@@ -132,8 +137,10 @@ function AppShell() {
   const [invites, setInvites] = useState<WorkspaceInvite[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [myUpgradeRequests, setMyUpgradeRequests] = useState<UpgradeRequest[]>([]);
+  const [mySupportTickets, setMySupportTickets] = useState<SupportTicket[]>([]);
   const [adminUsers, setAdminUsers] = useState<UserProfile[]>([]);
   const [adminUpgradeRequests, setAdminUpgradeRequests] = useState<UpgradeRequest[]>([]);
+  const [adminSupportTickets, setAdminSupportTickets] = useState<SupportTicket[]>([]);
   const [isSavingCloud, setIsSavingCloud] = useState(false);
   const [cloudMessage, setCloudMessage] = useState<string | null>(null);
   const [cloudError, setCloudError] = useState<string | null>(null);
@@ -174,8 +181,10 @@ function AppShell() {
         setInvites([]);
         setAuditLogs([]);
         setMyUpgradeRequests([]);
+        setMySupportTickets([]);
         setAdminUsers([]);
         setAdminUpgradeRequests([]);
+        setAdminSupportTickets([]);
         setMembers(ORG_MEMBERS);
         setLeads(loadLocalLeads());
       }
@@ -219,45 +228,64 @@ function AppShell() {
       }
     );
 
+    const unsubMyTickets = subscribeMySupportTickets(
+      user.uid,
+      (tickets) => {
+        if (!cancelled) setMySupportTickets(tickets);
+      },
+      (err) => {
+        if (!cancelled) setCloudError(err.message);
+      }
+    );
+
     return () => {
       cancelled = true;
       unsubProfile();
       unsubMyRequests();
+      unsubMyTickets();
     };
   }, [authReady, user]);
 
   const accessRecord = user ? accessList.find((a) => a.uid === user.uid) : undefined;
   const memRecord = user ? memberships.find((m) => m.workspaceId === activeWorkspaceId) : undefined;
+  const workspaceRole: WorkspaceRole = !user
+    ? 'viewer'
+    : accessRecord?.role || memRecord?.role || 'viewer';
   const currentRole: WorkspaceRole = !user
     ? 'viewer'
-    : resolveEffectiveRole(
-        userProfile?.role,
-        accessRecord?.role || memRecord?.role
-      );
+    : resolveEffectiveRole(userProfile?.role, workspaceRole);
 
-  const isAdminViewer = Boolean(
-    user && user.emailVerified && currentRole === 'admin'
+  const isGlobalAdmin = Boolean(
+    user && user.emailVerified && userProfile?.role === 'admin'
+  );
+
+  const isWorkspaceAdmin = Boolean(
+    user &&
+      user.emailVerified &&
+      (userProfile?.role === 'admin' || accessRecord?.role === 'admin')
   );
 
   useEffect(() => {
-    if (!authReady || !user || !user.emailVerified || !isAdminViewer) {
+    if (!authReady || !user || !user.emailVerified || !isGlobalAdmin) {
       setAdminUsers([]);
       setAdminUpgradeRequests([]);
+      setAdminSupportTickets([]);
       return;
     }
 
     const unsub = subscribeAdminDirectory(
       (users) => setAdminUsers(users),
       (reqs) => setAdminUpgradeRequests(reqs),
+      (tickets) => setAdminSupportTickets(tickets),
       (err) => setCloudError(err.message)
     );
     return unsub;
-  }, [authReady, user, isAdminViewer]);
+  }, [authReady, user, isGlobalAdmin]);
 
   useEffect(() => {
     if (!authReady || !user || !user.emailVerified || !activeWorkspaceId) return;
 
-    const unsub = subscribeWorkspaceState(activeWorkspaceId, isAdminViewer, {
+    const unsub = subscribeWorkspaceState(activeWorkspaceId, isWorkspaceAdmin, {
       onWorkspace: (ws) => {
         setWorkspace(ws);
       },
@@ -280,7 +308,7 @@ function AppShell() {
     });
 
     return unsub;
-  }, [authReady, user, activeWorkspaceId, isAdminViewer]);
+  }, [authReady, user, activeWorkspaceId, isWorkspaceAdmin]);
 
   const planTier: PlanTier = resolveEffectivePlanTier(userProfile?.planTier, workspace?.planTier);
   const seatLimit =
@@ -531,7 +559,7 @@ function AppShell() {
               {user ? <Cloud className="w-3.5 h-3.5 text-emerald-600" /> : <LogIn className="w-3.5 h-3.5 text-indigo-600" />}
               <span>
                 {user
-                  ? `${getRoleLabel(currentRole)} · ${getPlanLabel(planTier)}`
+                  ? `${formatAccountRoleSummary(userProfile?.role, workspaceRole)} · ${getPlanLabel(planTier)}`
                   : 'ログイン'}
               </span>
             </button>
@@ -706,6 +734,8 @@ function AppShell() {
             memberships={memberships}
             activeWorkspaceId={activeWorkspaceId}
             currentRole={currentRole}
+            workspaceRole={workspaceRole}
+            isGlobalAdmin={isGlobalAdmin}
             effectivePlanTier={planTier}
             members={members}
             cloudMemberCount={cloudIds.size}
@@ -713,12 +743,15 @@ function AppShell() {
             invites={invites}
             auditLogs={auditLogs}
             myUpgradeRequests={myUpgradeRequests}
+            mySupportTickets={mySupportTickets}
             adminUsers={adminUsers}
             adminUpgradeRequests={adminUpgradeRequests}
+            adminSupportTickets={adminSupportTickets}
             isSavingCloud={isSavingCloud}
             cloudMessage={cloudMessage}
             cloudError={cloudError}
             onOpenAuth={() => setIsAuthModalOpen(true)}
+            onOpenLegal={(tab) => setLegalModalTab(tab)}
             onSwitchWorkspace={(wsId) => {
               setActiveWorkspaceId(wsId);
               setMembers(ORG_MEMBERS);
@@ -792,13 +825,14 @@ function AppShell() {
               setActiveWorkspaceId(membership.workspaceId);
               setCloudMessage(`「${membership.workspaceName}」へ参加しました。`);
             }}
-            onSubmitUpgradeRequest={async (orgName, note) => {
+            onSubmitUpgradeRequest={async (orgName, note, agreedToTerms) => {
               if (!user || !activeWorkspaceId) return;
               await submitUpgradeRequest(
                 activeWorkspaceId,
                 workspace?.name || 'ASSIE Productions - Fukuoka',
                 orgName,
                 note,
+                agreedToTerms,
                 user
               );
             }}
@@ -823,6 +857,11 @@ function AppShell() {
                   ? `「${req.organizationName}」の有料申込を承認し、有料フラグをONにしました。`
                   : `「${req.organizationName}」の申込を見送りに更新しました。`
               );
+            }}
+            onAdminUpdateSupportTicket={async (ticket, nextStatus, effectiveDateNote) => {
+              if (!user) return;
+              await adminUpdateSupportTicket(ticket, nextStatus, effectiveDateNote, user.uid);
+              setCloudMessage(`受付番号「${ticket.ticketNumber}」の対応状況を更新しました。`);
             }}
           />
         )}
@@ -889,6 +928,15 @@ function AppShell() {
         isOpen={legalModalTab !== null}
         initialTab={legalModalTab || 'terms'}
         onClose={() => setLegalModalTab(null)}
+        user={user}
+        mySupportTickets={mySupportTickets}
+        onSubmitSupportTicket={async (category, subject, message) => {
+          if (!user || !user.emailVerified) {
+            throw new Error('メール確認済みアカウントでのログインが必要です。');
+          }
+          return submitSupportTicket(category, subject, message, user);
+        }}
+        onOpenAuth={() => setIsAuthModalOpen(true)}
       />
     </div>
   );

@@ -4,6 +4,7 @@ import {
   canAddOrgNode,
   canRolePerform,
   canUsePaidFeature,
+  formatAccountRoleSummary,
   getPlanLabel,
   getRoleLabel,
   getSeatLimitForPlan,
@@ -91,4 +92,14 @@ test('Japanese labels map cleanly', () => {
   assert.equal(getRoleLabel('viewer'), '閲覧者');
   assert.equal(getPlanLabel('free'), '無料プラン');
   assert.equal(getPlanLabel('paid'), '有料プラン');
+});
+
+test('formatAccountRoleSummary clearly separates global admin from workspace-only admin', () => {
+  assert.equal(formatAccountRoleSummary('admin', 'viewer'), 'システム管理者');
+  assert.equal(formatAccountRoleSummary('admin', 'admin'), 'システム管理者');
+  assert.equal(formatAccountRoleSummary('viewer', 'admin'), 'WS管理者（一般ユーザー）');
+  assert.equal(formatAccountRoleSummary('editor', 'admin'), 'WS管理者（一般ユーザー）');
+  assert.equal(formatAccountRoleSummary('viewer', 'editor'), '編集者');
+  assert.equal(formatAccountRoleSummary('viewer', 'viewer'), '閲覧者');
+  assert.equal(formatAccountRoleSummary(undefined, undefined), '閲覧者');
 });

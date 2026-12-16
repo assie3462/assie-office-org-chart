@@ -247,6 +247,23 @@
           "type": "string",
           "enum": ["pending", "approved", "rejected"]
         },
+        "agreedToTerms": {
+          "type": "boolean"
+        },
+        "termsVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "privacyVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "agreedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
         "reviewedBy": {
           "type": "string",
           "maxLength": 128
@@ -260,7 +277,7 @@
           "format": "date-time"
         }
       },
-      "required": ["id", "uid", "email", "displayName", "workspaceId", "workspaceName", "organizationName", "note", "status", "createdAt", "updatedAt"]
+      "required": ["id", "uid", "email", "displayName", "workspaceId", "workspaceName", "organizationName", "note", "status", "agreedToTerms", "termsVersion", "privacyVersion", "agreedAt", "createdAt", "updatedAt"]
     },
     "OrgMemberDoc": {
       "title": "OrgMemberDoc",
@@ -436,6 +453,75 @@
         }
       },
       "required": ["id", "actorUid", "actorName", "action", "targetName", "details", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "User-submitted support inquiry, cancellation request, or privacy disclosure/deletion request with receipt tracking.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ticketNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["inquiry", "paid_consultation", "cancellation", "privacy_request", "bug_other"]
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["received", "in_review", "resolved"]
+        },
+        "effectiveDateNote": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "reviewedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ticketNumber", "uid", "email", "displayName", "category", "subject", "message", "status", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -473,7 +559,11 @@
     },
     "/upgradeRequests/{requestId}": {
       "schema": { "$ref": "#/entities/UpgradeRequest" },
-      "description": "User-submitted Paid Plan upgrade requests awaiting Admin activation."
+      "description": "User-submitted Paid Plan upgrade requests with legal consent audit awaiting Admin activation."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "User-submitted support inquiries, cancellation applications, and privacy requests."
     }
   }
 }

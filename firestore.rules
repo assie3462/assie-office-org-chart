@@ -148,7 +148,7 @@ service cloud.firestore {
 
     function isValidUpgradeRequest(data) {
       return data.keys().hasAll(['id', 'uid', 'email', 'displayName', 'workspaceId', 'workspaceName', 'organizationName', 'note', 'status', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['id', 'uid', 'email', 'displayName', 'workspaceId', 'workspaceName', 'organizationName', 'note', 'status', 'reviewedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'uid', 'email', 'displayName', 'workspaceId', 'workspaceName', 'organizationName', 'note', 'status', 'agreedToTerms', 'termsVersion', 'privacyVersion', 'agreedAt', 'reviewedBy', 'createdAt', 'updatedAt'])
         && isValidId(data.id)
         && isValidId(data.uid)
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
@@ -158,6 +158,28 @@ service cloud.firestore {
         && data.organizationName is string && data.organizationName.size() >= 1 && data.organizationName.size() <= 140
         && data.note is string && data.note.size() <= 500
         && data.status in ['pending', 'approved', 'rejected']
+        && (!('agreedToTerms' in data) || data.agreedToTerms is bool)
+        && (!('termsVersion' in data) || (data.termsVersion is string && data.termsVersion.size() >= 1 && data.termsVersion.size() <= 40))
+        && (!('privacyVersion' in data) || (data.privacyVersion is string && data.privacyVersion.size() >= 1 && data.privacyVersion.size() <= 40))
+        && (!('agreedAt' in data) || data.agreedAt is timestamp)
+        && (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSupportTicket(data) {
+      return data.keys().hasAll(['id', 'ticketNumber', 'uid', 'email', 'displayName', 'category', 'subject', 'message', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ticketNumber', 'uid', 'email', 'displayName', 'category', 'subject', 'message', 'status', 'effectiveDateNote', 'reviewedBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.ticketNumber is string && data.ticketNumber.size() >= 4 && data.ticketNumber.size() <= 40
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.category in ['inquiry', 'paid_consultation', 'cancellation', 'privacy_request', 'bug_other']
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 140
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 1000
+        && data.status in ['received', 'in_review', 'resolved']
+        && (!('effectiveDateNote' in data) || (data.effectiveDateNote is string && data.effectiveDateNote.size() <= 140))
         && (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 128))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -239,9 +261,18 @@ service cloud.firestore {
           ) ||
           (
             isOwner(userId) &&
+            ('role' in existing()) &&
+            ('planTier' in existing()) &&
             incoming().role == existing().role &&
             incoming().planTier == existing().planTier &&
             incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'defaultWorkspaceId', 'updatedAt'])
+          ) ||
+          (
+            isOwner(userId) &&
+            (!('role' in existing()) || !('planTier' in existing())) &&
+            (!('role' in existing()) ? incoming().role == 'viewer' : incoming().role == existing().role) &&
+            (!('planTier' in existing()) ? incoming().planTier == 'free' : incoming().planTier == existing().planTier) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'defaultWorkspaceId', 'role', 'planTier', 'updatedAt'])
           )
         );
       allow delete: if false;
@@ -432,6 +463,10 @@ service cloud.firestore {
         && incoming().id == requestId
         && incoming().uid == request.auth.uid
         && incoming().status == 'pending'
+        && ('agreedToTerms' in incoming()) && incoming().agreedToTerms == true
+        && ('termsVersion' in incoming())
+        && ('privacyVersion' in incoming())
+        && ('agreedAt' in incoming()) && incoming().agreedAt == request.time
         && !('reviewedBy' in incoming())
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
@@ -444,6 +479,33 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'updatedAt']);
       allow delete: if isValidId(requestId) && isAdmin();
+    }
+
+    match /supportTickets/{ticketId} {
+      allow get: if isValidId(ticketId) && (
+        isAdmin() ||
+        (isSignedIn() && resource.data.uid == request.auth.uid)
+      );
+      allow list: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isValidId(ticketId)
+        && isSignedIn()
+        && isValidSupportTicket(incoming())
+        && incoming().id == ticketId
+        && incoming().uid == request.auth.uid
+        && incoming().status == 'received'
+        && !('reviewedBy' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(ticketId)
+        && isAdmin()
+        && isValidSupportTicket(incoming())
+        && incoming().id == existing().id
+        && incoming().uid == existing().uid
+        && incoming().ticketNumber == existing().ticketNumber
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'effectiveDateNote', 'reviewedBy', 'updatedAt']);
+      allow delete: if false;
     }
   }
 }

@@ -20,6 +20,9 @@ import type { OrgMember } from '../data/orgChartData';
 import type {
   AuditLog,
   PlanTier,
+  SupportCategory,
+  SupportTicket,
+  SupportTicketStatus,
   UpgradeRequest,
   UserMembership,
   UserProfile,
@@ -34,6 +37,12 @@ import {
   sanitizeOrgMemberForFirestore,
 } from '../utils/billing';
 import { sanitizeWebLeadForFirestore } from '../utils/leads';
+import {
+  buildSupportTicketNumber,
+  LEGAL_DOCUMENT_VERSION,
+  SUPPORT_SUBJECT_TEMPLATES,
+  toMillis,
+} from '../utils/legal';
 import { db, handleFirestoreError, OperationType } from './firebase';
 
 function makeSafeId(prefix: string): string {
@@ -70,6 +79,14 @@ export async function ensureUserWorkspaceBootstrap(user: User): Promise<{
     } else {
       const data = userSnap.data();
       defaultWorkspaceId = typeof data.defaultWorkspaceId === 'string' ? data.defaultWorkspaceId : '';
+      const missingRole = typeof data.role !== 'string';
+      const missingPlan = typeof data.planTier !== 'string';
+      if (missingRole || missingPlan) {
+        const patch: Record<string, unknown> = { updatedAt: serverTimestamp() };
+        if (missingRole) patch.role = 'viewer';
+        if (missingPlan) patch.planTier = 'free';
+        await updateDoc(userRef, patch);
+      }
     }
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, `users/${uid}`);
@@ -177,7 +194,9 @@ export function subscribeMyUpgradeRequests(
   return onSnapshot(
     q,
     (snap) => {
-      const list = snap.docs.map((d) => d.data() as UpgradeRequest);
+      const list = snap.docs
+        .map((d) => d.data() as UpgradeRequest)
+        .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
       onRequests(list);
     },
     (error) => {
@@ -190,9 +209,38 @@ export function subscribeMyUpgradeRequests(
   );
 }
 
+export function subscribeMySupportTickets(
+  uid: string,
+  onTickets: (tickets: SupportTicket[]) => void,
+  onError: (err: Error) => void
+): Unsubscribe {
+  const q = query(
+    collection(db, 'supportTickets'),
+    where('uid', '==', uid),
+    limit(20)
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs
+        .map((d) => d.data() as SupportTicket)
+        .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+      onTickets(list);
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.LIST, 'supportTickets');
+      } catch (e) {
+        onError(e as Error);
+      }
+    }
+  );
+}
+
 export function subscribeAdminDirectory(
   onUsers: (users: UserProfile[]) => void,
   onRequests: (requests: UpgradeRequest[]) => void,
+  onTickets: (tickets: SupportTicket[]) => void,
   onError: (err: Error) => void
 ): Unsubscribe {
   const unsubs: Unsubscribe[] = [];
@@ -217,11 +265,33 @@ export function subscribeAdminDirectory(
     onSnapshot(
       query(collection(db, 'upgradeRequests'), limit(100)),
       (snap) => {
-        onRequests(snap.docs.map((d) => d.data() as UpgradeRequest));
+        const list = snap.docs
+          .map((d) => d.data() as UpgradeRequest)
+          .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+        onRequests(list);
       },
       (error) => {
         try {
           handleFirestoreError(error, OperationType.LIST, 'upgradeRequests');
+        } catch (e) {
+          onError(e as Error);
+        }
+      }
+    )
+  );
+
+  unsubs.push(
+    onSnapshot(
+      query(collection(db, 'supportTickets'), limit(100)),
+      (snap) => {
+        const list = snap.docs
+          .map((d) => d.data() as SupportTicket)
+          .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+        onTickets(list);
+      },
+      (error) => {
+        try {
+          handleFirestoreError(error, OperationType.LIST, 'supportTickets');
         } catch (e) {
           onError(e as Error);
         }
@@ -728,11 +798,23 @@ export async function updateWorkspacePlanFlag(
   const seatLimit = getSeatLimitForPlan(planTier);
   const wsRef = doc(db, 'workspaces', workspaceId);
   try {
+    const wsSnap = await getDoc(wsRef);
+    const ownerUid = wsSnap.exists() ? (wsSnap.data().ownerId as string | undefined) : undefined;
     await updateDoc(wsRef, {
       planTier,
       seatLimit,
       updatedAt: serverTimestamp(),
     });
+    if (ownerUid) {
+      const ownerRef = doc(db, 'users', ownerUid);
+      const ownerSnap = await getDoc(ownerRef);
+      if (ownerSnap.exists()) {
+        await updateDoc(ownerRef, {
+          planTier,
+          updatedAt: serverTimestamp(),
+        });
+      }
+    }
     await appendAuditLog(
       workspaceId,
       actorUid,
@@ -794,6 +876,11 @@ export async function updateMemberAccessRole(
         role: newRole,
         updatedAt: serverTimestamp(),
       });
+    }
+    const memRef = doc(db, 'users', targetUid, 'memberships', workspaceId);
+    const memSnap = await getDoc(memRef);
+    if (memSnap.exists()) {
+      await updateDoc(memRef, { role: newRole });
     }
     await appendAuditLog(
       workspaceId,
@@ -866,11 +953,16 @@ export async function submitUpgradeRequest(
   workspaceName: string,
   organizationName: string,
   note: string,
+  agreedToTerms: boolean,
   user: User
 ): Promise<string> {
+  if (!agreedToTerms) {
+    throw new Error('利用規約およびプライバシーポリシーへの同意が必要です。');
+  }
+
   const reqId = makeSafeId('upg');
   const reqRef = doc(db, 'upgradeRequests', reqId);
-  const email = user.email || `${user.uid}@example.com`;
+  const email = (user.email || `${user.uid}@example.com`).slice(0, 200);
   const displayName = (user.displayName || email.split('@')[0] || 'User').slice(0, 120);
   const cleanOrg = organizationName.trim().slice(0, 140) || workspaceName.slice(0, 140);
   const cleanNote = note.trim().slice(0, 500);
@@ -886,12 +978,73 @@ export async function submitUpgradeRequest(
       organizationName: cleanOrg,
       note: cleanNote,
       status: 'pending',
+      agreedToTerms: true,
+      termsVersion: LEGAL_DOCUMENT_VERSION.slice(0, 40),
+      privacyVersion: LEGAL_DOCUMENT_VERSION.slice(0, 40),
+      agreedAt: serverTimestamp(),
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
     return reqId;
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, `upgradeRequests/${reqId}`);
+  }
+}
+
+export async function submitSupportTicket(
+  category: SupportCategory,
+  subject: string,
+  message: string,
+  user: User
+): Promise<{ id: string; ticketNumber: string }> {
+  const ticketId = makeSafeId('sup');
+  const ticketNumber = buildSupportTicketNumber(new Date(), ticketId.slice(-4)).slice(0, 40);
+  const ticketRef = doc(db, 'supportTickets', ticketId);
+  const email = (user.email || `${user.uid}@example.com`).slice(0, 200);
+  const displayName = (user.displayName || email.split('@')[0] || 'User').slice(0, 120);
+  const cleanSubject = (subject.trim() || SUPPORT_SUBJECT_TEMPLATES[category]).slice(0, 140);
+  const cleanMessage = message.trim().slice(0, 1000);
+
+  if (!cleanMessage) {
+    throw new Error('お問い合わせ・申請内容を入力してください。');
+  }
+
+  try {
+    await setDoc(ticketRef, {
+      id: ticketId,
+      ticketNumber,
+      uid: user.uid,
+      email,
+      displayName,
+      category,
+      subject: cleanSubject,
+      message: cleanMessage,
+      status: 'received',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return { id: ticketId, ticketNumber };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `supportTickets/${ticketId}`);
+  }
+}
+
+export async function adminUpdateSupportTicket(
+  ticket: SupportTicket,
+  status: SupportTicketStatus,
+  effectiveDateNote: string,
+  actorUid: string
+): Promise<void> {
+  const ticketRef = doc(db, 'supportTickets', ticket.id);
+  try {
+    await updateDoc(ticketRef, {
+      status,
+      effectiveDateNote: effectiveDateNote.trim().slice(0, 140),
+      reviewedBy: actorUid,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `supportTickets/${ticket.id}`);
   }
 }
 
