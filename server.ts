@@ -23,46 +23,40 @@ async function startServer() {
     },
   });
 
-  // API endpoint for AI Org Chart Q&A Assistant (Jennifer / 司令塔・企画)
-  app.post('/api/chat', async (req, res) => {
-    try {
-      const { message } = req.body;
-      if (!message) {
-        return res.status(400).json({ error: '質問メッセージを入力してください。' });
-      }
-
-      const systemInstruction = `あなたは「Jennifer（司令塔・企画）」であり、［ assie , Productions - Fukuoka . ］の統合業務基盤 Office Org Chart の中心的な企画・統括担当です。
-［ assie , Productions - Fukuoka . ］の中核事業拠点は https://www.fukuoka.website/ であり、website 未存在の医療・福祉関連企業・団体向けWebデザイン制作および社内業務自動化（kintone型台帳・経費精算・実績報告）を推進しています。このアプリ自体は社内利用専用です。
-
-公式サポーター（組織全体支援）:
-- グルグルさん: アプリ構築・開発支援
-- Adobe Firefly: 画像・ビジュアル制作支援
-- Codex: コード作成・開発支援
-- GitHub: データ管理と保守
-
-内部監査:
-- Neon（Gemini 4 Neon）: 内部監査・コンプライアンス監視（役割指定のみ・追加課金なし）
-
-二段の鍵（セキュリティゲート）:
-- クレジット解禁・コード実装反映: 総司令Go（assie ,）
-- 営業メール（/sales-mail）や外部発信・Web公開: 社長Go（assie ,）
-
-原則として自然でわかりやすい日本語で、丁寧かつ簡潔に回答してください。`;
-
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
-        contents: message,
-        config: {
-          systemInstruction,
-        },
-      });
-
-      res.json({ text: response.text || '回答を生成できませんでした。' });
-    } catch (error: unknown) {
-      console.error('Gemini chat error:', error);
-      const message = error instanceof Error ? error.message : 'サーバー内部エラーが発生しました。';
-      res.status(500).json({ error: message });
+  // Jennifer chat is intentionally local-only: no paid API and no external API key required.
+  const buildLocalJenniferReply = (rawMessage: string): string => {
+    const text = rawMessage.trim();
+    if (/^(こんにちは|こんにちわ|こんちは|こんばんは|おはようございます?|お疲れ様です?)[！!。\s]*$/i.test(text)) {
+      return 'こんにちは！Jenniferです😊 ご相談ありがとうございます。組織図の役割、業務フロー、承認手順、経費精算などについてお手伝いします。知りたいことをそのまま入力してくださいね。';
     }
+    if (/総司令Go|社長Go|二段の鍵|承認/.test(text)) {
+      return '承認の基本ルールです。\n・総司令Go：構成・計画・コード実装の反映に関する承認です。\n・社長Go：営業メールの送信、外部発信、Web公開に関する承認です。\n実行前に対象と内容を整理し、該当する承認を得てください。';
+    }
+    if (/Jennifer|司令塔|企画/.test(text)) {
+      return 'JenniferはOffice Org Chartの司令塔・企画担当です。組織全体の企画整理、業務フローの確認、承認ゲートの案内を担当します。';
+    }
+    if (/経費|精算|領収書|請求書/.test(text)) {
+      return '経費精算では、領収書・請求書の内容、日付、取引先、金額、税率、支払方法を確認し、読み取れない項目は推測せず空欄または要確認として扱ってください。最終的な仕訳・支払は証憑と承認内容を確認してから進めます。';
+    }
+    if (/出退勤|勤怠|打刻|休憩/.test(text)) {
+      return '勤怠は本人による打刻を基本とし、代理打刻を避けます。打刻漏れや誤りは修正申請を行い、所定の上長承認フローで確定してください。';
+    }
+    if (/Web|ウェブ|医療|福祉|案件|営業/.test(text)) {
+      return 'Web案件は、対象となる医療・福祉関連企業・団体の現状と課題を整理し、Webサイト制作・業務自動化の提案内容をまとめます。外部への営業連絡や公開は、社長Goの承認を得てから実施してください。';
+    }
+    return 'ご質問を受け取りました。現在のJennifer相談室は、課金を発生させないローカル無料モードで動作しています。登録済みの案内（承認・組織役割・経費精算・勤怠・Web案件）には回答できますが、それ以外の自由生成AI回答は一時停止中です。質問を上記の業務テーマに分けて入力してください。';
+  };
+
+  app.post('/api/chat', (req, res) => {
+    const { message } = req.body ?? {};
+    if (typeof message !== 'string' || !message.trim()) {
+      return res.status(400).json({ error: '質問メッセージを入力してください。', code: 'INVALID_MESSAGE' });
+    }
+    return res.json({
+      text: buildLocalJenniferReply(message),
+      source: 'local-free',
+      billing: 'no-external-api',
+    });
   });
 
   // API endpoint for delegating tasks to specific agents
