@@ -12,9 +12,7 @@ import {
   Network,
   Download,
 } from 'lucide-react';
-import { canUsePaidFeature } from '../utils/billing';
-import { Lock } from 'lucide-react';
-import type { PlanTier } from '../types/cloud';
+import { INTERNAL_MODE_LABEL, INTERNAL_SEAT_LIMIT } from '../utils/billing';
 
 interface OrgChartGridProps {
   members: OrgMember[];
@@ -22,12 +20,10 @@ interface OrgChartGridProps {
   isSignedIn?: boolean;
   isSavingCloud?: boolean;
   cloudMemberCount?: number;
-  planTier?: PlanTier;
   seatLimit?: number;
   onSelectMember: (member: OrgMember) => void;
   onRequestAddMember?: () => void;
   onSaveToCloud?: () => void;
-  onOpenPricing?: () => void;
 }
 
 const CATEGORY_LABELS: Record<OrgMember['category'], string> = {
@@ -44,17 +40,14 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
   isSignedIn = false,
   isSavingCloud = false,
   cloudMemberCount = 0,
-  planTier = 'free',
-  seatLimit = 15,
+  seatLimit = INTERNAL_SEAT_LIMIT,
   onSelectMember,
   onRequestAddMember,
   onSaveToCloud,
-  onOpenPricing,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'tree' | 'table'>('tree');
-  const canCsvExport = canUsePaidFeature(planTier, 'csv_export');
 
   const filteredMembers = members.filter((m) => {
     const q = searchQuery.toLowerCase();
@@ -78,10 +71,6 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
   );
 
   const handleExportCsv = () => {
-    if (!canCsvExport) {
-      if (onOpenPricing) onOpenPricing();
-      return;
-    }
     const header = ['id', 'name', 'title', 'category', 'modelOrTool', 'reportsTo', 'summary'];
     const escapeCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
     const rows = filteredMembers.map((m) =>
@@ -100,16 +89,16 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Kintone-style Operations & Cloud Sync Action Bar */}
-      <div className="bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+    <div className="space-y-4">
+      {/* Compact Operations & Cloud Sync Action Bar */}
+      <div className="bg-white px-3 py-2.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
           <span className="font-semibold text-slate-900">
-            登録メンバー: <span className="font-mono tabular-nums">{members.length}</span> /{' '}
+            登録: <span className="font-mono tabular-nums">{members.length}</span> /{' '}
             <span className="font-mono tabular-nums">{seatLimit}</span> 名
           </span>
           <span aria-hidden="true">·</span>
-          <span>{planTier === 'paid' ? '有料プランフラグON' : '無料プラン（15名まで）'}</span>
+          <span>{INTERNAL_MODE_LABEL}</span>
           <span aria-hidden="true">·</span>
           <span>
             {isSignedIn
@@ -147,15 +136,11 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
           <button
             type="button"
             onClick={handleExportCsv}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold whitespace-nowrap ${
-              canCsvExport
-                ? 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                : 'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100'
-            }`}
-            title={canCsvExport ? 'CSVファイルをダウンロード' : '有料プラン限定機能（申込画面を開く）'}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold whitespace-nowrap"
+            title="CSVファイルをダウンロード"
           >
-            {canCsvExport ? <Download className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5 text-amber-700" />}
-            {canCsvExport ? 'CSV出力' : 'CSV出力（有料限定）'}
+            <Download className="w-3.5 h-3.5" />
+            CSV出力
           </button>
 
           {canEdit && onRequestAddMember && (

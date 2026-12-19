@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { ORG_MEMBERS } from '../data/orgChartData';
-import { Send, Bot, Loader2, Sparkles, ShieldCheck, CheckCircle2, ArrowRight, AlertCircle, Lock } from 'lucide-react';
-import type { PlanTier } from '../types/cloud';
-import { canUsePaidFeature } from '../utils/billing';
+import { Send, Bot, Loader2, Sparkles, ShieldCheck, CheckCircle2, ArrowRight, AlertCircle } from 'lucide-react';
 
 interface DelegatedTask {
   id: string;
@@ -14,45 +12,32 @@ interface DelegatedTask {
   timestamp: string;
 }
 
-interface AgentDelegationPanelProps {
-  planTier?: PlanTier;
-  onOpenPricing?: () => void;
-}
-
-export const AgentDelegationPanel: React.FC<AgentDelegationPanelProps> = ({
-  planTier = 'free',
-  onOpenPricing,
-}) => {
+export const AgentDelegationPanel: React.FC = () => {
   const [selectedAgentId, setSelectedAgentId] = useState<string>('jennifer');
   const [taskPrompt, setTaskPrompt] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [tasks, setTasks] = useState<DelegatedTask[]>([]);
   const [activeTab, setActiveTab] = useState<'delegate' | 'ledger'>('delegate');
-  const canDelegate = canUsePaidFeature(planTier, 'agent_delegation');
 
   const selectedAgent = ORG_MEMBERS.find((m) => m.id === selectedAgentId) || ORG_MEMBERS[1];
 
   const samplePrompts: Record<string, string[]> = {
     jennifer: [
-      'fukuoka.website を核とした今四半期の収益化ロードマップとタスク配分を設計してください',
-      '医療・福祉向けWebデザイン案件の獲得目標と各メンバーの承認ゲート体制を整理してください',
+      'fukuoka.website を核とした今四半期の業務運用ロードマップとタスク配分を設計してください',
+      '医療・福祉向けWebデザイン案件の進捗管理と各メンバーの承認ゲート体制を整理してください',
     ],
     jenny: [
       'website 未存在の福岡の医療・福祉法人を効率よくリスト化する7項目調査フォーマットを作成してください',
       '中小クリニック・介護事業所がホームページ導入で得られる採用・集客メリットを7項目で整理してください',
     ],
     chloe: [
-      '［ assie, Productions - Fukuoka . ］の社内向け標準6ページWeb制作提案書の骨子を整えてください',
+      '［ assie , Productions - Fukuoka . ］の社内向け標準6ページWeb制作提案書の骨子を整えてください',
       '新規担当者向けの Office Org Chart 利用マニュアル（社内まで）を簡潔にまとめてください',
     ],
     rain: [
       'kintone型業務台帳とFirestore連携の品質チェック項目（二段ゲート申請用）を作成してください',
       '公開申込フォームの入力バリデーション仕様を設計してください',
-    ],
-    manus: [
-      '承認範囲内で本日実行すべき定型事務・台帳更新チェックリストを作成してください',
-      '公開前ホームページのリンク切れ・スマホ表示確認手順を整理してください',
     ],
     'sakana-kun': [
       '医療福祉向け提案メールの返信率を検証するためのABテスト実験設計を作成してください',
@@ -71,7 +56,9 @@ export const AgentDelegationPanel: React.FC<AgentDelegationPanelProps> = ({
       'Jennifer と共同確認するための月次経費・売上台帳チェック項目を作成してください',
     ],
     neon: [
-      '無料プラン（Spark）維持・個人情報保護・二段の鍵遵守に関する内部監査チェック項目を出力してください',
+      'Spark無料枠維持・個人情報保護・二段の鍵遵守に関する内部監査チェック項目を出力してください',
+      '承認範囲内で本日実行すべき定型事務・台帳更新チェックリストを作成し、監査観点も確認してください',
+      '公開前ホームページのリンク切れ・スマホ表示確認手順を整理してください',
     ],
     assie: [
       '外部送信（社長Go）および実装反映（総司令Go）の最終承認チェックリストを作成してください',
@@ -84,10 +71,6 @@ export const AgentDelegationPanel: React.FC<AgentDelegationPanelProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canDelegate) {
-      setErrorMsg('AIエージェントへの個別タスク指示は有料プラン限定機能です。「クラウド・権限」タブから有料プランをお申し込みください。');
-      return;
-    }
     if (!taskPrompt.trim() || loading) return;
 
     const promptText = taskPrompt.trim();
@@ -141,7 +124,7 @@ export const AgentDelegationPanel: React.FC<AgentDelegationPanelProps> = ({
           </div>
           <h3 className="text-2xl font-bold font-display">タスク指示・実行センター</h3>
           <p className="text-xs text-slate-300 mt-1">
-            Jennifer・Jenny・Chloe・Rain・Reed_Mow,・Manus など各担当へ直接業務を指示できます。
+            Jennifer・Jenny・Chloe・Rain・Reed_Mow,・Neon など各担当へ直接業務を指示できます。
           </p>
         </div>
 
@@ -270,29 +253,6 @@ export const AgentDelegationPanel: React.FC<AgentDelegationPanelProps> = ({
               </div>
             )}
 
-            {!canDelegate && (
-              <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-start gap-2">
-                  <Lock className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
-                  <div>
-                    <p className="font-bold">有料プラン限定機能（現在：無料プラン）</p>
-                    <p className="text-amber-800 mt-0.5">
-                      テンプレートの閲覧・入力プレビューは可能ですが、AIエージェントへのタスク送信実行は有料フラグON後に解禁されます。
-                    </p>
-                  </div>
-                </div>
-                {onOpenPricing && (
-                  <button
-                    type="button"
-                    onClick={onOpenPricing}
-                    className="px-3.5 py-2 rounded-lg bg-amber-800 text-white font-semibold hover:bg-amber-900 whitespace-nowrap shrink-0"
-                  >
-                    料金プラン・有料申込へ
-                  </button>
-                )}
-              </div>
-            )}
-
             {/* Task Submission Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
@@ -315,18 +275,13 @@ export const AgentDelegationPanel: React.FC<AgentDelegationPanelProps> = ({
                 </span>
                 <button
                   type="submit"
-                  disabled={!canDelegate || loading || !taskPrompt.trim()}
+                  disabled={loading || !taskPrompt.trim()}
                   className="px-6 py-3 rounded-xl bg-slate-900 text-white font-medium text-sm hover:bg-slate-800 disabled:opacity-50 transition-colors flex items-center gap-2 shadow-sm"
                 >
                   {loading ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin text-indigo-400" />
                       <span>指示を実行中...</span>
-                    </>
-                  ) : !canDelegate ? (
-                    <>
-                      <Lock className="w-4 h-4" />
-                      <span>有料プラン限定（申込で解放）</span>
                     </>
                   ) : (
                     <>

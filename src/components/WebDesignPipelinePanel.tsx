@@ -52,7 +52,7 @@ const NOTE_PRESET_TAGS = [
 ];
 
 const ESTIMATE_CONTRACT_TEMPLATE = `【御見積書・業務委託契約 雛形（医療・福祉Webサイト新規立ち上げパック）】
-発信元: ［ assie, Productions - Fukuoka . ］ (https://www.fukuoka.website/)
+発信元: ［ assie , Productions - Fukuoka . ］ (https://www.fukuoka.website/)
 対象: website 未存在の医療法人・社会福祉法人・介護/福祉事業所様
 
 1. ご提供プラン・標準料金（想定）
@@ -349,7 +349,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
             <span>ターゲット: 医療・福祉関連企業・団体（ website 未存在 ）</span>
           </div>
           <h2 className="text-2xl font-bold font-display tracking-tight">
-            医療・福祉Webデザイン案件 集中獲得 &amp; fukuoka.website 収益化ハブ
+            医療・福祉Webデザイン案件管理 &amp; fukuoka.website 業務ハブ
           </h2>
           <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
             <a
@@ -945,7 +945,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
           {/* Pricing & Package */}
           <section className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xs">
             <h3 className="text-base font-bold font-display text-slate-900">
-              fukuoka.website 料金表・サービス紹介構成（収益化設計）
+              fukuoka.website 制作参考価格・サービス構成（社内管理用）
             </h3>
             <p className="text-xs text-slate-600">
               対象: 福岡・九州を中心とした「website 未存在・老朽化」の医療法人・福祉事業所。スマホ対応＋採用＋見学導線を標準搭載します。
@@ -961,11 +961,6 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
                   name: 'スタンダード医療・福祉パック（6P）',
                   price: '¥350,000',
                   desc: '法人理念・サービス詳細・採用ページ・空き状況/予約・SEO/AIO基礎対策',
-                },
-                {
-                  name: 'Office Org Chart SaaS（業務組織クラウド）',
-                  price: '無料 ¥0 / 有料想定 ¥4,800/月',
-                  desc: '組織図＋kintone型案件台帳＋ロール権限管理（現時点はフラグ管理のみ）',
                 },
               ].map((tier) => (
                 <div key={tier.name} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">
@@ -984,10 +979,10 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
           {/* Direct Application Form Preview -> Adds to Lead Table */}
           <section className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xs">
             <h3 className="text-base font-bold font-display text-slate-900">
-              公開申込・制作相談フォーム（そのまま案件台帳へ登録）
+              制作相談メモ登録（そのまま案件台帳へ起票）
             </h3>
             <p className="text-xs text-slate-600">
-              fukuoka.website に埋め込む制作申込フォームの実働プレビューです。送信すると上記「医療・福祉 案件台帳」に自動起票されます。
+              fukuoka.website 向けの制作相談内容を社内案件台帳に起票するためのフォームです（外部向け自動決済・公開申込画面ではありません）。
             </p>
             {appSubmitted && (
               <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">

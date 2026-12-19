@@ -14,7 +14,7 @@ interface AutomationPhase {
   deliverables: string[];
 }
 
-const STORAGE_KEY = 'assie-automation-phases-ja-v1';
+const STORAGE_KEY = 'assie-automation-phases-ja-v2';
 
 const INITIAL_PHASES: AutomationPhase[] = [
   {
@@ -23,47 +23,47 @@ const INITIAL_PHASES: AutomationPhase[] = [
     title: 'フェーズ1：fukuoka.website 基盤構築・Firebase Spark無料同期',
     subtitle: '中核拠点・認証・Firestore本番環境整備',
     description:
-      'https://www.fukuoka.website/ を事業の中核拠点として確立し、Firebase Authentication・Firestore・組織図11名・医療福祉案件台帳（kintone型）をゼロコスト（Spark無料プラン）で稼働させます。',
+      'https://www.fukuoka.website/ を事業の中核拠点として確立し、Firebase Authentication・Firestore・組織図10名・医療福祉案件台帳（kintone型）を社内利用専用・ゼロコスト（Spark無料枠）で稼働させます。',
     status: 'completed',
     primaryAgentIds: ['jennifer', 'jenny', 'ashi-ne'],
     supporterInvolvement: ['グルグルさん（アプリ構築）', 'GitHub（データ保守）'],
-    deliverables: ['fukuoka.website 連携基盤', '7項目調査フォーマット台帳', '組織図・ロール・無料/有料フラグ'],
+    deliverables: ['fukuoka.website 連携基盤', '7項目調査フォーマット台帳', '組織図・ロール権限・招待管理'],
   },
   {
     id: 'phase-2',
     phaseNumber: 2,
-    title: 'フェーズ2：医療・福祉Web制作案件の集中獲得 & 二段ゲート運用',
+    title: 'フェーズ2：医療・福祉Web制作案件の集中管理 & 二段ゲート運用',
     subtitle: 'website 未存在法人ターゲット抽出と承認フロー',
     description:
-      'ホームページを持たない医療法人・介護福祉事業所をJennyが抽出し、Reed_Mow,が営業文面、Chloeが標準6ページ提案資料を作成。社長 あっしぃ , の「社長Go」を経て送信・受注へつなげます。',
+      'ホームページを持たない医療法人・介護福祉事業所をJennyが抽出し、Reed_Mow,が営業文面、Chloeが標準6ページ提案資料を作成。社長 あっしぃ , の「社長Go」を経て送信・進行管理へつなげます。',
     status: 'in-progress',
     primaryAgentIds: ['assie', 'jennifer', 'rain', 'chloe', 'reed-mow'],
     supporterInvolvement: ['Codex（コード同期）', 'Neon（内部監査点検）'],
-    deliverables: ['医療・福祉ターゲット台帳', '/sales-mail 営業パイプライン', '見積書・契約書・特定商取引法雛形'],
+    deliverables: ['医療・福祉ターゲット台帳', '/sales-mail 営業パイプライン', '見積書・業務委託契約書 社内雛形'],
   },
   {
     id: 'phase-3',
     phaseNumber: 3,
-    title: 'フェーズ3：SNS発信・動画コンテンツ自動化・集客拡大',
+    title: 'フェーズ3：SNS発信・動画コンテンツ自動化・広報運用',
     subtitle: 'テキスト動画生成スタジオとSNS連携',
     description:
-      'X・Instagram・Threads・Mastodon/Misskey・note の発信に加え、ブログ記事やサービス紹介文から短尺PR動画・絵コンテを量産し、紹介経由の制作依頼を拡大します。',
+      'X・Instagram・Threads・Mastodon/Misskey・note の発信に加え、ブログ記事やサービス紹介文から短尺PR動画・絵コンテを量産し、紹介経由の相談案件を社内台帳へ集約します。',
     status: 'in-progress',
-    primaryAgentIds: ['sakana-kun', 'muse', 'manus'],
+    primaryAgentIds: ['sakana-kun', 'muse', 'neon'],
     supporterInvolvement: ['Adobe Firefly（ビジュアル支援）', 'Codex（開発自動化）', 'GitHub（保守管理）'],
-    deliverables: ['テキスト動画生成＆操作説明書', 'SNS 5媒体＋note 発信導線', '公開申込フォームからの自動台帳登録'],
+    deliverables: ['テキスト動画生成＆操作説明書', 'SNS 5媒体＋note 発信導線', '相談受付フォームの社内台帳起票'],
   },
   {
     id: 'phase-4',
     phaseNumber: 4,
-    title: 'フェーズ4：fukuoka.website 完全稼働・SaaS有料化・継続収益化',
-    subtitle: '制作受注＋SaaS月額プランのハイブリッド収益化',
+    title: 'フェーズ4：fukuoka.website 完全稼働・経費精算＆実績報告の標準化',
+    subtitle: '社内利用基盤の定着・自動精算・継続監査',
     description:
-      'Web制作パック（¥180,000〜¥350,000）と保守サポート・Office Org Chart有料プラン（¥4,800/月想定）を連結し、決済承認後に本格収益化サイクルを自律稼働させます。',
+      '証憑撮影による経費精算・実績報告の自動作成と、医療・福祉Web制作案件の進行管理・保守対応を社内専用ワークスペースで統合運用し、Neonによる継続内部監査で安全性を維持します。',
     status: 'not-started',
-    primaryAgentIds: ['assie', 'jennifer', 'neon', 'manus'],
+    primaryAgentIds: ['assie', 'jennifer', 'neon'],
     supporterInvolvement: ['全公式サポーター（グルグルさん・Adobe Firefly・Codex・GitHub）'],
-    deliverables: ['有料プラン決済連携（承認後）', 'Neon による継続内部監査', '請求・領収・サポート完全運用'],
+    deliverables: ['OCR経費精算・実績報告運用', 'Neon による継続内部監査', '社内規程・承認・監査ログ定着'],
   },
 ];
 
@@ -78,7 +78,13 @@ export const OfficeAutomationRoadmap: React.FC = () => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved) as AutomationPhase[];
+        return parsed.map((p) => ({
+          ...p,
+          primaryAgentIds: Array.from(
+            new Set((p.primaryAgentIds || []).map((id) => (id === 'manus' ? 'neon' : id)))
+          ),
+        }));
       }
     } catch {
       // fallback
@@ -107,9 +113,9 @@ export const OfficeAutomationRoadmap: React.FC = () => {
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold tracking-wider mb-3">
-              <Globe className="w-3.5 h-3.5" /> fukuoka.website 自動化・収益化ハブ
+              <Globe className="w-3.5 h-3.5" /> fukuoka.website 社内運用・自動化ハブ
             </div>
-            <h3 className="text-2xl sm:text-3xl font-bold font-display">全稼働・収益化ロードマップ</h3>
+            <h3 className="text-2xl sm:text-3xl font-bold font-display">社内業務運用・自動化ロードマップ</h3>
             <p className="text-slate-300 text-sm mt-2 max-w-2xl leading-relaxed">
               <a
                 href={ORG_METADATA.officialWebsite}
@@ -119,7 +125,7 @@ export const OfficeAutomationRoadmap: React.FC = () => {
               >
                 fukuoka.website
               </a>{' '}
-              を中核拠点として、AIエージェント・内部監査（Neon）・公式サポーターが連携する業務自動化と収益化の進行計画です。
+              を中核拠点として、AIエージェント・内部監査（Neon）・公式サポーターが連携する社内業務自動化と案件運用の進行計画です（社内利用専用・有料プラン廃止済）。
             </p>
           </div>
 

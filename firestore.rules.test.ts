@@ -13,28 +13,29 @@ test('firestore.rules enforces production default-deny and zero test-mode allow-
   assert.match(rules, /request\.auth\.token\.email_verified == true/);
 });
 
-test('all new users are locked to viewer and free on creation with zero hardcoded admin emails', () => {
+test('all new users are locked to viewer role with zero hardcoded admin emails and no paid-plan gating', () => {
   assert.doesNotMatch(rules, /asi\.tomoa@gmail\.com/);
   assert.doesNotMatch(rules, /isBootstrapAdmin/);
   assert.match(rules, /function isValidUserProfile\(data\)/);
   assert.match(
     rules,
-    /match \/users\/\{userId\}[\s\S]*?allow create:[\s\S]*?incoming\(\)\.role == 'viewer'\s*&& incoming\(\)\.planTier == 'free'/
+    /match \/users\/\{userId\}[\s\S]*?allow create:[\s\S]*?incoming\(\)\.role == 'viewer'\s*&& incoming\(\)\.planTier in \['internal', 'free'\]/
   );
   assert.match(
     rules,
-    /match \/workspaces\/\{workspaceId\}[\s\S]*?allow create:[\s\S]*?isAdmin\(\) \|\|\s*\(incoming\(\)\.planTier == 'free' && incoming\(\)\.seatLimit == 15\)/
+    /match \/workspaces\/\{workspaceId\}[\s\S]*?allow create:[\s\S]*?isAdmin\(\) \|\|\s*\(incoming\(\)\.planTier in \['internal', 'free'\] && incoming\(\)\.seatLimit <= 500\)/
   );
   assert.match(
     rules,
     /match \/access\/\{memberUid\}[\s\S]*?allow create:[\s\S]*?incoming\(\)\.role == 'viewer'/
   );
+  assert.doesNotMatch(rules, /seatLimit == 15/);
 });
 
-test('general users cannot self-elevate role or paid flag on user profile or workspace', () => {
+test('general users cannot self-elevate role on user profile, workspace, or access records', () => {
   assert.match(
     rules,
-    /match \/users\/\{userId\}[\s\S]*?allow update:[\s\S]*?isAdmin\(\) &&[\s\S]*?'role', 'planTier'[\s\S]*?isOwner\(userId\) &&[\s\S]*?'role' in existing\(\)[\s\S]*?incoming\(\)\.role == existing\(\)\.role &&[\s\S]*?incoming\(\)\.planTier == existing\(\)\.planTier/
+    /match \/users\/\{userId\}[\s\S]*?allow update:[\s\S]*?isAdmin\(\) &&[\s\S]*?'role', 'planTier'[\s\S]*?isOwner\(userId\) &&[\s\S]*?'role' in existing\(\)[\s\S]*?incoming\(\)\.role == existing\(\)\.role/
   );
   assert.match(
     rules,
@@ -46,18 +47,17 @@ test('general users cannot self-elevate role or paid flag on user profile or wor
   );
 });
 
-test('general users cannot read or write other users data or approve upgrade requests', () => {
+test('legacy upgradeRequests are archived read-only while users PII stays isolated', () => {
   assert.match(rules, /match \/users\/\{userId\}[\s\S]*?allow get: if isValidId\(userId\) && \(isOwner\(userId\) \|\| isAdmin\(\)\);/);
   assert.match(rules, /match \/users\/\{userId\}[\s\S]*?allow list: if isAdmin\(\);/);
   assert.match(
     rules,
-    /match \/upgradeRequests\/\{requestId\}[\s\S]*?allow create:[\s\S]*?incoming\(\)\.status == 'pending'[\s\S]*?incoming\(\)\.agreedToTerms == true[\s\S]*?incoming\(\)\.agreedAt == request\.time[\s\S]*?!\('reviewedBy' in incoming\(\)\)/
+    /match \/upgradeRequests\/\{requestId\}[\s\S]*?allow create, update, delete: if false;/
   );
-  assert.match(rules, /match \/upgradeRequests\/\{requestId\}[\s\S]*?allow update: if isValidId\(requestId\)\s*&& isAdmin\(\)/);
   assert.match(rules, /match \/auditLogs\/\{logId\}[\s\S]*?allow update, delete: if false;/);
 });
 
-test('supportTickets collection enforces uid isolation, received status on create, admin-only status updates, and immutable history', () => {
+test('supportTickets collection enforces uid isolation, internal-only categories on create, admin-only replies, and immutable history', () => {
   assert.match(rules, /function isValidSupportTicket\(data\)/);
   assert.match(
     rules,
@@ -69,11 +69,90 @@ test('supportTickets collection enforces uid isolation, received status on creat
   );
   assert.match(
     rules,
-    /match \/supportTickets\/\{ticketId\}[\s\S]*?allow create:[\s\S]*?incoming\(\)\.uid == request\.auth\.uid[\s\S]*?incoming\(\)\.status == 'received'[\s\S]*?!\('reviewedBy' in incoming\(\)\)/
+    /match \/supportTickets\/\{ticketId\}[\s\S]*?allow create:[\s\S]*?incoming\(\)\.uid == request\.auth\.uid[\s\S]*?incoming\(\)\.category in \['inquiry', 'cancellation', 'privacy_request', 'bug_other'\][\s\S]*?incoming\(\)\.status == 'received'[\s\S]*?!\('reviewedBy' in incoming\(\)\)[\s\S]*?!\('replyMessage' in incoming\(\)\)[\s\S]*?!\('repliedAt' in incoming\(\)\)/
   );
   assert.match(
     rules,
-    /match \/supportTickets\/\{ticketId\}[\s\S]*?allow update: if isValidId\(ticketId\)\s*&& isAdmin\(\)/
+    /match \/supportTickets\/\{ticketId\}[\s\S]*?allow update: if isValidId\(ticketId\)\s*&& isAdmin\(\)[\s\S]*?'replyMessage', 'repliedAt', 'reviewedBy', 'updatedAt'/
   );
   assert.match(rules, /match \/supportTickets\/\{ticketId\}[\s\S]*?allow delete: if false;/);
 });
+
+test('expenses collection blocks WS admin self-approval, requires rejectionReason, locks paid/cancelled, and forbids delete', () => {
+  assert.match(rules, /function isValidExpenseDoc\(data\)/);
+  assert.match(rules, /match \/expenses\/\{expenseId\}/);
+  assert.match(
+    rules,
+    /match \/expenses\/\{expenseId\}[\s\S]*?allow create:[\s\S]*?incoming\(\)\.applicantUid == request\.auth\.uid[\s\S]*?incoming\(\)\.status in \['draft', 'submitted'\][\s\S]*?!\('approvedBy' in incoming\(\)\)[\s\S]*?!\('rejectionReason' in incoming\(\)\)[\s\S]*?!\('paidAt' in incoming\(\)\)/
+  );
+  assert.match(
+    rules,
+    /match \/expenses\/\{expenseId\}[\s\S]*?\(isAdmin\(\) \|\| \(canAdminWorkspace\(workspaceId\) && existing\(\)\.applicantUid != request\.auth\.uid\)\)[\s\S]*?incoming\(\)\.status == 'approved'/
+  );
+  assert.match(
+    rules,
+    /match \/expenses\/\{expenseId\}[\s\S]*?incoming\(\)\.status == 'rejected'[\s\S]*?incoming\(\)\.rejectionReason\.size\(\) >= 1/
+  );
+  assert.match(
+    rules,
+    /match \/expenses\/\{expenseId\}[\s\S]*?existing\(\)\.status == 'approved'[\s\S]*?incoming\(\)\.status == 'paid'[\s\S]*?incoming\(\)\.paymentStatus == 'paid'/
+  );
+  assert.match(rules, /match \/expenses\/\{expenseId\}[\s\S]*?allow delete: if false;/);
+  assert.doesNotMatch(rules, /'imageDataUrl'|'base64Image'|'receiptBase64'/);
+});
+
+test('expenseReports collection enforces workspace read/edit isolation and admin-only delete', () => {
+  assert.match(rules, /function isValidExpenseReport\(data\)/);
+  assert.match(
+    rules,
+    /match \/expenseReports\/\{reportId\}[\s\S]*?allow get: if isValidId\(workspaceId\) && isValidId\(reportId\) && canReadWorkspace\(workspaceId\);/
+  );
+  assert.match(
+    rules,
+    /match \/expenseReports\/\{reportId\}[\s\S]*?allow create:[\s\S]*?incoming\(\)\.createdBy == request\.auth\.uid[\s\S]*?canEditWorkspace\(workspaceId\)/
+  );
+  assert.match(
+    rules,
+    /match \/expenseReports\/\{reportId\}[\s\S]*?allow update:[\s\S]*?affectedKeys\(\)\.hasOnly\(\['title', 'autoSummary', 'manualNotes', 'updatedAt'\]\)/
+  );
+  assert.match(
+    rules,
+    /match \/expenseReports\/\{reportId\}[\s\S]*?allow delete: if isValidId\(workspaceId\) && isValidId\(reportId\) && canAdminWorkspace\(workspaceId\);/
+  );
+});
+
+test('approvalDocuments and imageChunks enforce self-approval ban, mandatory reason, and Spark chunk caps', () => {
+  assert.match(rules, /function isValidApprovalDoc\(data\)/);
+  assert.match(rules, /function isValidDocumentImageChunk\(data\)[\s\S]*?data\.data\.size\(\) <= 210000/);
+  assert.match(
+    rules,
+    /match \/approvalDocuments\/\{docId\}[\s\S]*?existing\(\)\.applicantUid != request\.auth\.uid[\s\S]*?incoming\(\)\.decisionReason\.size\(\) >= 1/
+  );
+  assert.match(
+    rules,
+    /match \/imageChunks\/\{chunkId\}[\s\S]*?incoming\(\)\.data\.size\(\) <= 210000[\s\S]*?existsAfter\([\s\S]*?approvalDocuments/
+  );
+  assert.match(rules, /match \/approvalDocuments\/\{docId\}[\s\S]*?allow delete: if false;/);
+});
+
+test('attendanceRecords forbid proxy punching and any cloud storage of face images or biometric templates', () => {
+  assert.match(rules, /function isValidAttendanceRecord\(data\)/);
+  assert.match(rules, /!\('faceImage' in data\)[\s\S]*?!\('faceTemplate' in data\)/);
+  assert.match(rules, /data\.userUid == request\.auth\.uid/);
+  assert.match(rules, /match \/attendanceRecords\/\{recordId\}[\s\S]*?allow update, delete: if false;/);
+  assert.match(
+    rules,
+    /match \/attendanceCorrections\/\{requestId\}[\s\S]*?existing\(\)\.userUid != request\.auth\.uid[\s\S]*?incoming\(\)\.decisionReason\.size\(\) >= 1/
+  );
+});
+
+test('custom ledgers, kintone metadata, and user tab preferences maintain strict security boundaries', () => {
+  assert.match(rules, /function isValidUserProfile\(data\)[\s\S]*?'tabOrder', 'tabPinned'/);
+  assert.match(rules, /function isValidKintoneSyncConfig\(data\)[\s\S]*?data\.hasApiToken == false/);
+  assert.match(rules, /match \/settings\/\{settingId\}[\s\S]*?settingId == 'kintoneSync'/);
+  assert.match(rules, /match \/journalEntries\/\{entryId\}/);
+  assert.match(rules, /match \/factoringRecords\/\{recordId\}[\s\S]*?allow delete: if false;/);
+  assert.match(rules, /match \/ledgerApps\/\{appId\}/);
+  assert.match(rules, /match \/ledgerRecords\/\{recordId\}/);
+});
+

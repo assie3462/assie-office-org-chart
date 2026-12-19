@@ -1,8 +1,14 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { ORG_MEMBERS, ORG_METADATA } from '../data/orgChartData';
 import type { WebLead } from '../types/cloud';
-import { computeLeadPipelineMetrics } from '../utils/leads';
-import { Play, Terminal, Eye, Clock, ArrowRight, ShieldCheck, BriefcaseBusiness, Crown } from 'lucide-react';
+import {
+  computeLeadPipelineMetrics,
+  computeMonthlySalesProgress,
+  MONTHLY_SALES_TARGET_LABEL,
+} from '../utils/leads';
+import { Play, Terminal, Eye, Clock, ArrowRight, ShieldCheck, BriefcaseBusiness, Crown, ChevronRight } from 'lucide-react';
+import { EventLogDetailModal } from './EventLogDetailModal';
+import type { EventLogDetail, EventLogTone } from '../utils/eventLog';
 
 interface LogItem {
   id: string;
@@ -61,20 +67,25 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
   onNavigateTab,
 }) => {
   const [isRunning, setIsRunning] = useState<boolean>(true);
+  const [selectedLog, setSelectedLog] = useState<LogItem | null>(null);
   const leadMetrics = useMemo(() => computeLeadPipelineMetrics(leads), [leads]);
+  const salesProgress = useMemo(
+    () => computeMonthlySalesProgress(leadMetrics.wonRevenueJpy),
+    [leadMetrics.wonRevenueJpy]
+  );
   const [logs, setLogs] = useState<LogItem[]>([
     {
       id: 'log-1',
       time: new Date().toLocaleTimeString('ja-JP'),
       agent: 'Jennifer（司令塔）',
-      action: 'fukuoka.website 中核の24時間フル稼働・収益化パイプラインを全組織へ同期しました。',
+      action: 'fukuoka.website 中核の24時間社内業務運用・自動化パイプラインを全組織へ同期しました。',
       type: 'success',
     },
     {
       id: 'log-2',
       time: new Date(Date.now() - 3000).toLocaleTimeString('ja-JP'),
       agent: 'Neon（内部監査）',
-      action: 'Spark無料プラン維持・二段の鍵・24時間連続コンプライアンス点検に合格しました。',
+      action: 'Spark無料枠維持・二段の鍵・24時間連続コンプライアンス点検に合格しました。',
       type: 'audit',
     },
     {
@@ -88,7 +99,7 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
       id: 'log-4',
       time: new Date(Date.now() - 10000).toLocaleTimeString('ja-JP'),
       agent: 'あっしぃ ,（社長・総司令）',
-      action: '二段の鍵（総司令Go / 社長Go）常時待機中。外部送信・決済・公開は社長承認後のみ実行します。',
+      action: '二段の鍵（総司令Go / 社長Go）常時待機中。外部送信・公開・重要操作は社長承認後のみ実行します。',
       type: 'gate',
     },
   ]);
@@ -105,9 +116,9 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
         { name: 'Jenny（調査）', action: 'website 未存在の医療・福祉法人リストを7項目フォーマットで更新しました。' },
         { name: 'Chloe（編集・文書）', action: '医療・福祉向け標準6ページ提案資料と社内手順書を更新しました。' },
         { name: 'Rain（開発）', action: '二段ゲート審査対象の実装ブランチを最新化しました。' },
-        { name: 'Manus（実務実行）', action: '承認範囲内の定型オペレーションキューを実行しました。' },
+        { name: 'Neon（内部監査・実務実行）', action: '承認範囲内の定型オペレーションキューを実行しました。' },
         { name: 'Adobe Firefly（支援）', action: 'fukuoka.website バナー用のビジュアル素材案を準備しました。' },
-        { name: 'Neon（内部監査）', action: '24時間稼働ワークフローと権限分離ルール（Spark無料プラン）を点検しました。' },
+        { name: 'Neon（内部監査）', action: '24時間稼働ワークフローと権限分離ルール（Spark無料枠）を点検しました。' },
         { name: 'Reed_Mow,（営業）', action: '/sales-mail の営業メール文面テンプレートを同期しました（送信は社長Go待ち）。' },
       ];
       const selected = randomAgents[Math.floor(Math.random() * randomAgents.length)];
@@ -137,7 +148,7 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
       id: `log-${Date.now()}`,
       time: new Date().toLocaleTimeString('ja-JP'),
       agent: 'あっしぃ ,（社長・総司令）',
-      action: 'fukuoka.website 24時間収益化サイクルと全組織連携を手動同期しました。',
+      action: 'fukuoka.website 24時間社内運用サイクルと全組織連携を手動同期しました。',
       type: 'gate',
     };
     setLogs((prev) => [manualLog, ...prev]);
@@ -145,90 +156,92 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
   };
 
   return (
-    <div className="space-y-8 animate-fadeIn">
-      {/* Live Monitor Header */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 rounded-2xl shadow-lg border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold tracking-wider mb-3">
-            <Eye className="w-3.5 h-3.5" /> 24時間フル稼働・収益化モニター
+    <div className="space-y-4 animate-fadeIn">
+      {/* Compact Live Monitor Header */}
+      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-4 sm:p-5 rounded-xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[11px] font-bold mb-1.5">
+            <Eye className="w-3.5 h-3.5" /> 24時間フル稼働・社内運用モニター
           </div>
-          <h3 className="text-2xl sm:text-3xl font-bold font-display">24時間フル稼働で収益化する全組織オートメーション</h3>
-          <p className="text-slate-300 text-sm mt-1 max-w-2xl">
+          <h3 className="text-base sm:text-xl font-bold font-display leading-snug">
+            社内業務オートメーション稼働状況
+          </h3>
+          <p className="text-slate-300 text-xs mt-0.5 max-w-2xl leading-snug">
             <a href={ORG_METADATA.officialWebsite} target="_blank" rel="noopener noreferrer" className="text-emerald-400 underline">
               fukuoka.website
             </a>{' '}
-            を中核に、調査（Jenny）・営業文面（Reed_Mow,）・提案構成（Chloe）・開発（Rain）・内部監査（Neon）が24時間シフトで連携。外部送信・公開・決済は「二段の鍵」で安全に制御しながら収益化へ直結させます。
+            を中核に各担当が連携。外部送信・公開は「二段の鍵」で制御します。
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setIsRunning(!isRunning)}
-            className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all shadow-sm ${
+            className={`min-h-[44px] sm:min-h-[34px] px-3 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
               isRunning ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-amber-600 text-white hover:bg-amber-700'
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-white" />
-            {isRunning ? '24時間監視稼働中' : '監視を一時停止'}
+            {isRunning ? '監視稼働中' : '一時停止中'}
           </button>
           <button
             type="button"
             onClick={handleManualTrigger}
-            className="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors flex items-center gap-2 shadow-sm"
+            className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition-colors flex items-center gap-1.5 cursor-pointer"
           >
-            <Play className="w-3.5 h-3.5 fill-current" /> 同期サイクル実行
+            <Play className="w-3.5 h-3.5 fill-current" /> 同期実行
           </button>
         </div>
       </div>
 
-      {/* Metrics Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg shrink-0">
+      {/* Compact Metrics Bar */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="bg-white p-3 rounded-xl border border-slate-200 flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0">
             24h
           </div>
-          <div>
-            <span className="text-xs text-slate-400 font-semibold">稼働体制 / プラン</span>
-            <h4 className="text-lg font-bold font-display text-slate-900">24時間 正常稼働</h4>
-            <p className="text-[11px] text-emerald-700 font-medium">Spark無料枠で継続運転</p>
+          <div className="min-w-0">
+            <span className="text-[11px] text-slate-500 font-semibold block truncate">稼働体制</span>
+            <h4 className="text-sm sm:text-base font-bold font-display text-slate-900 truncate">正常稼働</h4>
+            <p className="text-[10px] text-emerald-700 font-medium truncate">Spark無料枠</p>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg shrink-0">
+        <div className="bg-white p-3 rounded-xl border border-slate-200 flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-sm shrink-0">
             ¥
           </div>
-          <div>
-            <span className="text-xs text-slate-400 font-semibold">収益化パイプライン</span>
-            <h4 className="text-lg font-bold font-display text-slate-900 tabular-nums">
+          <div className="min-w-0">
+            <span className="text-[11px] text-slate-500 font-semibold block truncate">Web案件見込</span>
+            <h4 className="text-sm sm:text-base font-bold font-display text-slate-900 tabular-nums truncate">
               ¥{leadMetrics.activePipelineJpy.toLocaleString()}
             </h4>
-            <p className="text-[11px] text-slate-500 tabular-nums">
-              受注確定 ¥{leadMetrics.wonRevenueJpy.toLocaleString()}（成約率 {leadMetrics.winRatePercent}%）
+            <p className="text-[10px] text-slate-500 tabular-nums truncate">
+              受注 ¥{leadMetrics.wonRevenueJpy.toLocaleString()}（{leadMetrics.winRatePercent}%）
             </p>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-lg shrink-0">
+        <div className="bg-white p-3 rounded-xl border border-slate-200 flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-sm shrink-0">
             🔑
           </div>
-          <div>
-            <span className="text-xs text-slate-400 font-semibold">website 未存在 / 承認待ち</span>
-            <h4 className="text-lg font-bold font-display text-slate-900 tabular-nums">
-              {leadMetrics.noWebsiteTargetCount} 団体 / {leadMetrics.presidentGoCount} 件Go待
+          <div className="min-w-0">
+            <span className="text-[11px] text-slate-500 font-semibold block truncate">未存在 / Go待</span>
+            <h4 className="text-sm sm:text-base font-bold font-display text-slate-900 tabular-nums truncate">
+              {leadMetrics.noWebsiteTargetCount}団体 / {leadMetrics.presidentGoCount}件
             </h4>
-            <p className="text-[11px] text-slate-500 tabular-nums">
-              全{leadMetrics.totalCount}件中 · 目標: 最低1件/日 送信（処理 {metrics.tasksProcessed}）
+            <p className="text-[10px] text-slate-500 tabular-nums truncate">
+              全{leadMetrics.totalCount}件 · 処理{metrics.tasksProcessed}
             </p>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between gap-2">
+        <div className="bg-white p-3 rounded-xl border border-slate-200 flex flex-col justify-between gap-1.5 min-w-0">
           <div>
-            <span className="text-xs text-slate-400 font-semibold">収益化アクション直結</span>
-            <h4 className="text-sm font-bold font-display text-slate-900 mt-0.5">案件獲得・承認・料金へ移動</h4>
+            <span className="text-[11px] text-slate-500 font-semibold">クイック移動</span>
+            <h4 className="text-sm font-bold font-display text-slate-900 mt-0.5">案件台帳・承認・権限管理へ移動</h4>
           </div>
           {onNavigateTab ? (
             <div className="flex flex-wrap gap-2">
@@ -251,12 +264,47 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
                 onClick={() => onNavigateTab('cloud')}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-100 text-indigo-900 text-[11px] font-semibold hover:bg-indigo-200"
               >
-                <Crown className="w-3 h-3" /> 料金・権限
+                <Crown className="w-3 h-3" /> クラウド・権限
               </button>
             </div>
           ) : (
             <p className="text-xs text-slate-600">fukuoka.website 連携稼働中</p>
           )}
+        </div>
+      </div>
+
+      {/* Compact Monthly Sales Target Card */}
+      <div className="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="min-w-0 space-y-0.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs sm:text-sm font-bold text-slate-900">
+              {MONTHLY_SALES_TARGET_LABEL}
+            </span>
+            <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold tabular-nums">
+              達成率 {salesProgress.achievementPct}%
+            </span>
+          </div>
+          <p className="text-[11px] text-slate-600 tabular-nums break-anywhere">
+            受注実績 ¥{salesProgress.actualJpy.toLocaleString()} / 目標 ¥{salesProgress.targetJpy.toLocaleString()}
+            {salesProgress.remainingJpy > 0
+              ? `（残額 ¥${salesProgress.remainingJpy.toLocaleString()}）`
+              : '（目標達成）'}
+          </p>
+        </div>
+        <div className="w-full sm:w-56 shrink-0 space-y-1">
+          <div
+            role="progressbar"
+            aria-label={MONTHLY_SALES_TARGET_LABEL}
+            aria-valuenow={Math.min(100, salesProgress.achievementPct)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden"
+          >
+            <div
+              className="h-full rounded-full bg-emerald-600 transition-all"
+              style={{ width: `${Math.min(100, salesProgress.achievementPct)}%` }}
+            />
+          </div>
         </div>
       </div>
 
@@ -266,10 +314,10 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
           <div>
             <h4 className="text-lg font-bold font-display text-slate-900 flex items-center gap-2">
               <Clock className="w-5 h-5 text-indigo-600" />
-              24時間収益化シフトサイクル（自動調査 → 提案作成 → 社長Go → 納品・監査）
+              24時間社内業務シフトサイクル（自動調査 → 提案作成 → 社長Go → 納品・監査）
             </h4>
             <p className="text-xs text-slate-500 mt-0.5">
-              深夜のターゲット発掘から日中の営業提案・夜間の開発保守まで24時間途切れず稼働し、外部送信と課金のみ社長承認ゲートで止めます。
+              深夜のターゲット発掘から日中の営業提案・夜間の開発保守まで24時間途切れず稼働し、外部送信と重要反映のみ社長承認ゲートで止めます。
             </p>
           </div>
           {onNavigateTab && (
@@ -368,36 +416,77 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
           </div>
         </div>
 
-        <div className="space-y-2.5 font-mono text-xs max-h-80 overflow-y-auto pr-2">
+        <div className="space-y-1.5 font-mono text-xs max-h-80 overflow-y-auto pr-1">
           {logs.map((log) => (
-            <div
+            <button
               key={log.id}
-              className="p-3 rounded-xl bg-slate-800/80 border border-slate-700/60 flex items-start justify-between gap-4"
+              type="button"
+              onClick={() => setSelectedLog(log)}
+              className="w-full text-left p-2.5 sm:p-3 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 border border-slate-700/60 hover:border-slate-500 flex items-start justify-between gap-2 sm:gap-4 transition-colors cursor-pointer min-h-[44px]"
             >
-              <div className="flex items-start gap-3">
+              <div className="flex items-start gap-2 sm:gap-3 min-w-0">
                 <span className="text-slate-400 text-[11px] shrink-0 tabular-nums">{log.time}</span>
-                <div>
-                  <span className="text-emerald-400 font-bold mr-2">[{log.agent}]</span>
+                <div className="min-w-0 break-anywhere">
+                  <span className="text-emerald-400 font-bold mr-1.5">[{log.agent}]</span>
                   <span className="text-slate-200">{log.action}</span>
                 </div>
               </div>
-              <span
-                className={`px-2 py-0.5 rounded text-[10px] font-bold tracking-wider shrink-0 ${
-                  log.type === 'success'
-                    ? 'bg-emerald-500/20 text-emerald-300'
-                    : log.type === 'audit'
-                    ? 'bg-purple-500/20 text-purple-300'
-                    : log.type === 'supporter'
-                    ? 'bg-indigo-500/20 text-indigo-300'
-                    : 'bg-amber-500/20 text-amber-300'
-                }`}
-              >
-                {LOG_TYPE_LABELS[log.type]}
-              </span>
-            </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span
+                  className={`px-2 py-0.5 rounded text-[10px] font-bold tracking-wider whitespace-nowrap ${
+                    log.type === 'success'
+                      ? 'bg-emerald-500/20 text-emerald-300'
+                      : log.type === 'audit'
+                      ? 'bg-purple-500/20 text-purple-300'
+                      : log.type === 'supporter'
+                      ? 'bg-indigo-500/20 text-indigo-300'
+                      : 'bg-amber-500/20 text-amber-300'
+                  }`}
+                >
+                  {LOG_TYPE_LABELS[log.type]}
+                </span>
+                <span className="hidden sm:inline-flex items-center gap-0.5 text-[10px] text-slate-400 font-sans font-semibold">
+                  詳細
+                  <ChevronRight className="w-3 h-3" />
+                </span>
+              </div>
+            </button>
           ))}
         </div>
       </div>
+
+      <EventLogDetailModal
+        detail={
+          selectedLog
+            ? ({
+                id: selectedLog.id,
+                sourceLabel: '稼働モニター',
+                occurredAt: selectedLog.time,
+                eventType: LOG_TYPE_LABELS[selectedLog.type],
+                status: isRunning ? '稼働中' : '一時停止中',
+                statusTone: (
+                  selectedLog.type === 'success'
+                    ? 'success'
+                    : selectedLog.type === 'audit'
+                    ? 'info'
+                    : selectedLog.type === 'gate'
+                    ? 'warning'
+                    : 'neutral'
+                ) as EventLogTone,
+                actor: selectedLog.agent,
+                workspace: ORG_METADATA.systemName,
+                targetLabel: 'オフィス自動化パイプライン',
+                summary: selectedLog.action,
+                metadata: {
+                  logType: selectedLog.type,
+                  monitorRunning: isRunning,
+                  leadTotalCount: leads.length,
+                },
+              } satisfies EventLogDetail)
+            : null
+        }
+        onClose={() => setSelectedLog(null)}
+      />
     </div>
   );
 };

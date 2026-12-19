@@ -89,13 +89,15 @@ service cloud.firestore {
     // --- Validation Blueprints ---
     function isValidUserProfile(data) {
       return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'planTier', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'planTier', 'defaultWorkspaceId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'planTier', 'defaultWorkspaceId', 'tabOrder', 'tabPinned', 'createdAt', 'updatedAt'])
         && isValidId(data.uid)
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
         && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
         && data.role in ['admin', 'editor', 'viewer']
-        && data.planTier in ['free', 'paid']
+        && data.planTier in ['internal', 'free', 'paid']
         && (!('defaultWorkspaceId' in data) || (data.defaultWorkspaceId is string && data.defaultWorkspaceId.size() <= 128))
+        && (!('tabOrder' in data) || (data.tabOrder is list && data.tabOrder.size() <= 25))
+        && (!('tabPinned' in data) || data.tabPinned is bool)
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -115,7 +117,7 @@ service cloud.firestore {
         && isValidId(data.id)
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
         && isValidId(data.ownerId)
-        && data.planTier in ['free', 'paid']
+        && data.planTier in ['internal', 'free', 'paid']
         && data.seatLimit is int && data.seatLimit >= 1 && data.seatLimit <= 100000
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -148,7 +150,7 @@ service cloud.firestore {
 
     function isValidUpgradeRequest(data) {
       return data.keys().hasAll(['id', 'uid', 'email', 'displayName', 'workspaceId', 'workspaceName', 'organizationName', 'note', 'status', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['id', 'uid', 'email', 'displayName', 'workspaceId', 'workspaceName', 'organizationName', 'note', 'status', 'agreedToTerms', 'termsVersion', 'privacyVersion', 'agreedAt', 'reviewedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'uid', 'email', 'displayName', 'workspaceId', 'workspaceName', 'organizationName', 'note', 'status', 'agreedToTerms', 'termsVersion', 'privacyVersion', 'agreedAt', 'reviewedBy', 'reviewedAt', 'decisionReason', 'createdAt', 'updatedAt'])
         && isValidId(data.id)
         && isValidId(data.uid)
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
@@ -163,23 +165,27 @@ service cloud.firestore {
         && (!('privacyVersion' in data) || (data.privacyVersion is string && data.privacyVersion.size() >= 1 && data.privacyVersion.size() <= 40))
         && (!('agreedAt' in data) || data.agreedAt is timestamp)
         && (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 128))
+        && (!('reviewedAt' in data) || data.reviewedAt is timestamp)
+        && (!('decisionReason' in data) || (data.decisionReason is string && data.decisionReason.size() <= 300))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
 
     function isValidSupportTicket(data) {
       return data.keys().hasAll(['id', 'ticketNumber', 'uid', 'email', 'displayName', 'category', 'subject', 'message', 'status', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['id', 'ticketNumber', 'uid', 'email', 'displayName', 'category', 'subject', 'message', 'status', 'effectiveDateNote', 'reviewedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ticketNumber', 'uid', 'email', 'displayName', 'category', 'subject', 'message', 'status', 'effectiveDateNote', 'replyMessage', 'repliedAt', 'reviewedBy', 'createdAt', 'updatedAt'])
         && isValidId(data.id)
         && data.ticketNumber is string && data.ticketNumber.size() >= 4 && data.ticketNumber.size() <= 40
         && isValidId(data.uid)
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
         && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
-        && data.category in ['inquiry', 'paid_consultation', 'cancellation', 'privacy_request', 'bug_other']
+        && data.category in ['inquiry', 'paid_consultation', 'cancellation', 'tokusho_disclosure', 'privacy_request', 'bug_other']
         && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 140
         && data.message is string && data.message.size() >= 1 && data.message.size() <= 1000
         && data.status in ['received', 'in_review', 'resolved']
         && (!('effectiveDateNote' in data) || (data.effectiveDateNote is string && data.effectiveDateNote.size() <= 140))
+        && (!('replyMessage' in data) || (data.replyMessage is string && data.replyMessage.size() <= 1000))
+        && (!('repliedAt' in data) || data.repliedAt is timestamp)
         && (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 128))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -223,6 +229,115 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidExpenseDoc(data) {
+      return data.keys().hasAll([
+          'id', 'workspaceId', 'applicantUid', 'applicantName', 'docType', 'issueDate',
+          'vendorName', 'lineItems', 'subtotalExclTax', 'taxAmount', 'taxRateType',
+          'totalInclTax', 'currency', 'paymentMethod', 'paymentStatus', 'accountCategory',
+          'department', 'project', 'summary', 'status', 'extractionSource',
+          'confidenceFlags', 'validationWarnings', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'workspaceId', 'applicantUid', 'applicantName', 'docType', 'issueDate', 'dueDate',
+          'vendorName', 'invoiceNumber', 'lineItems', 'subtotalExclTax', 'taxAmount', 'taxRateType',
+          'subtotal8', 'tax8Amount', 'subtotal10', 'tax10Amount',
+          'totalInclTax', 'currency', 'paymentMethod', 'paymentStatus', 'accountCategory',
+          'department', 'project', 'summary', 'status', 'extractionSource',
+          'imageHash', 'imageFileName', 'imageSizeBytes', 'confidenceFlags', 'validationWarnings',
+          'duplicateOfId', 'approvedBy', 'approvedByName', 'approvedAt', 'rejectionReason',
+          'paidAt', 'paidBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.workspaceId)
+        && isValidId(data.applicantUid)
+        && data.applicantName is string && data.applicantName.size() >= 1 && data.applicantName.size() <= 120
+        && data.docType in ['invoice', 'receipt', 'slip', 'other']
+        && data.issueDate is string && data.issueDate.size() == 10
+        && (!('dueDate' in data) || (data.dueDate is string && data.dueDate.size() <= 10))
+        && data.vendorName is string && data.vendorName.size() >= 1 && data.vendorName.size() <= 140
+        && (!('invoiceNumber' in data) || (data.invoiceNumber is string && data.invoiceNumber.size() <= 20))
+        && data.lineItems is list && data.lineItems.size() <= 20
+        && data.subtotalExclTax is number && data.subtotalExclTax >= 0 && data.subtotalExclTax <= 100000000
+        && data.taxAmount is number && data.taxAmount >= 0 && data.taxAmount <= 100000000
+        && data.taxRateType in ['10', '8', 'mixed', 'exempt', 'unknown']
+        && (!('subtotal8' in data) || (data.subtotal8 is number && data.subtotal8 >= 0 && data.subtotal8 <= 100000000))
+        && (!('tax8Amount' in data) || (data.tax8Amount is number && data.tax8Amount >= 0 && data.tax8Amount <= 100000000))
+        && (!('subtotal10' in data) || (data.subtotal10 is number && data.subtotal10 >= 0 && data.subtotal10 <= 100000000))
+        && (!('tax10Amount' in data) || (data.tax10Amount is number && data.tax10Amount >= 0 && data.tax10Amount <= 100000000))
+        && data.totalInclTax is number && data.totalInclTax >= 0 && data.totalInclTax <= 100000000
+        && data.currency in ['JPY', 'USD', 'EUR', 'OTHER']
+        && data.paymentMethod in ['cash', 'card', 'bank_transfer', 'e_money', 'unpaid', 'other']
+        && data.paymentStatus in ['unpaid', 'scheduled', 'paid']
+        && data.accountCategory is string && data.accountCategory.size() >= 1 && data.accountCategory.size() <= 80
+        && data.department is string && data.department.size() >= 1 && data.department.size() <= 80
+        && data.project is string && data.project.size() <= 120
+        && data.summary is string && data.summary.size() <= 300
+        && data.status in ['draft', 'submitted', 'approved', 'rejected', 'paid', 'cancelled']
+        && data.extractionSource in ['gemini', 'manual', 'fallback_manual']
+        && (!('imageHash' in data) || (data.imageHash is string && data.imageHash.size() <= 80))
+        && (!('imageFileName' in data) || (data.imageFileName is string && data.imageFileName.size() <= 160))
+        && (!('imageSizeBytes' in data) || (data.imageSizeBytes is number && data.imageSizeBytes >= 0 && data.imageSizeBytes <= 100000000))
+        && data.confidenceFlags is map
+        && data.validationWarnings is list && data.validationWarnings.size() <= 20
+        && (!('duplicateOfId' in data) || (data.duplicateOfId is string && data.duplicateOfId.size() <= 128))
+        && (!('approvedBy' in data) || (data.approvedBy is string && data.approvedBy.size() <= 128))
+        && (!('approvedByName' in data) || (data.approvedByName is string && data.approvedByName.size() <= 120))
+        && (!('approvedAt' in data) || data.approvedAt is timestamp)
+        && (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 300))
+        && (!('paidAt' in data) || data.paidAt is timestamp)
+        && (!('paidBy' in data) || (data.paidBy is string && data.paidBy.size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExpenseReport(data) {
+      return data.keys().hasAll([
+          'id', 'workspaceId', 'title', 'periodStart', 'periodEnd',
+          'departmentFilter', 'projectFilter', 'applicantFilter',
+          'expenseCount', 'totalInclTax', 'subtotalExclTax', 'taxAmount',
+          'byCategory', 'byDepartment', 'byMonth', 'topVendors', 'statusCounts',
+          'highlights', 'autoSummary', 'manualNotes', 'sourceExpenseIds',
+          'sourceExpenseCount', 'createdBy', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'workspaceId', 'title', 'periodStart', 'periodEnd',
+          'departmentFilter', 'projectFilter', 'applicantFilter',
+          'expenseCount', 'totalInclTax', 'subtotalExclTax', 'taxAmount',
+          'prevPeriodTotalInclTax', 'prevPeriodDiffPct',
+          'byCategory', 'byDepartment', 'byMonth', 'topVendors', 'statusCounts',
+          'highlights', 'autoSummary', 'manualNotes', 'sourceExpenseIds',
+          'sourceExpenseCount', 'createdBy', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.workspaceId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.periodStart is string && data.periodStart.size() == 10
+        && data.periodEnd is string && data.periodEnd.size() == 10
+        && data.departmentFilter is string && data.departmentFilter.size() <= 80
+        && data.projectFilter is string && data.projectFilter.size() <= 120
+        && data.applicantFilter is string && data.applicantFilter.size() <= 120
+        && data.expenseCount is number && data.expenseCount >= 0 && data.expenseCount <= 100000
+        && data.totalInclTax is number && data.totalInclTax >= 0 && data.totalInclTax <= 1000000000
+        && data.subtotalExclTax is number && data.subtotalExclTax >= 0 && data.subtotalExclTax <= 1000000000
+        && data.taxAmount is number && data.taxAmount >= 0 && data.taxAmount <= 1000000000
+        && (!('prevPeriodTotalInclTax' in data) || data.prevPeriodTotalInclTax == null || data.prevPeriodTotalInclTax is number)
+        && (!('prevPeriodDiffPct' in data) || data.prevPeriodDiffPct == null || data.prevPeriodDiffPct is number)
+        && data.byCategory is list && data.byCategory.size() <= 30
+        && data.byDepartment is list && data.byDepartment.size() <= 30
+        && data.byMonth is list && data.byMonth.size() <= 36
+        && data.topVendors is list && data.topVendors.size() <= 20
+        && data.statusCounts is map
+        && data.highlights is list && data.highlights.size() <= 20
+        && data.autoSummary is string && data.autoSummary.size() <= 3000
+        && data.manualNotes is string && data.manualNotes.size() <= 1500
+        && data.sourceExpenseIds is list && data.sourceExpenseIds.size() <= 100
+        && data.sourceExpenseCount is number && data.sourceExpenseCount >= 0 && data.sourceExpenseCount <= 100000
+        && isValidId(data.createdBy)
+        && data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     function isValidAuditLog(data) {
       return data.keys().hasAll(['id', 'actorUid', 'actorName', 'action', 'targetName', 'details', 'createdAt'])
         && data.keys().hasOnly(['id', 'actorUid', 'actorName', 'action', 'targetName', 'details', 'createdAt'])
@@ -236,6 +351,288 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidApprovalDoc(data) {
+      return data.keys().hasAll([
+          'id', 'workspaceId', 'docType', 'title', 'issuerOrRecipient', 'issueDate',
+          'summary', 'applicantUid', 'applicantName', 'department', 'project',
+          'approverUid', 'approverName', 'priority', 'status', 'attachments',
+          'history', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'workspaceId', 'docType', 'invoiceDirection', 'title', 'issuerOrRecipient',
+          'issueDate', 'dueDate', 'amountInclTax', 'taxAmount', 'taxBreakdown', 'invoiceNumber',
+          'summary', 'applicantUid', 'applicantName', 'department', 'project',
+          'approverUid', 'approverName', 'priority', 'status', 'attachments',
+          'extractionSource', 'confidenceFlags', 'history', 'decisionReason',
+          'decidedBy', 'decidedByName', 'decidedAt', 'linkedExpenseId', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.workspaceId)
+        && data.docType in ['invoice', 'application', 'receipt', 'estimate', 'contract', 'other']
+        && (!('invoiceDirection' in data) || data.invoiceDirection in ['payable', 'receivable'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.issuerOrRecipient is string && data.issuerOrRecipient.size() >= 1 && data.issuerOrRecipient.size() <= 140
+        && data.issueDate is string && data.issueDate.size() == 10
+        && (!('dueDate' in data) || (data.dueDate is string && data.dueDate.size() <= 10))
+        && (!('amountInclTax' in data) || (data.amountInclTax is number && data.amountInclTax >= 0 && data.amountInclTax <= 100000000))
+        && (!('taxAmount' in data) || (data.taxAmount is number && data.taxAmount >= 0 && data.taxAmount <= 100000000))
+        && (!('taxBreakdown' in data) || data.taxBreakdown is map)
+        && (!('invoiceNumber' in data) || (data.invoiceNumber is string && data.invoiceNumber.size() <= 24))
+        && data.summary is string && data.summary.size() <= 1000
+        && isValidId(data.applicantUid)
+        && data.applicantName is string && data.applicantName.size() >= 1 && data.applicantName.size() <= 120
+        && data.department is string && data.department.size() <= 80
+        && data.project is string && data.project.size() <= 120
+        && data.approverUid is string && data.approverUid.size() >= 1 && data.approverUid.size() <= 128
+        && data.approverName is string && data.approverName.size() >= 1 && data.approverName.size() <= 120
+        && data.priority in ['low', 'normal', 'high', 'urgent']
+        && data.status in ['draft', 'submitted', 'approved', 'returned', 'rejected', 'cancelled']
+        && data.attachments is list && data.attachments.size() <= 5
+        && (!('extractionSource' in data) || data.extractionSource in ['gemini', 'tesseract', 'manual'])
+        && (!('confidenceFlags' in data) || data.confidenceFlags is map)
+        && data.history is list && data.history.size() <= 30
+        && (!('decisionReason' in data) || (data.decisionReason is string && data.decisionReason.size() <= 300))
+        && (!('decidedBy' in data) || (data.decidedBy is string && data.decidedBy.size() <= 128))
+        && (!('decidedByName' in data) || (data.decidedByName is string && data.decidedByName.size() <= 120))
+        && (!('decidedAt' in data) || data.decidedAt is timestamp)
+        && (!('linkedExpenseId' in data) || (data.linkedExpenseId is string && data.linkedExpenseId.size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDocumentImageChunk(data) {
+      return data.keys().hasAll(['id', 'documentId', 'attachmentId', 'chunkIndex', 'totalChunks', 'data'])
+        && data.keys().hasOnly(['id', 'documentId', 'attachmentId', 'chunkIndex', 'totalChunks', 'data'])
+        && isValidId(data.id)
+        && isValidId(data.documentId)
+        && isValidId(data.attachmentId)
+        && data.chunkIndex is int && data.chunkIndex >= 0 && data.chunkIndex <= 10
+        && data.totalChunks is int && data.totalChunks >= 1 && data.totalChunks <= 10
+        && data.data is string && data.data.size() >= 1 && data.data.size() <= 210000;
+    }
+
+    function isValidJournalEntry(data) {
+      return data.keys().hasAll([
+          'id', 'workspaceId', 'entryDate', 'debitAccount', 'debitAmount',
+          'creditAccount', 'creditAmount', 'taxCategory', 'description',
+          'entityKind', 'createdByUid', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'workspaceId', 'entryDate', 'debitAccount', 'debitSubAccount', 'debitAmount',
+          'creditAccount', 'creditSubAccount', 'creditAmount', 'taxCategory', 'taxAmount',
+          'description', 'partnerName', 'voucherNumber', 'sourceExpenseId', 'sourceDocId',
+          'entityKind', 'createdByUid', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.workspaceId)
+        && data.entryDate is string && data.entryDate.size() == 10
+        && data.debitAccount is string && data.debitAccount.size() >= 1 && data.debitAccount.size() <= 80
+        && (!('debitSubAccount' in data) || (data.debitSubAccount is string && data.debitSubAccount.size() <= 80))
+        && data.debitAmount is number && data.debitAmount >= 0 && data.debitAmount <= 1000000000
+        && data.creditAccount is string && data.creditAccount.size() >= 1 && data.creditAccount.size() <= 80
+        && (!('creditSubAccount' in data) || (data.creditSubAccount is string && data.creditSubAccount.size() <= 80))
+        && data.creditAmount is number && data.creditAmount >= 0 && data.creditAmount <= 1000000000
+        && data.taxCategory in ['standard_10', 'reduced_8', 'exempt', 'non_taxable']
+        && (!('taxAmount' in data) || (data.taxAmount is number && data.taxAmount >= 0 && data.taxAmount <= 100000000))
+        && data.description is string && data.description.size() <= 300
+        && (!('partnerName' in data) || (data.partnerName is string && data.partnerName.size() <= 140))
+        && (!('voucherNumber' in data) || (data.voucherNumber is string && data.voucherNumber.size() <= 64))
+        && (!('sourceExpenseId' in data) || (data.sourceExpenseId is string && data.sourceExpenseId.size() <= 128))
+        && (!('sourceDocId' in data) || (data.sourceDocId is string && data.sourceDocId.size() <= 128))
+        && data.entityKind in ['corporation', 'sole_proprietor']
+        && isValidId(data.createdByUid)
+        && data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFactoringRecord(data) {
+      return data.keys().hasAll([
+          'id', 'workspaceId', 'sourceInvoiceId', 'invoiceNumber', 'clientName',
+          'issueDate', 'dueDate', 'invoiceAmount', 'estimatedFeeRatePercent',
+          'estimatedFeeAmount', 'estimatedDepositAmount', 'status',
+          'updatedByUid', 'updatedByName', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'workspaceId', 'sourceInvoiceId', 'invoiceNumber', 'clientName',
+          'issueDate', 'dueDate', 'invoiceAmount', 'estimatedFeeRatePercent',
+          'estimatedFeeAmount', 'estimatedDepositAmount', 'status',
+          'depositedAt', 'actualDepositAmount', 'actualFeeAmount', 'isJournalCreated',
+          'notes', 'updatedByUid', 'updatedByName', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.workspaceId)
+        && isValidId(data.sourceInvoiceId)
+        && data.invoiceNumber is string && data.invoiceNumber.size() <= 64
+        && data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 140
+        && data.issueDate is string && data.issueDate.size() == 10
+        && data.dueDate is string && data.dueDate.size() == 10
+        && data.invoiceAmount is number && data.invoiceAmount >= 0 && data.invoiceAmount <= 1000000000
+        && data.estimatedFeeRatePercent is number && data.estimatedFeeRatePercent >= 0 && data.estimatedFeeRatePercent <= 100
+        && data.estimatedFeeAmount is number && data.estimatedFeeAmount >= 0 && data.estimatedFeeAmount <= 1000000000
+        && data.estimatedDepositAmount is number && data.estimatedDepositAmount >= 0 && data.estimatedDepositAmount <= 1000000000
+        && data.status in ['candidate', 'preparing', 'submitted', 'approved', 'deposited', 'rejected', 'cancelled']
+        && (!('depositedAt' in data) || (data.depositedAt is string && data.depositedAt.size() <= 32))
+        && (!('actualDepositAmount' in data) || (data.actualDepositAmount is number && data.actualDepositAmount >= 0 && data.actualDepositAmount <= 1000000000))
+        && (!('actualFeeAmount' in data) || (data.actualFeeAmount is number && data.actualFeeAmount >= 0 && data.actualFeeAmount <= 1000000000))
+        && (!('isJournalCreated' in data) || data.isJournalCreated is bool)
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500))
+        && isValidId(data.updatedByUid)
+        && data.updatedByUid == request.auth.uid
+        && data.updatedByName is string && data.updatedByName.size() >= 1 && data.updatedByName.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLedgerApp(data) {
+      return data.keys().hasAll([
+          'id', 'workspaceId', 'code', 'title', 'description', 'icon', 'color',
+          'statuses', 'permissions', 'fields', 'createdByUid', 'createdByName',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'workspaceId', 'code', 'title', 'description', 'icon', 'color',
+          'recordsCount', 'statuses', 'permissions', 'fields', 'createdByUid',
+          'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.workspaceId)
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 64
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.description is string && data.description.size() <= 400
+        && data.icon is string && data.icon.size() <= 40
+        && data.color is string && data.color.size() <= 40
+        && (!('recordsCount' in data) || (data.recordsCount is number && data.recordsCount >= 0 && data.recordsCount <= 1000000))
+        && data.statuses is list && data.statuses.size() <= 15
+        && data.permissions is map
+        && data.fields is list && data.fields.size() <= 40
+        && isValidId(data.createdByUid)
+        && data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLedgerRecord(data) {
+      return data.keys().hasAll([
+          'id', 'appId', 'workspaceId', 'recordNumber', 'title', 'status',
+          'values', 'createdByUid', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'appId', 'workspaceId', 'recordNumber', 'title', 'status',
+          'assigneeUid', 'assigneeName', 'values', 'sourceRef',
+          'createdByUid', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.appId)
+        && isValidId(data.workspaceId)
+        && data.recordNumber is number && data.recordNumber >= 0 && data.recordNumber <= 10000000
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.status is string && data.status.size() >= 1 && data.status.size() <= 64
+        && (!('assigneeUid' in data) || (data.assigneeUid is string && data.assigneeUid.size() <= 128))
+        && (!('assigneeName' in data) || (data.assigneeName is string && data.assigneeName.size() <= 120))
+        && data.values is map
+        && (!('sourceRef' in data) || data.sourceRef is map)
+        && isValidId(data.createdByUid)
+        && data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLedgerComment(data) {
+      return data.keys().hasAll(['id', 'recordId', 'appId', 'workspaceId', 'authorUid', 'authorName', 'body', 'createdAt'])
+        && data.keys().hasOnly(['id', 'recordId', 'appId', 'workspaceId', 'authorUid', 'authorName', 'body', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.recordId)
+        && isValidId(data.appId)
+        && isValidId(data.workspaceId)
+        && isValidId(data.authorUid)
+        && data.authorUid == request.auth.uid
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 1000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLedgerHistory(data) {
+      return data.keys().hasAll(['id', 'recordId', 'appId', 'workspaceId', 'actorUid', 'actorName', 'changes', 'createdAt'])
+        && data.keys().hasOnly(['id', 'recordId', 'appId', 'workspaceId', 'actorUid', 'actorName', 'changes', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.recordId)
+        && isValidId(data.appId)
+        && isValidId(data.workspaceId)
+        && isValidId(data.actorUid)
+        && data.actorUid == request.auth.uid
+        && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 120
+        && data.changes is list && data.changes.size() <= 40
+        && data.createdAt is timestamp;
+    }
+
+    function isValidKintoneSyncConfig(data) {
+      return data.keys().hasAll(['enabled', 'subdomain', 'appId', 'hasApiToken', 'updatedAt'])
+        && data.keys().hasOnly(['enabled', 'subdomain', 'appId', 'hasApiToken', 'updatedAt'])
+        && data.enabled is bool
+        && data.subdomain is string && data.subdomain.size() <= 80
+        && data.appId is string && data.appId.size() <= 32
+        && data.hasApiToken == false
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAttendanceRecord(data) {
+      return data.keys().hasAll([
+          'id', 'workspaceId', 'userUid', 'userName', 'punchType',
+          'punchTime', 'punchDate', 'authMethod', 'locationConsent', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'workspaceId', 'userUid', 'userName', 'userEmail', 'punchType',
+          'punchTime', 'punchDate', 'authMethod', 'note', 'locationConsent',
+          'latitude', 'longitude', 'createdAt'
+        ])
+        && !('faceImage' in data)
+        && !('faceTemplate' in data)
+        && !('photoUrl' in data)
+        && isValidId(data.id)
+        && isValidId(data.workspaceId)
+        && isValidId(data.userUid)
+        && data.userUid == request.auth.uid
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 120
+        && (!('userEmail' in data) || (data.userEmail is string && data.userEmail.size() <= 200))
+        && data.punchType in ['clock_in', 'clock_out', 'break_start', 'break_end']
+        && data.punchTime is string && data.punchTime.size() >= 10 && data.punchTime.size() <= 40
+        && data.punchDate is string && data.punchDate.size() == 10
+        && data.authMethod in ['login', 'webauthn_biometric', 'camera_face_local']
+        && (!('note' in data) || (data.note is string && data.note.size() <= 200))
+        && data.locationConsent is bool
+        && (!('latitude' in data) || (data.latitude is number && data.latitude >= -90 && data.latitude <= 90))
+        && (!('longitude' in data) || (data.longitude is number && data.longitude >= -180 && data.longitude <= 180))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAttendanceCorrection(data) {
+      return data.keys().hasAll([
+          'id', 'workspaceId', 'userUid', 'userName', 'targetDate',
+          'proposedPunchType', 'proposedTime', 'reason', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'workspaceId', 'userUid', 'userName', 'targetDate',
+          'proposedPunchType', 'proposedTime', 'reason', 'status',
+          'decidedByUid', 'decidedByName', 'decisionReason', 'decidedAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.workspaceId)
+        && isValidId(data.userUid)
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 120
+        && data.targetDate is string && data.targetDate.size() == 10
+        && data.proposedPunchType in ['clock_in', 'clock_out', 'break_start', 'break_end']
+        && data.proposedTime is string && data.proposedTime.size() >= 10 && data.proposedTime.size() <= 40
+        && data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 300
+        && data.status in ['pending', 'approved', 'rejected']
+        && (!('decidedByUid' in data) || (data.decidedByUid is string && data.decidedByUid.size() <= 128))
+        && (!('decidedByName' in data) || (data.decidedByName is string && data.decidedByName.size() <= 120))
+        && (!('decisionReason' in data) || (data.decisionReason is string && data.decisionReason.size() <= 300))
+        && (!('decidedAt' in data) || data.decidedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // --- Collection Rules ---
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
@@ -247,7 +644,7 @@ service cloud.firestore {
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
         && incoming().role == 'viewer'
-        && incoming().planTier == 'free';
+        && incoming().planTier in ['internal', 'free'];
       allow update: if isValidId(userId)
         && isValidUserProfile(incoming())
         && incoming().uid == existing().uid
@@ -257,7 +654,7 @@ service cloud.firestore {
         && (
           (
             isAdmin() &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'defaultWorkspaceId', 'role', 'planTier', 'updatedAt'])
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'defaultWorkspaceId', 'tabOrder', 'tabPinned', 'role', 'planTier', 'updatedAt'])
           ) ||
           (
             isOwner(userId) &&
@@ -265,14 +662,14 @@ service cloud.firestore {
             ('planTier' in existing()) &&
             incoming().role == existing().role &&
             incoming().planTier == existing().planTier &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'defaultWorkspaceId', 'updatedAt'])
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'defaultWorkspaceId', 'tabOrder', 'tabPinned', 'updatedAt'])
           ) ||
           (
             isOwner(userId) &&
             (!('role' in existing()) || !('planTier' in existing())) &&
             (!('role' in existing()) ? incoming().role == 'viewer' : incoming().role == existing().role) &&
-            (!('planTier' in existing()) ? incoming().planTier == 'free' : incoming().planTier == existing().planTier) &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'defaultWorkspaceId', 'role', 'planTier', 'updatedAt'])
+            (!('planTier' in existing()) ? incoming().planTier in ['internal', 'free'] : incoming().planTier == existing().planTier) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'defaultWorkspaceId', 'tabOrder', 'tabPinned', 'role', 'planTier', 'updatedAt'])
           )
         );
       allow delete: if false;
@@ -314,7 +711,7 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && (
           isAdmin() ||
-          (incoming().planTier == 'free' && incoming().seatLimit == 15)
+          (incoming().planTier in ['internal', 'free'] && incoming().seatLimit <= 500)
         );
       allow update: if isValidId(workspaceId)
         && isValidWorkspace(incoming())
@@ -437,6 +834,115 @@ service cloud.firestore {
         allow delete: if isValidId(workspaceId) && isValidId(leadId) && canEditWorkspace(workspaceId);
       }
 
+      match /expenses/{expenseId} {
+        allow get: if isValidId(workspaceId) && isValidId(expenseId) && canReadWorkspace(workspaceId);
+        allow list: if isValidId(workspaceId) && canReadWorkspace(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(expenseId)
+          && isSignedIn()
+          && isValidExpenseDoc(incoming())
+          && incoming().id == expenseId
+          && incoming().workspaceId == workspaceId
+          && incoming().applicantUid == request.auth.uid
+          && incoming().status in ['draft', 'submitted']
+          && !('approvedBy' in incoming())
+          && !('approvedByName' in incoming())
+          && !('approvedAt' in incoming())
+          && !('rejectionReason' in incoming())
+          && !('paidAt' in incoming())
+          && !('paidBy' in incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && workspaceExists(workspaceId)
+          && canReadWorkspace(workspaceId);
+        allow update: if isValidId(workspaceId) && isValidId(expenseId)
+          && isSignedIn()
+          && isValidExpenseDoc(incoming())
+          && canReadWorkspace(workspaceId)
+          && incoming().id == existing().id
+          && incoming().workspaceId == existing().workspaceId
+          && incoming().applicantUid == existing().applicantUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (
+              existing().applicantUid == request.auth.uid
+              && existing().status in ['draft', 'rejected']
+              && incoming().status in ['draft', 'submitted', 'cancelled']
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'docType', 'issueDate', 'dueDate', 'vendorName', 'invoiceNumber',
+                'lineItems', 'subtotalExclTax', 'taxAmount', 'taxRateType',
+                'subtotal8', 'tax8Amount', 'subtotal10', 'tax10Amount',
+                'totalInclTax', 'currency', 'paymentMethod', 'paymentStatus',
+                'accountCategory', 'department', 'project', 'summary', 'status',
+                'extractionSource', 'imageHash', 'imageFileName', 'imageSizeBytes',
+                'confidenceFlags', 'validationWarnings', 'duplicateOfId', 'updatedAt'
+              ])
+            ) ||
+            (
+              existing().applicantUid == request.auth.uid
+              && existing().status == 'submitted'
+              && incoming().status == 'cancelled'
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            ) ||
+            (
+              (isAdmin() || (canAdminWorkspace(workspaceId) && existing().applicantUid != request.auth.uid))
+              && existing().status == 'submitted'
+              && incoming().status == 'approved'
+              && incoming().approvedBy == request.auth.uid
+              && incoming().approvedAt == request.time
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'approvedBy', 'approvedByName', 'approvedAt', 'updatedAt'])
+            ) ||
+            (
+              (isAdmin() || (canAdminWorkspace(workspaceId) && existing().applicantUid != request.auth.uid))
+              && existing().status == 'submitted'
+              && incoming().status == 'rejected'
+              && ('rejectionReason' in incoming())
+              && incoming().rejectionReason is string
+              && incoming().rejectionReason.size() >= 1
+              && incoming().rejectionReason.size() <= 300
+              && incoming().approvedBy == request.auth.uid
+              && incoming().approvedAt == request.time
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'approvedBy', 'approvedByName', 'approvedAt', 'rejectionReason', 'updatedAt'])
+            ) ||
+            (
+              (isAdmin() || (canAdminWorkspace(workspaceId) && existing().applicantUid != request.auth.uid))
+              && existing().status == 'approved'
+              && incoming().status == 'paid'
+              && incoming().paymentStatus == 'paid'
+              && incoming().paidBy == request.auth.uid
+              && incoming().paidAt == request.time
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'paidBy', 'paidAt', 'updatedAt'])
+            )
+          );
+        allow delete: if false;
+      }
+
+      match /expenseReports/{reportId} {
+        allow get: if isValidId(workspaceId) && isValidId(reportId) && canReadWorkspace(workspaceId);
+        allow list: if isValidId(workspaceId) && canReadWorkspace(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(reportId)
+          && isSignedIn()
+          && isValidExpenseReport(incoming())
+          && incoming().id == reportId
+          && incoming().workspaceId == workspaceId
+          && incoming().createdBy == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && workspaceExists(workspaceId)
+          && canEditWorkspace(workspaceId);
+        allow update: if isValidId(workspaceId) && isValidId(reportId)
+          && isSignedIn()
+          && isValidExpenseReport(incoming())
+          && canEditWorkspace(workspaceId)
+          && incoming().id == existing().id
+          && incoming().workspaceId == existing().workspaceId
+          && incoming().createdBy == existing().createdBy
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'autoSummary', 'manualNotes', 'updatedAt']);
+        allow delete: if isValidId(workspaceId) && isValidId(reportId) && canAdminWorkspace(workspaceId);
+      }
+
       match /auditLogs/{logId} {
         allow get: if isValidId(workspaceId) && isValidId(logId) && canReadWorkspace(workspaceId);
         allow list: if isValidId(workspaceId) && canReadWorkspace(workspaceId);
@@ -449,36 +955,326 @@ service cloud.firestore {
           && canEditWorkspace(workspaceId);
         allow update, delete: if false;
       }
+
+      match /approvalDocuments/{docId} {
+        allow get, list: if isValidId(workspaceId) && isSignedIn() && (
+          isAdmin() ||
+          canAdminWorkspace(workspaceId) ||
+          (canReadWorkspace(workspaceId) && (resource.data.applicantUid == request.auth.uid || resource.data.approverUid == request.auth.uid))
+        );
+        allow create: if isValidId(workspaceId) && isValidId(docId)
+          && isSignedIn()
+          && isValidApprovalDoc(incoming())
+          && incoming().id == docId
+          && incoming().workspaceId == workspaceId
+          && incoming().applicantUid == request.auth.uid
+          && incoming().status in ['draft', 'submitted']
+          && !('decisionReason' in incoming())
+          && !('decidedBy' in incoming())
+          && !('decidedByName' in incoming())
+          && !('decidedAt' in incoming())
+          && !('linkedExpenseId' in incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && workspaceExists(workspaceId)
+          && canReadWorkspace(workspaceId);
+        allow update: if isValidId(workspaceId) && isValidId(docId)
+          && isSignedIn()
+          && isValidApprovalDoc(incoming())
+          && canReadWorkspace(workspaceId)
+          && incoming().id == existing().id
+          && incoming().workspaceId == existing().workspaceId
+          && incoming().applicantUid == existing().applicantUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (
+              existing().applicantUid == request.auth.uid
+              && existing().status in ['draft', 'returned']
+              && incoming().status in ['draft', 'submitted', 'cancelled']
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'docType', 'invoiceDirection', 'title', 'issuerOrRecipient', 'issueDate',
+                'dueDate', 'amountInclTax', 'taxAmount', 'taxBreakdown', 'invoiceNumber',
+                'summary', 'department', 'project', 'approverUid', 'approverName',
+                'priority', 'status', 'attachments', 'extractionSource', 'confidenceFlags',
+                'history', 'updatedAt'
+              ])
+            ) ||
+            (
+              existing().applicantUid == request.auth.uid
+              && existing().status == 'submitted'
+              && incoming().status == 'cancelled'
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'history', 'updatedAt'])
+            ) ||
+            (
+              (isAdmin() || ((canAdminWorkspace(workspaceId) || existing().approverUid == request.auth.uid) && existing().applicantUid != request.auth.uid))
+              && existing().status == 'submitted'
+              && incoming().status == 'approved'
+              && incoming().decidedBy == request.auth.uid
+              && incoming().decidedAt == request.time
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'decidedBy', 'decidedByName', 'decidedAt', 'history', 'updatedAt'])
+            ) ||
+            (
+              (isAdmin() || ((canAdminWorkspace(workspaceId) || existing().approverUid == request.auth.uid) && existing().applicantUid != request.auth.uid))
+              && existing().status == 'submitted'
+              && incoming().status in ['returned', 'rejected']
+              && ('decisionReason' in incoming())
+              && incoming().decisionReason is string
+              && incoming().decisionReason.size() >= 1
+              && incoming().decisionReason.size() <= 300
+              && incoming().decidedBy == request.auth.uid
+              && incoming().decidedAt == request.time
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'decidedBy', 'decidedByName', 'decidedAt', 'decisionReason', 'history', 'updatedAt'])
+            ) ||
+            (
+              (isAdmin() || canAdminWorkspace(workspaceId) || existing().applicantUid == request.auth.uid)
+              && existing().status == 'approved'
+              && !('linkedExpenseId' in existing())
+              && ('linkedExpenseId' in incoming())
+              && isValidId(incoming().linkedExpenseId)
+              && incoming().diff(existing()).affectedKeys().hasOnly(['linkedExpenseId', 'history', 'updatedAt'])
+            )
+          );
+        allow delete: if false;
+
+        match /imageChunks/{chunkId} {
+          allow get, list: if isValidId(workspaceId) && isValidId(docId) && isSignedIn()
+            && exists(/databases/$(database)/documents/workspaces/$(workspaceId)/approvalDocuments/$(docId))
+            && (
+              isAdmin() ||
+              canAdminWorkspace(workspaceId) ||
+              (canReadWorkspace(workspaceId) && (
+                get(/databases/$(database)/documents/workspaces/$(workspaceId)/approvalDocuments/$(docId)).data.applicantUid == request.auth.uid ||
+                get(/databases/$(database)/documents/workspaces/$(workspaceId)/approvalDocuments/$(docId)).data.approverUid == request.auth.uid
+              ))
+            );
+          allow create, update: if isValidId(workspaceId) && isValidId(docId) && isValidId(chunkId)
+            && isSignedIn()
+            && isValidDocumentImageChunk(incoming())
+            && incoming().id == chunkId
+            && incoming().documentId == docId
+            && incoming().data.size() <= 210000
+            && canReadWorkspace(workspaceId)
+            && existsAfter(/databases/$(database)/documents/workspaces/$(workspaceId)/approvalDocuments/$(docId))
+            && (
+              getAfter(/databases/$(database)/documents/workspaces/$(workspaceId)/approvalDocuments/$(docId)).data.applicantUid == request.auth.uid
+              || isAdmin()
+              || canAdminWorkspace(workspaceId)
+            );
+          allow delete: if isValidId(workspaceId) && isValidId(docId) && isValidId(chunkId)
+            && isSignedIn()
+            && canReadWorkspace(workspaceId)
+            && exists(/databases/$(database)/documents/workspaces/$(workspaceId)/approvalDocuments/$(docId))
+            && (
+              get(/databases/$(database)/documents/workspaces/$(workspaceId)/approvalDocuments/$(docId)).data.applicantUid == request.auth.uid
+              || isAdmin()
+              || canAdminWorkspace(workspaceId)
+            );
+        }
+      }
+
+      match /journalEntries/{entryId} {
+        allow get, list: if isValidId(workspaceId) && canReadWorkspace(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(entryId)
+          && isSignedIn()
+          && isValidJournalEntry(incoming())
+          && incoming().id == entryId
+          && incoming().workspaceId == workspaceId
+          && incoming().createdByUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && workspaceExists(workspaceId)
+          && canEditWorkspace(workspaceId);
+        allow update: if isValidId(workspaceId) && isValidId(entryId)
+          && isSignedIn()
+          && isValidJournalEntry(incoming())
+          && canEditWorkspace(workspaceId)
+          && incoming().id == existing().id
+          && incoming().workspaceId == existing().workspaceId
+          && incoming().createdByUid == existing().createdByUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time;
+        allow delete: if isValidId(workspaceId) && isValidId(entryId) && canAdminWorkspace(workspaceId);
+      }
+
+      match /factoringRecords/{recordId} {
+        allow get, list: if isValidId(workspaceId) && canReadWorkspace(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(recordId)
+          && isSignedIn()
+          && isValidFactoringRecord(incoming())
+          && incoming().id == recordId
+          && incoming().workspaceId == workspaceId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && workspaceExists(workspaceId)
+          && canEditWorkspace(workspaceId);
+        allow update: if isValidId(workspaceId) && isValidId(recordId)
+          && isSignedIn()
+          && isValidFactoringRecord(incoming())
+          && canEditWorkspace(workspaceId)
+          && incoming().id == existing().id
+          && incoming().workspaceId == existing().workspaceId
+          && incoming().sourceInvoiceId == existing().sourceInvoiceId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time;
+        allow delete: if false;
+      }
+
+      match /ledgerApps/{appId} {
+        allow get, list: if isValidId(workspaceId) && canReadWorkspace(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(appId)
+          && isSignedIn()
+          && isValidLedgerApp(incoming())
+          && incoming().id == appId
+          && incoming().workspaceId == workspaceId
+          && incoming().createdByUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && workspaceExists(workspaceId)
+          && canEditWorkspace(workspaceId);
+        allow update: if isValidId(workspaceId) && isValidId(appId)
+          && isSignedIn()
+          && isValidLedgerApp(incoming())
+          && canEditWorkspace(workspaceId)
+          && incoming().id == existing().id
+          && incoming().workspaceId == existing().workspaceId
+          && incoming().createdByUid == existing().createdByUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time;
+        allow delete: if isValidId(workspaceId) && isValidId(appId) && canAdminWorkspace(workspaceId);
+      }
+
+      match /ledgerRecords/{recordId} {
+        allow get, list: if isValidId(workspaceId) && canReadWorkspace(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(recordId)
+          && isSignedIn()
+          && isValidLedgerRecord(incoming())
+          && incoming().id == recordId
+          && incoming().workspaceId == workspaceId
+          && incoming().createdByUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && workspaceExists(workspaceId)
+          && canEditWorkspace(workspaceId);
+        allow update: if isValidId(workspaceId) && isValidId(recordId)
+          && isSignedIn()
+          && isValidLedgerRecord(incoming())
+          && canEditWorkspace(workspaceId)
+          && incoming().id == existing().id
+          && incoming().appId == existing().appId
+          && incoming().workspaceId == existing().workspaceId
+          && incoming().createdByUid == existing().createdByUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time;
+        allow delete: if isValidId(workspaceId) && isValidId(recordId) && canAdminWorkspace(workspaceId);
+      }
+
+      match /ledgerComments/{commentId} {
+        allow get, list: if isValidId(workspaceId) && canReadWorkspace(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(commentId)
+          && isSignedIn()
+          && isValidLedgerComment(incoming())
+          && incoming().id == commentId
+          && incoming().workspaceId == workspaceId
+          && incoming().createdAt == request.time
+          && workspaceExists(workspaceId)
+          && canReadWorkspace(workspaceId);
+        allow update, delete: if false;
+      }
+
+      match /ledgerHistory/{historyId} {
+        allow get, list: if isValidId(workspaceId) && canReadWorkspace(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(historyId)
+          && isSignedIn()
+          && isValidLedgerHistory(incoming())
+          && incoming().id == historyId
+          && incoming().workspaceId == workspaceId
+          && incoming().createdAt == request.time
+          && workspaceExists(workspaceId)
+          && canEditWorkspace(workspaceId);
+        allow update, delete: if false;
+      }
+
+      match /settings/{settingId} {
+        allow get, list: if isValidId(workspaceId) && canReadWorkspace(workspaceId);
+        allow create, update: if isValidId(workspaceId) && settingId == 'kintoneSync'
+          && isSignedIn()
+          && isValidKintoneSyncConfig(incoming())
+          && incoming().updatedAt == request.time
+          && workspaceExists(workspaceId)
+          && canAdminWorkspace(workspaceId);
+        allow delete: if false;
+      }
+
+      match /attendanceRecords/{recordId} {
+        allow get, list: if isValidId(workspaceId) && isSignedIn() && (
+          isAdmin() ||
+          canAdminWorkspace(workspaceId) ||
+          (canReadWorkspace(workspaceId) && resource.data.userUid == request.auth.uid)
+        );
+        allow create: if isValidId(workspaceId) && isValidId(recordId)
+          && isSignedIn()
+          && isValidAttendanceRecord(incoming())
+          && incoming().id == recordId
+          && incoming().workspaceId == workspaceId
+          && incoming().createdAt == request.time
+          && workspaceExists(workspaceId)
+          && canReadWorkspace(workspaceId);
+        allow update, delete: if false;
+      }
+
+      match /attendanceCorrections/{requestId} {
+        allow get, list: if isValidId(workspaceId) && isSignedIn() && (
+          isAdmin() ||
+          canAdminWorkspace(workspaceId) ||
+          (canReadWorkspace(workspaceId) && resource.data.userUid == request.auth.uid)
+        );
+        allow create: if isValidId(workspaceId) && isValidId(requestId)
+          && isSignedIn()
+          && isValidAttendanceCorrection(incoming())
+          && incoming().id == requestId
+          && incoming().workspaceId == workspaceId
+          && incoming().userUid == request.auth.uid
+          && incoming().status == 'pending'
+          && !('decidedByUid' in incoming())
+          && !('decidedByName' in incoming())
+          && !('decisionReason' in incoming())
+          && !('decidedAt' in incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && workspaceExists(workspaceId)
+          && canReadWorkspace(workspaceId);
+        allow update: if isValidId(workspaceId) && isValidId(requestId)
+          && isSignedIn()
+          && isValidAttendanceCorrection(incoming())
+          && canReadWorkspace(workspaceId)
+          && incoming().id == existing().id
+          && incoming().workspaceId == existing().workspaceId
+          && incoming().userUid == existing().userUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (isAdmin() || (canAdminWorkspace(workspaceId) && existing().userUid != request.auth.uid))
+          && existing().status == 'pending'
+          && incoming().status in ['approved', 'rejected']
+          && ('decisionReason' in incoming())
+          && incoming().decisionReason is string
+          && incoming().decisionReason.size() >= 1
+          && incoming().decisionReason.size() <= 300
+          && incoming().decidedByUid == request.auth.uid
+          && incoming().decidedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'decidedByUid', 'decidedByName', 'decisionReason', 'decidedAt', 'updatedAt']);
+        allow delete: if false;
+      }
     }
 
+    // Archived collection: Paid plan upgrade requests are permanently closed (read-only for owner/admin).
     match /upgradeRequests/{requestId} {
       allow get: if isValidId(requestId) && (
         isAdmin() ||
         (isSignedIn() && resource.data.uid == request.auth.uid)
       );
       allow list: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
-      allow create: if isValidId(requestId)
-        && isSignedIn()
-        && isValidUpgradeRequest(incoming())
-        && incoming().id == requestId
-        && incoming().uid == request.auth.uid
-        && incoming().status == 'pending'
-        && ('agreedToTerms' in incoming()) && incoming().agreedToTerms == true
-        && ('termsVersion' in incoming())
-        && ('privacyVersion' in incoming())
-        && ('agreedAt' in incoming()) && incoming().agreedAt == request.time
-        && !('reviewedBy' in incoming())
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
-      allow update: if isValidId(requestId)
-        && isAdmin()
-        && isValidUpgradeRequest(incoming())
-        && incoming().id == existing().id
-        && incoming().uid == existing().uid
-        && incoming().createdAt == existing().createdAt
-        && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'updatedAt']);
-      allow delete: if isValidId(requestId) && isAdmin();
+      allow create, update, delete: if false;
     }
 
     match /supportTickets/{ticketId} {
@@ -492,8 +1288,11 @@ service cloud.firestore {
         && isValidSupportTicket(incoming())
         && incoming().id == ticketId
         && incoming().uid == request.auth.uid
+        && incoming().category in ['inquiry', 'cancellation', 'privacy_request', 'bug_other']
         && incoming().status == 'received'
         && !('reviewedBy' in incoming())
+        && !('replyMessage' in incoming())
+        && !('repliedAt' in incoming())
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
       allow update: if isValidId(ticketId)
@@ -504,7 +1303,13 @@ service cloud.firestore {
         && incoming().ticketNumber == existing().ticketNumber
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'effectiveDateNote', 'reviewedBy', 'updatedAt']);
+        && incoming().reviewedBy == request.auth.uid
+        && (
+          !('replyMessage' in incoming()) ||
+          (('replyMessage' in existing()) && incoming().replyMessage == existing().replyMessage) ||
+          (('repliedAt' in incoming()) && incoming().repliedAt == request.time)
+        )
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'effectiveDateNote', 'replyMessage', 'repliedAt', 'reviewedBy', 'updatedAt']);
       allow delete: if false;
     }
   }

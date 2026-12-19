@@ -489,7 +489,7 @@ export const VideoStudioPanel: React.FC<VideoStudioPanelProps> = ({ onNavigateTa
             <div className="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h3 className="text-xl font-bold font-display text-slate-900">
-                  Office Org Chart 操作説明書（［ assie, Productions - Fukuoka . ］公式マニュアル）
+                  Office Org Chart 操作説明書（［ assie , Productions - Fukuoka . ］公式マニュアル）
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
                   初めてご利用になる担当者様向けに、テキスト動画生成および組織図・案件台帳・クラウド権限管理の基本操作をまとめています。
@@ -553,7 +553,7 @@ export const VideoStudioPanel: React.FC<VideoStudioPanelProps> = ({ onNavigateTa
                     )}
                   </div>
                   <p className="text-slate-600 leading-relaxed">
-                    社長 あっしぃ ,・Jennifer・Muse, を含む初期11名の役割を確認できます。カードをクリックすると詳細表示・メンバー編集（編集者以上）・CSV出力が行えます。
+                    社長 あっしぃ ,・Jennifer・Muse, を含む初期10名の役割を確認できます。カードをクリックすると詳細表示・メンバー編集（編集者以上）・CSV出力が行えます。
                   </p>
                 </div>
 
@@ -582,7 +582,7 @@ export const VideoStudioPanel: React.FC<VideoStudioPanelProps> = ({ onNavigateTa
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-slate-900 flex items-center gap-1.5">
                       <Cloud className="w-3.5 h-3.5 text-emerald-600" />
-                      クラウド・権限管理（Spark無料プラン）
+                      クラウド・権限管理（社内利用専用）
                     </span>
                     {onNavigateTab && (
                       <button
@@ -595,7 +595,7 @@ export const VideoStudioPanel: React.FC<VideoStudioPanelProps> = ({ onNavigateTa
                     )}
                   </div>
                   <p className="text-slate-600 leading-relaxed">
-                    Google / メール認証でログインすると、組織図や案件データを Firestore に保存できます。管理者のみロール変更（管理者／編集者／閲覧者）と無料／有料フラグ切替が可能です。
+                    Google / メール認証でログインすると、組織図や案件データを Firestore に保存できます。管理者のみロール変更（管理者／編集者／閲覧者）と招待コード管理が可能です。
                   </p>
                 </div>
 

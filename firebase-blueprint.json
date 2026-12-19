@@ -2,7 +2,7 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "Authenticated user account profile with strict server-enforced role and free/paid flag.",
+      "description": "Authenticated internal member profile with strict server-enforced role. planTier is retained solely for legacy record compatibility and grants no privileges.",
       "type": "object",
       "properties": {
         "uid": {
@@ -27,12 +27,19 @@
         },
         "planTier": {
           "type": "string",
-          "enum": ["free", "paid"]
+          "enum": ["internal", "free", "paid"]
         },
         "defaultWorkspaceId": {
           "type": "string",
           "minLength": 0,
           "maxLength": 128
+        },
+        "tabOrder": {
+          "type": "array",
+          "maxItems": 25
+        },
+        "tabPinned": {
+          "type": "boolean"
         },
         "createdAt": {
           "type": "string",
@@ -74,7 +81,7 @@
     },
     "Workspace": {
       "title": "Workspace",
-      "description": "Organization workspace metadata and admin-controlled free/paid billing status flag.",
+      "description": "Internal organization workspace metadata. planTier is retained solely for legacy compatibility and does not gate features.",
       "type": "object",
       "properties": {
         "id": {
@@ -96,7 +103,7 @@
         },
         "planTier": {
           "type": "string",
-          "enum": ["free", "paid"]
+          "enum": ["internal", "free", "paid"]
         },
         "seatLimit": {
           "type": "number"
@@ -198,7 +205,7 @@
     },
     "UpgradeRequest": {
       "title": "UpgradeRequest",
-      "description": "User-submitted request for Paid plan upgrade pending Admin flag activation.",
+      "description": "Archived legacy collection (read-only). Paid upgrade requests are retired in internal-only mode.",
       "type": "object",
       "properties": {
         "id": {
@@ -267,6 +274,14 @@
         "reviewedBy": {
           "type": "string",
           "maxLength": 128
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "decisionReason": {
+          "type": "string",
+          "maxLength": 300
         },
         "createdAt": {
           "type": "string",
@@ -456,7 +471,7 @@
     },
     "SupportTicket": {
       "title": "SupportTicket",
-      "description": "User-submitted support inquiry, cancellation request, or privacy disclosure/deletion request with receipt tracking.",
+      "description": "Internal member inquiry, account deactivation request, or privacy disclosure/deletion request with receipt tracking.",
       "type": "object",
       "properties": {
         "id": {
@@ -488,7 +503,7 @@
         },
         "category": {
           "type": "string",
-          "enum": ["inquiry", "paid_consultation", "cancellation", "privacy_request", "bug_other"]
+          "enum": ["inquiry", "paid_consultation", "cancellation", "tokusho_disclosure", "privacy_request", "bug_other"]
         },
         "subject": {
           "type": "string",
@@ -508,6 +523,14 @@
           "type": "string",
           "maxLength": 140
         },
+        "replyMessage": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "repliedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
         "reviewedBy": {
           "type": "string",
           "maxLength": 128
@@ -522,12 +545,384 @@
         }
       },
       "required": ["id", "ticketNumber", "uid", "email", "displayName", "category", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "ExpenseRecord": {
+      "title": "ExpenseRecord",
+      "description": "Expense settlement record extracted from receipt/invoice image (no base64 blobs stored; SHA-256 hash and structured fields only).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "applicantUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "applicantName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "docType": { "type": "string", "enum": ["invoice", "receipt", "slip", "other"] },
+        "issueDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "dueDate": { "type": "string", "maxLength": 10 },
+        "vendorName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "invoiceNumber": { "type": "string", "maxLength": 20 },
+        "lineItems": { "type": "array", "maxItems": 20 },
+        "subtotalExclTax": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "taxRateType": { "type": "string", "enum": ["10", "8", "mixed", "exempt", "unknown"] },
+        "subtotal8": { "type": "number" },
+        "tax8Amount": { "type": "number" },
+        "subtotal10": { "type": "number" },
+        "tax10Amount": { "type": "number" },
+        "totalInclTax": { "type": "number" },
+        "currency": { "type": "string", "enum": ["JPY", "USD", "EUR", "OTHER"] },
+        "paymentMethod": { "type": "string", "enum": ["cash", "card", "bank_transfer", "e_money", "unpaid", "other"] },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "scheduled", "paid"] },
+        "accountCategory": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "department": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "project": { "type": "string", "maxLength": 120 },
+        "summary": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["draft", "submitted", "approved", "rejected", "paid", "cancelled"] },
+        "extractionSource": { "type": "string", "enum": ["gemini", "manual", "fallback_manual"] },
+        "imageHash": { "type": "string", "maxLength": 80 },
+        "imageFileName": { "type": "string", "maxLength": 160 },
+        "imageSizeBytes": { "type": "number" },
+        "confidenceFlags": { "type": "object" },
+        "validationWarnings": { "type": "array", "maxItems": 20 },
+        "duplicateOfId": { "type": "string", "maxLength": 128 },
+        "approvedBy": { "type": "string", "maxLength": 128 },
+        "approvedByName": { "type": "string", "maxLength": 120 },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "rejectionReason": { "type": "string", "maxLength": 300 },
+        "paidAt": { "type": "string", "format": "date-time" },
+        "paidBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "workspaceId", "applicantUid", "applicantName", "docType", "issueDate",
+        "vendorName", "lineItems", "subtotalExclTax", "taxAmount", "taxRateType",
+        "totalInclTax", "currency", "paymentMethod", "paymentStatus", "accountCategory",
+        "department", "project", "summary", "status", "extractionSource",
+        "confidenceFlags", "validationWarnings", "createdAt", "updatedAt"
+      ]
+    },
+    "ExpenseReport": {
+      "title": "ExpenseReport",
+      "description": "Auto-generated expense achievement report aggregated strictly from real ExpenseRecord entries.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "periodStart": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "periodEnd": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "departmentFilter": { "type": "string", "maxLength": 80 },
+        "projectFilter": { "type": "string", "maxLength": 120 },
+        "applicantFilter": { "type": "string", "maxLength": 120 },
+        "expenseCount": { "type": "number" },
+        "totalInclTax": { "type": "number" },
+        "subtotalExclTax": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "prevPeriodTotalInclTax": { "type": ["number", "null"] },
+        "prevPeriodDiffPct": { "type": ["number", "null"] },
+        "byCategory": { "type": "array", "maxItems": 30 },
+        "byDepartment": { "type": "array", "maxItems": 30 },
+        "byMonth": { "type": "array", "maxItems": 36 },
+        "topVendors": { "type": "array", "maxItems": 20 },
+        "statusCounts": { "type": "object" },
+        "highlights": { "type": "array", "maxItems": 20 },
+        "autoSummary": { "type": "string", "maxLength": 3000 },
+        "manualNotes": { "type": "string", "maxLength": 1500 },
+        "sourceExpenseIds": { "type": "array", "maxItems": 100 },
+        "sourceExpenseCount": { "type": "number" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "workspaceId", "title", "periodStart", "periodEnd",
+        "departmentFilter", "projectFilter", "applicantFilter",
+        "expenseCount", "totalInclTax", "subtotalExclTax", "taxAmount",
+        "byCategory", "byDepartment", "byMonth", "topVendors", "statusCounts",
+        "highlights", "autoSummary", "manualNotes", "sourceExpenseIds",
+        "sourceExpenseCount", "createdBy", "createdByName", "createdAt", "updatedAt"
+      ]
+    },
+    "ApprovalDocument": {
+      "title": "ApprovalDocument",
+      "description": "Internal document attachment and approval workflow record (images split into chunk subcollection for Spark free tier).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "docType": { "type": "string", "enum": ["invoice", "application", "receipt", "estimate", "contract", "other"] },
+        "invoiceDirection": { "type": "string", "enum": ["payable", "receivable"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "issuerOrRecipient": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "issueDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "dueDate": { "type": "string", "maxLength": 10 },
+        "amountInclTax": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "taxBreakdown": { "type": "object" },
+        "invoiceNumber": { "type": "string", "maxLength": 24 },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "applicantUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "applicantName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 80 },
+        "project": { "type": "string", "maxLength": 120 },
+        "approverUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "approverName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "priority": { "type": "string", "enum": ["low", "normal", "high", "urgent"] },
+        "status": { "type": "string", "enum": ["draft", "submitted", "approved", "returned", "rejected", "cancelled"] },
+        "attachments": { "type": "array", "maxItems": 5 },
+        "extractionSource": { "type": "string", "enum": ["gemini", "tesseract", "manual"] },
+        "confidenceFlags": { "type": "object" },
+        "history": { "type": "array", "maxItems": 30 },
+        "decisionReason": { "type": "string", "maxLength": 300 },
+        "decidedBy": { "type": "string", "maxLength": 128 },
+        "decidedByName": { "type": "string", "maxLength": 120 },
+        "decidedAt": { "type": "string", "format": "date-time" },
+        "linkedExpenseId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "workspaceId", "docType", "title", "issuerOrRecipient", "issueDate",
+        "summary", "applicantUid", "applicantName", "department", "project",
+        "approverUid", "approverName", "priority", "status", "attachments",
+        "history", "createdAt", "updatedAt"
+      ]
+    },
+    "DocumentImageChunk": {
+      "title": "DocumentImageChunk",
+      "description": "Spark-free compressed image data chunk (<=205k chars) attached to an ApprovalDocument.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "documentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "attachmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "chunkIndex": { "type": "number" },
+        "totalChunks": { "type": "number" },
+        "data": { "type": "string", "maxLength": 210000 }
+      },
+      "required": ["id", "documentId", "attachmentId", "chunkIndex", "totalChunks", "data"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Double-entry accounting journal record for corporation/sole proprietor tax prep.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "entryDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "debitAccount": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "debitSubAccount": { "type": "string", "maxLength": 80 },
+        "debitAmount": { "type": "number" },
+        "creditAccount": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "creditSubAccount": { "type": "string", "maxLength": 80 },
+        "creditAmount": { "type": "number" },
+        "taxCategory": { "type": "string", "enum": ["standard_10", "reduced_8", "exempt", "non_taxable"] },
+        "taxAmount": { "type": "number" },
+        "description": { "type": "string", "maxLength": 300 },
+        "partnerName": { "type": "string", "maxLength": 140 },
+        "voucherNumber": { "type": "string", "maxLength": 64 },
+        "sourceExpenseId": { "type": "string", "maxLength": 128 },
+        "sourceDocId": { "type": "string", "maxLength": 128 },
+        "entityKind": { "type": "string", "enum": ["corporation", "sole_proprietor"] },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "workspaceId", "entryDate", "debitAccount", "debitAmount",
+        "creditAccount", "creditAmount", "taxCategory", "description",
+        "entityKind", "createdByUid", "createdByName", "createdAt", "updatedAt"
+      ]
+    },
+    "FactoringRecord": {
+      "title": "FactoringRecord",
+      "description": "Receivable factoring simulation and preparation record (Paytner-style, manual status tracking only).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sourceInvoiceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "clientName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "issueDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "dueDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "invoiceAmount": { "type": "number" },
+        "estimatedFeeRatePercent": { "type": "number" },
+        "estimatedFeeAmount": { "type": "number" },
+        "estimatedDepositAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["candidate", "preparing", "submitted", "approved", "deposited", "rejected", "cancelled"] },
+        "depositedAt": { "type": "string", "maxLength": 32 },
+        "actualDepositAmount": { "type": "number" },
+        "actualFeeAmount": { "type": "number" },
+        "isJournalCreated": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "workspaceId", "sourceInvoiceId", "invoiceNumber", "clientName",
+        "issueDate", "dueDate", "invoiceAmount", "estimatedFeeRatePercent",
+        "estimatedFeeAmount", "estimatedDepositAmount", "status",
+        "updatedByUid", "updatedByName", "createdAt", "updatedAt"
+      ]
+    },
+    "LedgerApp": {
+      "title": "LedgerApp",
+      "description": "No-code custom business ledger schema (kintone-style).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "code": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 400 },
+        "icon": { "type": "string", "maxLength": 40 },
+        "color": { "type": "string", "maxLength": 40 },
+        "recordsCount": { "type": "number" },
+        "statuses": { "type": "array", "maxItems": 15 },
+        "permissions": { "type": "object" },
+        "fields": { "type": "array", "maxItems": 40 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "workspaceId", "code", "title", "description", "icon", "color",
+        "statuses", "permissions", "fields", "createdByUid", "createdByName",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "LedgerRecord": {
+      "title": "LedgerRecord",
+      "description": "No-code business ledger record row.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "appId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recordNumber": { "type": "number" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "status": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "assigneeUid": { "type": "string", "maxLength": 128 },
+        "assigneeName": { "type": "string", "maxLength": 120 },
+        "values": { "type": "object" },
+        "sourceRef": { "type": "object" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "appId", "workspaceId", "recordNumber", "title", "status",
+        "values", "createdByUid", "createdByName", "createdAt", "updatedAt"
+      ]
+    },
+    "LedgerComment": {
+      "title": "LedgerComment",
+      "description": "Record discussion comment inside a custom ledger.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recordId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "appId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recordId", "appId", "workspaceId", "authorUid", "authorName", "body", "createdAt"]
+    },
+    "LedgerHistoryEntry": {
+      "title": "LedgerHistoryEntry",
+      "description": "Immutable field change log for a custom ledger record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recordId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "appId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "changes": { "type": "array", "maxItems": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recordId", "appId", "workspaceId", "actorUid", "actorName", "changes", "createdAt"]
+    },
+    "KintoneSyncConfig": {
+      "title": "KintoneSyncConfig",
+      "description": "Non-secret kintone official API metadata (zero tokens/passwords stored).",
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "subdomain": { "type": "string", "maxLength": 80 },
+        "appId": { "type": "string", "maxLength": 32 },
+        "hasApiToken": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["enabled", "subdomain", "appId", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Self-only attendance punch log (strictly NO face images or biometric templates stored).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "userEmail": { "type": "string", "maxLength": 200 },
+        "punchType": { "type": "string", "enum": ["clock_in", "clock_out", "break_start", "break_end"] },
+        "punchTime": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "punchDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "authMethod": { "type": "string", "enum": ["login", "webauthn_biometric", "camera_face_local"] },
+        "note": { "type": "string", "maxLength": 200 },
+        "locationConsent": { "type": "boolean" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "workspaceId", "userUid", "userName", "punchType",
+        "punchTime", "punchDate", "authMethod", "locationConsent", "createdAt"
+      ]
+    },
+    "AttendanceCorrectionRequest": {
+      "title": "AttendanceCorrectionRequest",
+      "description": "Attendance correction request with anti-self-approval workflow.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "targetDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "proposedPunchType": { "type": "string", "enum": ["clock_in", "clock_out", "break_start", "break_end"] },
+        "proposedTime": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "decidedByUid": { "type": "string", "maxLength": 128 },
+        "decidedByName": { "type": "string", "maxLength": 120 },
+        "decisionReason": { "type": "string", "maxLength": 300 },
+        "decidedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "workspaceId", "userUid", "userName", "targetDate",
+        "proposedPunchType", "proposedTime", "reason", "status", "createdAt", "updatedAt"
+      ]
     }
   },
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
-      "description": "Private user account profile isolated per authenticated UID with server-locked role and planTier."
+      "description": "Private internal member profile isolated per authenticated UID with server-locked role (legacy planTier grants no privileges)."
     },
     "/users/{userId}/memberships/{workspaceId}": {
       "schema": { "$ref": "#/entities/UserMembership" },
@@ -535,7 +930,7 @@
     },
     "/workspaces/{workspaceId}": {
       "schema": { "$ref": "#/entities/Workspace" },
-      "description": "Organization workspace metadata and admin-only free/paid billing flag."
+      "description": "Internal organization workspace metadata (no plan-based feature gating)."
     },
     "/workspaces/{workspaceId}/access/{memberUid}": {
       "schema": { "$ref": "#/entities/WorkspaceAccess" },
@@ -551,7 +946,59 @@
     },
     "/workspaces/{workspaceId}/leads/{leadId}": {
       "schema": { "$ref": "#/entities/WebLeadDoc" },
-      "description": "Web design client leads and deal pipeline records."
+      "description": "Internal Web design client leads and deal pipeline records."
+    },
+    "/workspaces/{workspaceId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/ExpenseRecord" },
+      "description": "Expense settlement records (no base64 blobs stored; SHA-256 hash and metadata only)."
+    },
+    "/workspaces/{workspaceId}/expenseReports/{reportId}": {
+      "schema": { "$ref": "#/entities/ExpenseReport" },
+      "description": "Generated expense achievement reports linked to real source expense IDs."
+    },
+    "/workspaces/{workspaceId}/approvalDocuments/{docId}": {
+      "schema": { "$ref": "#/entities/ApprovalDocument" },
+      "description": "Document attachment and approval records with strict self-approval ban."
+    },
+    "/workspaces/{workspaceId}/approvalDocuments/{docId}/imageChunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/DocumentImageChunk" },
+      "description": "Spark-free compressed image chunks gated by parent approvalDocument."
+    },
+    "/workspaces/{workspaceId}/journalEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "Accounting journal entries."
+    },
+    "/workspaces/{workspaceId}/factoringRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/FactoringRecord" },
+      "description": "Receivable factoring tracking records (manual status only)."
+    },
+    "/workspaces/{workspaceId}/ledgerApps/{appId}": {
+      "schema": { "$ref": "#/entities/LedgerApp" },
+      "description": "Custom no-code ledger definitions."
+    },
+    "/workspaces/{workspaceId}/ledgerRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/LedgerRecord" },
+      "description": "Custom no-code ledger data records."
+    },
+    "/workspaces/{workspaceId}/ledgerComments/{commentId}": {
+      "schema": { "$ref": "#/entities/LedgerComment" },
+      "description": "Comments on custom ledger records."
+    },
+    "/workspaces/{workspaceId}/ledgerHistory/{historyId}": {
+      "schema": { "$ref": "#/entities/LedgerHistoryEntry" },
+      "description": "Immutable change history entries for custom ledger records."
+    },
+    "/workspaces/{workspaceId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/KintoneSyncConfig" },
+      "description": "Non-secret workspace integration metadata."
+    },
+    "/workspaces/{workspaceId}/attendanceRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Self-only immutable attendance punches without face/biometric templates."
+    },
+    "/workspaces/{workspaceId}/attendanceCorrections/{requestId}": {
+      "schema": { "$ref": "#/entities/AttendanceCorrectionRequest" },
+      "description": "Attendance correction requests with anti-self-approval."
     },
     "/workspaces/{workspaceId}/auditLogs/{logId}": {
       "schema": { "$ref": "#/entities/AuditLog" },
@@ -559,11 +1006,11 @@
     },
     "/upgradeRequests/{requestId}": {
       "schema": { "$ref": "#/entities/UpgradeRequest" },
-      "description": "User-submitted Paid Plan upgrade requests with legal consent audit awaiting Admin activation."
+      "description": "Archived legacy records (read-only; create/update/delete denied)."
     },
     "/supportTickets/{ticketId}": {
       "schema": { "$ref": "#/entities/SupportTicket" },
-      "description": "User-submitted support inquiries, cancellation applications, and privacy requests."
+      "description": "Internal member inquiries, deactivation requests, and privacy requests."
     }
   }
 }

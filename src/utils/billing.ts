@@ -1,71 +1,15 @@
 import type { OrgMember } from '../data/orgChartData';
 import { BLUEPRINT_CONSTRAINTS, type PlanTier, type WorkspaceRole } from '../types/cloud';
 
-export interface PlanDefinition {
-  id: PlanTier;
-  name: string;
-  audience: string;
-  monthlyPriceJpy: number;
-  seatLimit: number;
-  features: string[];
-  restrictions: string[];
-}
+export const INTERNAL_SEAT_LIMIT = 500;
+export const INTERNAL_MODE_LABEL = '社内利用専用';
 
-export const PLAN_DEFINITIONS: Record<PlanTier, PlanDefinition> = {
-  free: {
-    id: 'free',
-    name: '無料プラン（Free）',
-    audience: '小規模チーム・検証・閲覧運用向け',
-    monthlyPriceJpy: 0,
-    seatLimit: 15,
-    features: [
-      '組織図メンバー上限 15名まで',
-      'Firebase Auth（メール / Googleログイン）',
-      '組織図のクラウド保存・読込（編集者以上）',
-      '変更履歴（監査ログ）最新5件表示',
-      'ワークスペース 1枠まで',
-    ],
-    restrictions: [
-      '組織図のCSV一括エクスポート（有料限定）',
-      'AIエージェントタスク個別委任（有料限定）',
-      '複数ワークスペース作成（有料限定）',
-      '監査ログ全件閲覧（有料限定）',
-    ],
-  },
-  paid: {
-    id: 'paid',
-    name: '有料プラン（Paid）',
-    audience: '複数部署・本格収益化運用向け（管理者フラグ承認制）',
-    monthlyPriceJpy: 4800,
-    seatLimit: 500,
-    features: [
-      '組織図メンバー上限 500名まで拡張',
-      '組織図のCSV一括エクスポート解禁',
-      'AIエージェントタスク個別委任（フル利用）',
-      '複数ワークスペース作成・チーム招待',
-      '変更履歴（監査ログ）全件フル閲覧',
-    ],
-    restrictions: [],
-  },
-};
-
-export type PaidFeatureKey =
-  | 'csv_export'
-  | 'multi_workspace'
-  | 'full_audit_log'
-  | 'agent_delegation'
-  | 'unlimited_seats';
-
-export const PAID_FEATURE_LABELS: Record<PaidFeatureKey, string> = {
-  csv_export: '組織図CSVエクスポート',
-  multi_workspace: '複数ワークスペース作成',
-  full_audit_log: '変更履歴（監査ログ）全件閲覧',
-  agent_delegation: 'AIエージェントタスク委任実行',
-  unlimited_seats: '16名以上（最大500名）の組織ノード追加',
-};
-
-export function canUsePaidFeature(planTier: PlanTier, _feature: PaidFeatureKey): boolean {
-  return planTier === 'paid';
+/**
+ * Legacy compatibility helper: normalizes any existing Firestore planTier value
+ * ('free', 'paid', 'internal', or undefined) to 'internal' without losing data or permissions.
+ */
+export function normalizeToInternalMode(_legacyPlanTier?: PlanTier | string | null): 'internal' {
+  return 'internal';
 }
 
 export function resolveEffectiveRole(
@@ -81,19 +25,21 @@ export function resolveEffectiveRole(
   return 'viewer';
 }
 
+/**
+ * Retained strictly for legacy call-site compatibility. Always resolves to 'internal'.
+ */
 export function resolveEffectivePlanTier(
-  userPlanTier: PlanTier | undefined,
-  workspacePlanTier: PlanTier | undefined
-): PlanTier {
-  return userPlanTier === 'paid' || workspacePlanTier === 'paid' ? 'paid' : 'free';
+  _userPlanTier?: PlanTier | undefined,
+  _workspacePlanTier?: PlanTier | undefined
+): 'internal' {
+  return 'internal';
 }
 
-export function getSeatLimitForPlan(planTier: PlanTier): number {
-  return PLAN_DEFINITIONS[planTier].seatLimit;
+export function getSeatLimitForInternal(_explicitLimit?: number): number {
+  return INTERNAL_SEAT_LIMIT;
 }
 
 export function canAddOrgNode(
-  planTier: PlanTier,
   currentCount: number,
   explicitLimit?: number
 ): {
@@ -102,18 +48,17 @@ export function canAddOrgNode(
   remaining: number;
   reason?: string;
 } {
-  const planCap = getSeatLimitForPlan(planTier);
   const limit =
-    planTier === 'paid' && explicitLimit && explicitLimit > 0
-      ? Math.max(planCap, explicitLimit)
-      : planCap;
+    explicitLimit && explicitLimit > 0
+      ? Math.max(INTERNAL_SEAT_LIMIT, explicitLimit)
+      : INTERNAL_SEAT_LIMIT;
   const remaining = Math.max(0, limit - currentCount);
   if (currentCount >= limit) {
     return {
       allowed: false,
       limit,
       remaining: 0,
-      reason: `現在のプラン上限（${limit}名）に達しています。「有料プラン」へ申し込むと最大500名まで拡張できます。`,
+      reason: `社内組織図の登録上限（${limit}名）に達しています。不要なノードを整理するか、システム管理者へご相談ください。`,
     };
   }
   return {
@@ -123,7 +68,7 @@ export function canAddOrgNode(
   };
 }
 
-export type WorkspaceAction = 'view' | 'edit_org' | 'manage_roles' | 'manage_billing';
+export type WorkspaceAction = 'view' | 'edit_org' | 'manage_roles';
 
 export function canRolePerform(role: WorkspaceRole, action: WorkspaceAction): boolean {
   if (role === 'admin') return true;
@@ -144,8 +89,8 @@ export function getRoleLabel(role: WorkspaceRole): string {
   }
 }
 
-export function getPlanLabel(planTier: PlanTier): string {
-  return planTier === 'paid' ? '有料プラン' : '無料プラン';
+export function getPlanLabel(_planTier?: PlanTier | string | null): string {
+  return INTERNAL_MODE_LABEL;
 }
 
 export function formatAccountRoleSummary(
@@ -156,7 +101,7 @@ export function formatAccountRoleSummary(
     return 'システム管理者';
   }
   if (workspaceRole === 'admin') {
-    return 'WS管理者（一般ユーザー）';
+    return 'WS管理者（一般メンバー）';
   }
   return getRoleLabel(resolveEffectiveRole(globalRole, workspaceRole));
 }

@@ -38,7 +38,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({ isOpen
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors shrink-0 cursor-pointer"
             aria-label="仕様ビューアを閉じる"
           >
             <X className="w-5 h-5" />
@@ -46,28 +46,35 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({ isOpen
         </div>
 
         {/* Content */}
-        <div className="p-6 overflow-y-auto space-y-6 flex-1 bg-slate-50">
+        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 bg-slate-50">
           {/* Metadata Banner */}
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="flex items-center gap-3">
-              <MapPin className="w-5 h-5 text-indigo-600 shrink-0" />
-              <div>
-                <span className="text-xs text-slate-400 block font-medium">運営拠点</span>
-                <span className="text-sm font-bold text-slate-800">{ORG_METADATA.systemName}</span>
+          <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <MapPin className="w-4 h-4 text-indigo-600 shrink-0" />
+              <div className="min-w-0">
+                <span className="text-[11px] text-slate-400 block font-medium">運営拠点</span>
+                <span className="text-xs sm:text-sm font-bold text-slate-800 break-anywhere">{ORG_METADATA.systemName}</span>
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              <Calendar className="w-5 h-5 text-indigo-600 shrink-0" />
-              <div>
-                <span className="text-xs text-slate-400 block font-medium">基準日</span>
-                <span className="text-sm font-bold text-slate-800">{ORG_METADATA.date}</span>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Calendar className="w-4 h-4 text-indigo-600 shrink-0" />
+              <div className="min-w-0">
+                <span className="text-[11px] text-slate-400 block font-medium">基準日</span>
+                <span className="text-xs sm:text-sm font-bold text-slate-800">{ORG_METADATA.date}</span>
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              <Shield className="w-5 h-5 text-emerald-600 shrink-0" />
-              <div>
-                <span className="text-xs text-slate-400 block font-medium">承認ゲート</span>
-                <span className="text-sm font-bold text-slate-800">二段の鍵（総司令Go / 社長Go）</span>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Shield className="w-4 h-4 text-emerald-600 shrink-0" />
+              <div className="min-w-0">
+                <span className="text-[11px] text-slate-400 block font-medium">承認ゲート</span>
+                <span className="text-xs sm:text-sm font-bold text-slate-800 break-anywhere">二段の鍵（総司令Go / 社長Go）</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <FileText className="w-4 h-4 text-slate-600 shrink-0" />
+              <div className="min-w-0">
+                <span className="text-[11px] text-slate-400 block font-medium">社内向け情報</span>
+                <span className="text-xs sm:text-sm font-bold text-slate-800">資本金：0（現状）</span>
               </div>
             </div>
           </div>
@@ -83,7 +90,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({ isOpen
 
             <div className="space-y-4 font-mono text-xs sm:text-sm bg-slate-50 p-4 rounded-xl border border-slate-200">
               <div className="text-emerald-700 font-bold">
-                【 OFFICE 組織図 】［ assie, Productions - Fukuoka . ］
+                【 OFFICE 組織図 】［ assie , Productions - Fukuoka . ］
               </div>
               <div className="pl-4 border-l-2 border-emerald-500 space-y-2">
                 <p><strong className="text-slate-900">社長・総司令:</strong> あっしぃ ,</p>
@@ -101,19 +108,19 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({ isOpen
                 </div>
                 <div className="p-3 bg-white rounded-lg border border-slate-200">
                   <span className="font-bold text-amber-700">事務・経理 Ashi-ne,</span>
-                  <p className="text-slate-600 mt-1">事務・記録・証憑整理。経理は Jennifer と共同</p>
+                  <p className="text-slate-600 mt-1">事務・記録・証憑整理。経理は Jennifer と共同（Ashi-ne ，の支援：ジェニー）</p>
                 </div>
                 <div className="p-3 bg-white rounded-lg border border-slate-200">
                   <span className="font-bold text-violet-700">営業 Reed_Mow,</span>
-                  <p className="text-slate-600 mt-1">あっしぃ , と一緒に営業メール送信代行 (/sales-mail 公開済み)。送信は社長Go制</p>
+                  <p className="text-slate-600 mt-1">あっしぃ , と一緒に営業メール送信代行 (/sales-mail 公開済み)。送信は社長Go制（Reed_Mow ，の支援：さかなクン）</p>
                 </div>
                 <div className="p-3 bg-white rounded-lg border border-slate-200">
                   <span className="font-bold text-sky-700">調査 Jenny</span>
-                  <p className="text-slate-600 mt-1">Gemini. 7項目フォーマットで材料を収集</p>
+                  <p className="text-slate-600 mt-1">Gemini. 7項目フォーマットで材料を収集（Ashi-ne ，の支援：ジェニー）</p>
                 </div>
                 <div className="p-3 bg-white rounded-lg border border-slate-200">
                   <span className="font-bold text-cyan-700">研究開発 さかなクン</span>
-                  <p className="text-slate-600 mt-1">Sakana AI. 実験設計・評価・自己検算</p>
+                  <p className="text-slate-600 mt-1">Sakana AI. 実験設計・評価・自己検算（Reed_Mow ，の支援：さかなクン）</p>
                 </div>
                 <div className="p-3 bg-white rounded-lg border border-slate-200">
                   <span className="font-bold text-slate-800">開発 Rain</span>
@@ -126,8 +133,8 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({ isOpen
               </div>
 
               <div className="p-3 bg-white rounded-lg border border-slate-200">
-                <span className="font-bold text-orange-700">実務実行 Manus</span>
-                <p className="text-slate-600 mt-1">承認範囲内の実務タスクを実行</p>
+                <span className="font-bold text-purple-700">内部監査／実務実行 Neon</span>
+                <p className="text-slate-600 mt-1">内部監査・コンプライアンス点検および承認範囲内の実務タスクを実行</p>
               </div>
 
               <div className="pt-2 text-slate-700 font-semibold border-t border-slate-200">

@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import {
   buildLeadsCsv,
   computeLeadPipelineMetrics,
+  computeMonthlySalesProgress,
   INITIAL_MEDICAL_WELFARE_LEADS,
+  MONTHLY_SALES_TARGET_JPY,
+  MONTHLY_SALES_TARGET_LABEL,
   sanitizeWebLeadForFirestore,
 } from './leads';
 
@@ -81,4 +84,27 @@ test('buildLeadsCsv neutralizes CSV formula injection and escapes commas/quotes'
   assert.ok(csv.startsWith('\uFEFF'));
   assert.ok(csv.includes(`"'=HYPERLINK(""http://evil"")"`));
   assert.ok(csv.includes(`"LP, ""医療"" 新規構築"`));
+});
+
+test('computeMonthlySalesProgress calculates achievement and remaining based on 200,000 JPY target', () => {
+  assert.equal(MONTHLY_SALES_TARGET_JPY, 200000);
+  assert.equal(MONTHLY_SALES_TARGET_LABEL, '毎月の売上目標：20万円');
+  assert.deepEqual(computeMonthlySalesProgress(0), {
+    targetJpy: 200000,
+    actualJpy: 0,
+    remainingJpy: 200000,
+    achievementPct: 0,
+  });
+  assert.deepEqual(computeMonthlySalesProgress(50000), {
+    targetJpy: 200000,
+    actualJpy: 50000,
+    remainingJpy: 150000,
+    achievementPct: 25,
+  });
+  assert.deepEqual(computeMonthlySalesProgress(250000), {
+    targetJpy: 200000,
+    actualJpy: 250000,
+    remainingJpy: 0,
+    achievementPct: 125,
+  });
 });

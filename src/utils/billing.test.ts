@@ -3,79 +3,62 @@ import assert from 'node:assert/strict';
 import {
   canAddOrgNode,
   canRolePerform,
-  canUsePaidFeature,
   formatAccountRoleSummary,
   getPlanLabel,
   getRoleLabel,
-  getSeatLimitForPlan,
+  getSeatLimitForInternal,
+  INTERNAL_MODE_LABEL,
+  INTERNAL_SEAT_LIMIT,
+  normalizeToInternalMode,
   resolveEffectivePlanTier,
   resolveEffectiveRole,
   sanitizeOrgMemberForFirestore,
 } from './billing';
 import { ORG_MEMBERS } from '../data/orgChartData';
 
-test('free and paid plan limits enforce seat caps properly', () => {
-  assert.equal(getSeatLimitForPlan('free'), 15);
-  assert.equal(getSeatLimitForPlan('paid'), 500);
+test('internal-only mode removes paid/free caps and uses single internal seat limit', () => {
+  assert.equal(INTERNAL_SEAT_LIMIT, 500);
+  assert.equal(getSeatLimitForInternal(), 500);
+  assert.equal(normalizeToInternalMode('paid'), 'internal');
+  assert.equal(normalizeToInternalMode('free'), 'internal');
+  assert.equal(normalizeToInternalMode(undefined), 'internal');
+  assert.equal(resolveEffectivePlanTier('paid', 'free'), 'internal');
+  assert.equal(resolveEffectivePlanTier('free', 'free'), 'internal');
 
-  const underFree = canAddOrgNode('free', 14);
-  assert.equal(underFree.allowed, true);
-  assert.equal(underFree.remaining, 1);
+  const underLimit = canAddOrgNode(15);
+  assert.equal(underLimit.allowed, true);
+  assert.equal(underLimit.limit, 500);
+  assert.equal(underLimit.remaining, 485);
 
-  const atFree = canAddOrgNode('free', 15);
-  assert.equal(atFree.allowed, false);
-  assert.equal(atFree.remaining, 0);
-
-  const underPaid = canAddOrgNode('paid', 15);
-  assert.equal(underPaid.allowed, true);
-  assert.equal(underPaid.remaining, 485);
+  const atLimit = canAddOrgNode(500);
+  assert.equal(atLimit.allowed, false);
+  assert.equal(atLimit.remaining, 0);
 });
 
-test('paid features are strictly restricted on free tier and unlocked on paid tier', () => {
-  assert.equal(canUsePaidFeature('free', 'csv_export'), false);
-  assert.equal(canUsePaidFeature('free', 'multi_workspace'), false);
-  assert.equal(canUsePaidFeature('free', 'full_audit_log'), false);
-  assert.equal(canUsePaidFeature('free', 'agent_delegation'), false);
-  assert.equal(canUsePaidFeature('free', 'unlimited_seats'), false);
-
-  assert.equal(canUsePaidFeature('paid', 'csv_export'), true);
-  assert.equal(canUsePaidFeature('paid', 'multi_workspace'), true);
-  assert.equal(canUsePaidFeature('paid', 'full_audit_log'), true);
-  assert.equal(canUsePaidFeature('paid', 'agent_delegation'), true);
-  assert.equal(canUsePaidFeature('paid', 'unlimited_seats'), true);
-});
-
-test('all new users default strictly to viewer/free until promoted in Firestore', () => {
+test('all new users default strictly to viewer until promoted in Firestore', () => {
   assert.equal(resolveEffectiveRole(undefined, undefined), 'viewer');
   assert.equal(resolveEffectiveRole('viewer', 'viewer'), 'viewer');
   assert.equal(resolveEffectiveRole('editor', 'viewer'), 'editor');
   assert.equal(resolveEffectiveRole('admin', 'viewer'), 'admin');
   assert.equal(resolveEffectiveRole('viewer', 'admin'), 'admin');
-
-  assert.equal(resolveEffectivePlanTier('free', 'free'), 'free');
-  assert.equal(resolveEffectivePlanTier('paid', 'free'), 'paid');
-  assert.equal(resolveEffectivePlanTier('free', 'paid'), 'paid');
 });
 
-test('RBAC role permissions distinguish admin, editor, and viewer', () => {
+test('RBAC role permissions distinguish admin, editor, and viewer without billing action', () => {
   assert.equal(canRolePerform('admin', 'view'), true);
   assert.equal(canRolePerform('admin', 'edit_org'), true);
   assert.equal(canRolePerform('admin', 'manage_roles'), true);
-  assert.equal(canRolePerform('admin', 'manage_billing'), true);
 
   assert.equal(canRolePerform('editor', 'view'), true);
   assert.equal(canRolePerform('editor', 'edit_org'), true);
   assert.equal(canRolePerform('editor', 'manage_roles'), false);
-  assert.equal(canRolePerform('editor', 'manage_billing'), false);
 
   assert.equal(canRolePerform('viewer', 'view'), true);
   assert.equal(canRolePerform('viewer', 'edit_org'), false);
   assert.equal(canRolePerform('viewer', 'manage_roles'), false);
-  assert.equal(canRolePerform('viewer', 'manage_billing'), false);
 });
 
-test('sanitizeOrgMemberForFirestore enforces blueprint bounds on all 11 existing members', () => {
-  assert.equal(ORG_MEMBERS.length, 11);
+test('sanitizeOrgMemberForFirestore enforces blueprint bounds on all 10 existing members', () => {
+  assert.equal(ORG_MEMBERS.length, 10);
   ORG_MEMBERS.forEach((member, idx) => {
     const clean = sanitizeOrgMemberForFirestore(member, idx, 'uid_test_123');
     assert.equal(clean.id, member.id);
@@ -86,19 +69,20 @@ test('sanitizeOrgMemberForFirestore enforces blueprint bounds on all 11 existing
   });
 });
 
-test('Japanese labels map cleanly', () => {
+test('Japanese labels map cleanly to internal-only wording', () => {
   assert.equal(getRoleLabel('admin'), '管理者');
   assert.equal(getRoleLabel('editor'), '編集者');
   assert.equal(getRoleLabel('viewer'), '閲覧者');
-  assert.equal(getPlanLabel('free'), '無料プラン');
-  assert.equal(getPlanLabel('paid'), '有料プラン');
+  assert.equal(getPlanLabel('free'), INTERNAL_MODE_LABEL);
+  assert.equal(getPlanLabel('paid'), INTERNAL_MODE_LABEL);
+  assert.equal(getPlanLabel('internal'), INTERNAL_MODE_LABEL);
 });
 
 test('formatAccountRoleSummary clearly separates global admin from workspace-only admin', () => {
   assert.equal(formatAccountRoleSummary('admin', 'viewer'), 'システム管理者');
   assert.equal(formatAccountRoleSummary('admin', 'admin'), 'システム管理者');
-  assert.equal(formatAccountRoleSummary('viewer', 'admin'), 'WS管理者（一般ユーザー）');
-  assert.equal(formatAccountRoleSummary('editor', 'admin'), 'WS管理者（一般ユーザー）');
+  assert.equal(formatAccountRoleSummary('viewer', 'admin'), 'WS管理者（一般メンバー）');
+  assert.equal(formatAccountRoleSummary('editor', 'admin'), 'WS管理者（一般メンバー）');
   assert.equal(formatAccountRoleSummary('viewer', 'editor'), '編集者');
   assert.equal(formatAccountRoleSummary('viewer', 'viewer'), '閲覧者');
   assert.equal(formatAccountRoleSummary(undefined, undefined), '閲覧者');

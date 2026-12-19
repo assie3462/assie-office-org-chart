@@ -1,3 +1,4 @@
+import { normalizeDisplayText } from './brand';
 import {
   BLUEPRINT_CONSTRAINTS,
   type LeadChannel,
@@ -200,6 +201,25 @@ export function computeLeadPipelineMetrics(leads: WebLead[]): LeadPipelineMetric
   };
 }
 
+export const MONTHLY_SALES_TARGET_JPY = 200_000;
+export const MONTHLY_SALES_TARGET_LABEL = '毎月の売上目標：20万円';
+
+export function computeMonthlySalesProgress(actualRevenueJpy: number): {
+  targetJpy: number;
+  actualJpy: number;
+  remainingJpy: number;
+  achievementPct: number;
+} {
+  const safeActual = Math.max(
+    0,
+    Math.round(Number.isFinite(actualRevenueJpy) ? actualRevenueJpy : 0)
+  );
+  const targetJpy = MONTHLY_SALES_TARGET_JPY;
+  const remainingJpy = Math.max(0, targetJpy - safeActual);
+  const achievementPct = Math.round((safeActual / targetJpy) * 100);
+  return { targetJpy, actualJpy: safeActual, remainingJpy, achievementPct };
+}
+
 export function buildLeadsCsv(leads: WebLead[]): string {
   const header = [
     'id',
@@ -219,13 +239,13 @@ export function buildLeadsCsv(leads: WebLead[]): string {
   const rows = leads.map((lead) =>
     [
       lead.id,
-      lead.clientName,
-      lead.projectName,
+      normalizeDisplayText(lead.clientName),
+      normalizeDisplayText(lead.projectName),
       LEAD_CHANNEL_LABELS[lead.channel],
       lead.budgetJpy,
       LEAD_STATUS_LABELS[lead.status],
-      lead.assigneeId,
-      lead.notes,
+      lead.assigneeId === 'manus' ? 'Neon' : normalizeDisplayText(lead.assigneeId),
+      normalizeDisplayText(lead.notes),
     ]
       .map(escapeCell)
       .join(',')

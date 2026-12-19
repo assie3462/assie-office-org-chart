@@ -154,7 +154,7 @@ export const GateSimulator: React.FC = () => {
             </div>
           </div>
           <div className="mt-4 pt-3 border-t border-white/10 text-[11px] text-slate-400 flex justify-between items-center">
-            <span>［ assie, Productions - Fukuoka . ］</span>
+            <span>［ assie , Productions - Fukuoka . ］</span>
             <span className="text-emerald-400 font-bold">保護有効</span>
           </div>
         </div>

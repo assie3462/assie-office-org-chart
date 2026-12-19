@@ -24,9 +24,9 @@ export interface OrgMetadata {
 }
 
 export const ORG_METADATA: OrgMetadata = {
-  orgName: 'assie, Productions',
+  orgName: 'assie , Productions',
   location: 'Fukuoka',
-  systemName: '［ assie, Productions - Fukuoka . ］',
+  systemName: '［ assie , Productions - Fukuoka . ］',
   projectName: 'PROJECT UNIVERSAL JENNIFER',
   date: '2026-12-03 現在',
   pdfPath: '/public/assets/aistudio/org-chart-2026-12-03_58caf781.pdf',
@@ -60,17 +60,18 @@ export const ORG_MEMBERS: OrgMember[] = [
   {
     id: 'neon',
     name: 'Neon',
-    title: '内部監査',
+    title: '内部監査／実務実行',
     roleType: 'audit',
     category: 'audit',
     modelOrTool: 'Gemini 4 Neon',
-    summary: '組織全体の内部監査とコンプライアンス点検を担当します（役割指定のみ・追加課金なし）。',
+    summary: '組織全体の内部監査とコンプライアンス点検に加え、事前承認された運用範囲内で日々の定型実務タスクとオペレーションを実行します（役割指定のみ・追加課金なし）。',
     details: [
       '内部監査および業務プロセスの検証',
       'コンプライアンスと運用ルールの監視',
+      '承認範囲内の定型実務タスク・ルーチンワークの遂行',
       '役割指定による独立チェック（課金・契約不要）'
     ],
-    permissions: ['内部監査', '規約適合チェック', '独立点検'],
+    permissions: ['内部監査', '規約適合チェック', '独立点検', '実務タスク実行'],
     reportsTo: 'assie',
     avatarColor: 'bg-purple-600 text-white',
   },
@@ -117,12 +118,13 @@ export const ORG_MEMBERS: OrgMember[] = [
     roleType: 'admin',
     category: 'support',
     modelOrTool: '事務・証憑台帳',
-    summary: '一般事務・業務記録・証憑整理を担当し、Jennifer と共同で経理処理を行います。',
+    summary: '一般事務・業務記録・証憑整理を担当し、Jennifer と共同で経理処理を行います（支援：ジェニー）。',
     details: [
       '社内事務および日々の記録管理',
       '領収書・請求書等の証憑整理',
       '経理業務を Jennifer と共同担当',
-      '支出・収支記録の整合チェック'
+      '支出・収支記録の整合チェック',
+      'Ashi-ne ，の支援：ジェニー'
     ],
     permissions: ['証憑整理', '経理記録', '事務ログ管理'],
     reportsTo: 'jennifer',
@@ -135,12 +137,13 @@ export const ORG_MEMBERS: OrgMember[] = [
     roleType: 'sales',
     category: 'operations',
     modelOrTool: '営業メール連携 (/sales-mail)',
-    summary: 'あっしぃ , と一緒に営業メール送信代行を担当（/sales-mail 公開済み）。送信は必ず社長Go制です。',
+    summary: 'あっしぃ , と一緒に営業メール送信代行を担当（/sales-mail 公開済み）。送信は必ず社長Go制です（支援：さかなクン）。',
     details: [
       'あっしぃ , と連携した営業メール送信代行',
       '公開営業ページ（/sales-mail）の運用',
       '送信前の「社長Go」厳格遵守ルール',
-      '見込み顧客の送付管理とフォローアップ'
+      '見込み顧客の送付管理とフォローアップ',
+      'Reed_Mow ，の支援：さかなクン'
     ],
     permissions: ['営業文面作成', '送付管理', '営業ページ運用'],
     reportsTo: 'assie',
@@ -153,12 +156,13 @@ export const ORG_MEMBERS: OrgMember[] = [
     roleType: 'research',
     category: 'ai-core',
     modelOrTool: 'Gemini',
-    summary: '標準化された「7項目フォーマット」を用いて、市場データや対象リストの材料を収集します。',
+    summary: '標準化された「7項目フォーマット」を用いて、市場データや対象リストの材料を収集します。Ashi-ne ，の支援も担当します。',
     details: [
       'リサーチ材料の収集と構造化',
       '標準7項目フォーマットでの整理出力',
       'website 未存在の医療・福祉事業所の調査',
-      '事実確認と参照ソースの明記'
+      '事実確認と参照ソースの明記',
+      'Ashi-ne ，の支援：ジェニー'
     ],
     permissions: ['データ収集', '7項目整形', '調査レポート作成'],
     reportsTo: 'jennifer',
@@ -171,12 +175,13 @@ export const ORG_MEMBERS: OrgMember[] = [
     roleType: 'rnd',
     category: 'ai-core',
     modelOrTool: 'Sakana AI',
-    summary: '実験設計・アルゴリズム評価・自己検算を担当し、新しい自動化手法を検証します。',
+    summary: '実験設計・アルゴリズム評価・自己検算を担当し、新しい自動化手法を検証します。Reed_Mow ，の支援も担当します。',
     details: [
       '実験設計および比較テスト構築',
       'モデル・業務フローの定量的評価',
       '出力結果の自己検算プロセス',
-      '新技術のプロトタイピング'
+      '新技術のプロトタイピング',
+      'Reed_Mow ，の支援：さかなクン'
     ],
     permissions: ['実験設計', 'R&D評価', '自己検算'],
     reportsTo: 'jennifer',
@@ -217,24 +222,6 @@ export const ORG_MEMBERS: OrgMember[] = [
     permissions: ['文書作成', '社内編集', '仕様レビュー'],
     reportsTo: 'jennifer',
     avatarColor: 'bg-rose-600 text-white',
-  },
-  {
-    id: 'manus',
-    name: 'Manus',
-    title: '実務実行',
-    roleType: 'execution',
-    category: 'operations',
-    modelOrTool: '実行エージェント',
-    summary: '事前承認された運用範囲内で、日々の定型実務タスクとオペレーションを確実に実行します。',
-    details: [
-      '実務タスクの確実な遂行',
-      '承認範囲内の作業ルール遵守',
-      '定型ルーチンワークの自動実行',
-      '各部門の実務オペレーション支援'
-    ],
-    permissions: ['実務タスク実行', '定型処理', '承認範囲オペレーション'],
-    reportsTo: 'muse',
-    avatarColor: 'bg-orange-600 text-white',
   }
 ];
 

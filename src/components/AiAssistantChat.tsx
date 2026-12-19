@@ -10,7 +10,7 @@ export const AiAssistantChat: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([
     {
       sender: 'assistant',
-      text: 'こんにちは！［ assie, Productions - Fukuoka . ］の司令塔・企画担当「Jennifer」です。組織図の役割分担、fukuoka.website を核とした医療・福祉Web案件の獲得フロー、または二段の鍵（総司令Go / 社長Go）について何でもお尋ねください。',
+      text: 'こんにちは！［ assie , Productions - Fukuoka . ］の司令塔・企画担当「Jennifer」です。組織図の役割分担、fukuoka.website を核とした医療・福祉Web案件の獲得フロー、または二段の鍵（総司令Go / 社長Go）について何でもお尋ねください。',
     },
   ]);
   const [input, setInput] = useState('');
@@ -52,7 +52,7 @@ export const AiAssistantChat: React.FC = () => {
 
   const samplePrompts = [
     '社長 あっしぃ , の最終承認権限（総司令Go / 社長Go）とは？',
-    '医療・福祉向けWebデザイン案件の収益化フローを教えて',
+    '医療・福祉向けWebデザイン案件の業務運用フローを教えて',
     '営業メール（/sales-mail）と Reed_Mow, の役割は？',
     'Jenny と さかなクン、Neon の担当業務の違いは？',
   ];
@@ -72,7 +72,7 @@ export const AiAssistantChat: React.FC = () => {
                 司令塔・企画
               </span>
             </div>
-            <p className="text-xs text-slate-300">組織図・業務自動化・fukuoka.website 収益化について質問できます</p>
+            <p className="text-xs text-slate-300">組織図・業務自動化・fukuoka.website 案件運用について質問できます</p>
           </div>
         </div>
         <Sparkles className="w-5 h-5 text-indigo-400 hidden sm:block" />
