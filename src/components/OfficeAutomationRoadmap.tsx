@@ -23,7 +23,7 @@ const INITIAL_PHASES: AutomationPhase[] = [
     title: 'フェーズ1：fukuoka.website 基盤構築・Firebase Spark無料同期',
     subtitle: '中核拠点・認証・Firestore本番環境整備',
     description:
-      'https://www.fukuoka.website/ を事業の中核拠点として確立し、Firebase Authentication・Firestore・組織図10名・医療福祉案件台帳（kintone型）を社内利用専用・ゼロコスト（Spark無料枠）で稼働させます。',
+      'https://www.fukuoka.website/ を事業の中核拠点として確立し、Firebase Authentication・Firestore・組織図11名・医療福祉案件台帳を社内利用専用・ゼロコスト（Spark無料枠）で稼働させます。',
     status: 'completed',
     primaryAgentIds: ['jennifer', 'jenny', 'ashi-ne'],
     supporterInvolvement: ['グルグルさん（アプリ構築）', 'GitHub（データ保守）'],
@@ -109,14 +109,14 @@ export const OfficeAutomationRoadmap: React.FC = () => {
   return (
     <div className="space-y-8 animate-fadeIn">
       {/* Header Banner */}
-      <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 rounded-2xl shadow-lg border border-indigo-900/40 relative overflow-hidden">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold tracking-wider mb-3">
+      <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-4 sm:p-5 rounded-2xl shadow-lg border border-indigo-900/40 relative overflow-hidden">
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold tracking-wider">
               <Globe className="w-3.5 h-3.5" /> fukuoka.website 社内運用・自動化ハブ
             </div>
-            <h3 className="text-2xl sm:text-3xl font-bold font-display">社内業務運用・自動化ロードマップ</h3>
-            <p className="text-slate-300 text-sm mt-2 max-w-2xl leading-relaxed">
+            <h3 className="text-lg sm:text-xl font-bold font-display">社内業務運用・自動化ロードマップ</h3>
+            <p className="text-slate-300 text-xs max-w-2xl leading-snug">
               <a
                 href={ORG_METADATA.officialWebsite}
                 target="_blank"
@@ -125,7 +125,7 @@ export const OfficeAutomationRoadmap: React.FC = () => {
               >
                 fukuoka.website
               </a>{' '}
-              を中核拠点として、AIエージェント・内部監査（Neon）・公式サポーターが連携する社内業務自動化と案件運用の進行計画です（社内利用専用・有料プラン廃止済）。
+              を中核に、Manus・Neon・Jennifer らが連携する社内業務自動化の進行計画です（社内専用・Paid廃止）。
             </p>
           </div>
 

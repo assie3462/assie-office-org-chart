@@ -36,7 +36,7 @@ export const AgentDelegationPanel: React.FC = () => {
       '新規担当者向けの Office Org Chart 利用マニュアル（社内まで）を簡潔にまとめてください',
     ],
     rain: [
-      'kintone型業務台帳とFirestore連携の品質チェック項目（二段ゲート申請用）を作成してください',
+      'Web案件台帳とFirestore連携の品質チェック項目（二段ゲート申請用）を作成してください',
       '公開申込フォームの入力バリデーション仕様を設計してください',
     ],
     'sakana-kun': [
@@ -116,15 +116,15 @@ export const AgentDelegationPanel: React.FC = () => {
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
       {/* Header */}
-      <div className="bg-slate-900 text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/30 text-indigo-300 text-xs font-bold tracking-wider mb-2">
+      <div className="bg-slate-900 text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/30 text-indigo-300 text-[11px] font-bold tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
-            AIエージェント業務連携 &amp; 成果物台帳
+            AIエージェント業務連携 &amp; 実行結果台帳
           </div>
-          <h3 className="text-2xl font-bold font-display">タスク指示・実行センター</h3>
-          <p className="text-xs text-slate-300 mt-1">
-            Jennifer・Jenny・Chloe・Rain・Reed_Mow,・Neon など各担当へ直接業務を指示できます。
+          <h3 className="text-lg sm:text-xl font-bold font-display">タスク指示・実行センター</h3>
+          <p className="text-xs text-slate-300 leading-snug">
+            Jennifer・Manus・Neon・Jenny・さかなクン・Chloe・Rain・Reed_Mow, 等へ業務を指示し結果を記録します。
           </p>
         </div>
 

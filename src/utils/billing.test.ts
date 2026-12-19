@@ -57,8 +57,8 @@ test('RBAC role permissions distinguish admin, editor, and viewer without billin
   assert.equal(canRolePerform('viewer', 'manage_roles'), false);
 });
 
-test('sanitizeOrgMemberForFirestore enforces blueprint bounds on all 10 existing members', () => {
-  assert.equal(ORG_MEMBERS.length, 10);
+test('sanitizeOrgMemberForFirestore enforces blueprint bounds on all 11 existing members', () => {
+  assert.equal(ORG_MEMBERS.length, 11);
   ORG_MEMBERS.forEach((member, idx) => {
     const clean = sanitizeOrgMemberForFirestore(member, idx, 'uid_test_123');
     assert.equal(clean.id, member.id);

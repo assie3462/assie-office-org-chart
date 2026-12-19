@@ -60,19 +60,19 @@ export const AiAssistantChat: React.FC = () => {
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-[600px]">
       {/* Header */}
-      <div className="bg-slate-900 text-white p-4 sm:p-6 flex items-center justify-between">
+      <div className="bg-slate-900 text-white p-4 sm:p-5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md">
+          <div className="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md shrink-0">
             <Bot className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-lg font-bold font-display">Jennifer AI 相談室</h3>
+              <h3 className="text-base sm:text-lg font-bold font-display">Jennifer AI 相談室</h3>
               <span className="px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-300 text-[10px] font-semibold tracking-wider">
                 司令塔・企画
               </span>
             </div>
-            <p className="text-xs text-slate-300">組織図・業務自動化・fukuoka.website 案件運用について質問できます</p>
+            <p className="text-xs text-slate-300">組織図・業務フロー・二段の鍵・経費精算について質問できます</p>
           </div>
         </div>
         <Sparkles className="w-5 h-5 text-indigo-400 hidden sm:block" />

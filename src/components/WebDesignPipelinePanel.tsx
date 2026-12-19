@@ -72,7 +72,7 @@ const SNS_CHANNELS = [
   { name: 'note', role: '「website 未存在の介護・福祉事業所が集客・採用を変える方法」長文記事', url: 'https://note.com/' },
 ];
 
-type SubView = 'pipeline' | 'fukuoka-kit' | 'kintone-templates';
+type SubView = 'pipeline' | 'fukuoka-kit' | 'lead-templates';
 
 export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
   leads,
@@ -342,16 +342,16 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
   return (
     <div className="space-y-6">
       {/* Focus Header Banner */}
-      <div className="bg-slate-900 text-white rounded-2xl p-6 border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-emerald-300">
-            <Globe className="w-4 h-4" />
-            <span>ターゲット: 医療・福祉関連企業・団体（ website 未存在 ）</span>
+      <div className="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-emerald-300">
+            <Globe className="w-3.5 h-3.5" />
+            <span>ターゲット: 医療・福祉関連企業・団体（website 未存在）｜月間目標 ¥200,000</span>
           </div>
-          <h2 className="text-2xl font-bold font-display tracking-tight">
-            医療・福祉Webデザイン案件管理 &amp; fukuoka.website 業務ハブ
+          <h2 className="text-lg sm:text-xl font-bold font-display tracking-tight">
+            医療・福祉Web案件管理 &amp; fukuoka.website 業務ハブ
           </h2>
-          <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
+          <p className="text-xs text-slate-300 max-w-2xl leading-snug">
             <a
               href="https://www.fukuoka.website/"
               target="_blank"
@@ -361,7 +361,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
               https://www.fukuoka.website/
               <ExternalLink className="w-3 h-3" />
             </a>{' '}
-            を核に、公式Webサイト未存在のクリニック・訪問看護・介護事業所・福祉団体への営業・見積・送付管理と、kintone型業務台帳を一元管理します。
+            を核に、Web未保有の医療・福祉団体への営業・見積・送付状況と案件台帳を一元管理します。
           </p>
         </div>
 
@@ -394,7 +394,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
         {[
           { id: 'pipeline', label: '1. 医療・福祉 案件獲得台帳', icon: FileSpreadsheet },
           { id: 'fukuoka-kit', label: '2. fukuoka.website 料金・申込・SNS・雛形', icon: Share2 },
-          { id: 'kintone-templates', label: '3. kintone業務テンプレート & 連携ルール', icon: LayoutTemplate },
+          { id: 'lead-templates', label: '3. 案件登録テンプレート & 運用ルール', icon: LayoutTemplate },
         ].map((item) => {
           const Icon = item.icon;
           return (
@@ -570,7 +570,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
             )}
           </div>
 
-          {/* Kintone-style Action & Filter Bar */}
+          {/* Action & Filter Bar */}
           <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
             {importNotice && (
               <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
@@ -839,7 +839,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
             )}
           </div>
 
-          {/* Kintone-style Deals Ledger Table */}
+          {/* Web Deals Table */}
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
@@ -1097,7 +1097,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
         </div>
       )}
 
-      {subView === 'kintone-templates' && (
+      {subView === 'lead-templates' && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {[
             {

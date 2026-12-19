@@ -167,17 +167,17 @@ export const VideoStudioPanel: React.FC<VideoStudioPanelProps> = ({ onNavigateTa
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-slate-900 text-white rounded-2xl p-6 border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold">
+      <div className="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[11px] font-bold">
             <Clapperboard className="w-3.5 h-3.5" />
             テキスト動画制作 &amp; 操作説明書
           </div>
-          <h2 className="text-2xl font-bold font-display tracking-tight">
-            ブログ・台本・商品紹介から短尺動画を生成
+          <h2 className="text-lg sm:text-xl font-bold font-display tracking-tight">
+            ブログ・案内文から短尺動画を生成
           </h2>
-          <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
-            fukuoka.website の紹介記事、SNS台本、医療・福祉事業所向け案内文から短尺クリップ用の動画・絵コンテを作成できます。あわせて本アプリ全体の操作説明書もこちらで確認できます。
+          <p className="text-xs text-slate-300 max-w-2xl leading-snug">
+            紹介記事・SNS台本・医療福祉向け案内文から短尺動画・絵コンテを作成できます。アプリ全体のまとめは右上の「仕様書」からも確認できます。
           </p>
         </div>
 
@@ -536,12 +536,12 @@ export const VideoStudioPanel: React.FC<VideoStudioPanelProps> = ({ onNavigateTa
             <section className="space-y-3">
               <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <Users className="w-4 h-4 text-emerald-600" />
-                2. Office Org Chart 主要タブの操作ガイド
+                2. 主な機能タブの操作ガイド（詳細はヘッダー右「仕様書」を参照）
               </h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                <div className="p-4 rounded-xl border border-slate-200 space-y-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                <div className="p-3.5 rounded-xl border border-slate-200 space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-slate-900">組織図（ツリー／業務台帳一覧）</span>
+                    <span className="font-bold text-slate-900">組織図・稼働モニター（Manus稼働中）</span>
                     {onNavigateTab && (
                       <button
                         type="button"
@@ -553,15 +553,15 @@ export const VideoStudioPanel: React.FC<VideoStudioPanelProps> = ({ onNavigateTa
                     )}
                   </div>
                   <p className="text-slate-600 leading-relaxed">
-                    社長 あっしぃ ,・Jennifer・Muse, を含む初期10名の役割を確認できます。カードをクリックすると詳細表示・メンバー編集（編集者以上）・CSV出力が行えます。
+                    社長 あっしぃ ,・Jennifer・Muse,・Neon・Manus（稼働中）ら11名と支援関係（Ashi-ne ，支援：ジェニー／Reed_Mow ，支援：さかなクン）を確認できます。
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl border border-slate-200 space-y-2">
+                <div className="p-3.5 rounded-xl border border-slate-200 space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-slate-900 flex items-center gap-1.5">
                       <BriefcaseBusiness className="w-3.5 h-3.5 text-indigo-600" />
-                      Web案件・医療福祉（fukuoka.website連携）
+                      Web案件・医療福祉（目標 月20万円）
                     </span>
                     {onNavigateTab && (
                       <button
@@ -574,15 +574,15 @@ export const VideoStudioPanel: React.FC<VideoStudioPanelProps> = ({ onNavigateTa
                     )}
                   </div>
                   <p className="text-slate-600 leading-relaxed">
-                    website 未存在の医療・福祉関連企業・団体を管理する kintone 型台帳です。CSV取込／出力、見積・契約雛形、Jenny・Reed_Mow,・Chloe による文面下書き生成が使えます。
+                    website 未存在の医療・福祉団体の開拓台帳です。CSV入出力、見積雛形、Jenny・Reed_Mow,・Chloe による文面下書き生成が使えます。
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl border border-slate-200 space-y-2">
+                <div className="p-3.5 rounded-xl border border-slate-200 space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-slate-900 flex items-center gap-1.5">
                       <Cloud className="w-3.5 h-3.5 text-emerald-600" />
-                      クラウド・権限管理（社内利用専用）
+                      クラウド・権限管理（社内専用・無料範囲）
                     </span>
                     {onNavigateTab && (
                       <button
@@ -595,11 +595,11 @@ export const VideoStudioPanel: React.FC<VideoStudioPanelProps> = ({ onNavigateTa
                     )}
                   </div>
                   <p className="text-slate-600 leading-relaxed">
-                    Google / メール認証でログインすると、組織図や案件データを Firestore に保存できます。管理者のみロール変更（管理者／編集者／閲覧者）と招待コード管理が可能です。
+                    Firebase Spark無料範囲で運用します。新規登録は閲覧者で開始し、書類添付・出退勤・経費精算・決算下書きはロール権限と自己承認禁止ルールで保護されます。
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl border border-slate-200 space-y-2">
+                <div className="p-3.5 rounded-xl border border-slate-200 space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-slate-900 flex items-center gap-1.5">
                       <Lock className="w-3.5 h-3.5 text-amber-600" />
@@ -616,7 +616,7 @@ export const VideoStudioPanel: React.FC<VideoStudioPanelProps> = ({ onNavigateTa
                     )}
                   </div>
                   <p className="text-slate-600 leading-relaxed">
-                    「クレジット消費・コード本番反映は総司令Go」「営業メール・動画・Web外部公開は社長Go」を必須としています。要配慮個人情報（患者・利用者の個人情報）は入力禁止です。
+                    課金・コード反映は総司令Go、営業メール・動画・Web外部公開は社長Goが必須です。要配慮個人情報・顔画像・書類原本は保存しません。
                   </p>
                 </div>
               </div>

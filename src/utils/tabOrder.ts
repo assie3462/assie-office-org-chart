@@ -2,9 +2,7 @@ export type ActiveTab =
   | 'documents'
   | 'monitor'
   | 'attendance'
-  | 'workflow'
   | 'accounting'
-  | 'ledger'
   | 'org-chart'
   | 'leads'
   | 'expenses'
@@ -19,9 +17,7 @@ export const DEFAULT_TAB_ORDER: ActiveTab[] = [
   'documents', // Initial position strictly before monitor!
   'monitor',
   'attendance',
-  'workflow',
   'accounting',
-  'ledger',
   'org-chart',
   'leads',
   'expenses',

@@ -163,9 +163,17 @@ export const MemberModal: React.FC<MemberModalProps> = ({
               {(isEditing ? name : activeMember.name).slice(0, 2).toUpperCase() || 'NW'}
             </div>
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-semibold uppercase tracking-wider mb-1">
-                <Cpu className="w-3.5 h-3.5" />
-                {isEditing ? modelOrTool || 'Role Setup' : activeMember.modelOrTool}
+              <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-semibold uppercase tracking-wider">
+                  <Cpu className="w-3.5 h-3.5" />
+                  {isEditing ? modelOrTool || 'Role Setup' : activeMember.modelOrTool}
+                </div>
+                {!isEditing && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                    稼働中
+                  </span>
+                )}
               </div>
               <h2 className="text-2xl font-bold font-display">
                 {isCreating ? '新規メンバー追加' : isEditing ? name || activeMember.name : activeMember.name}
@@ -363,7 +371,7 @@ export const MemberModal: React.FC<MemberModalProps> = ({
                     type="text"
                     value={modelOrTool}
                     onChange={(e) => setModelOrTool(e.target.value)}
-                    placeholder="例: Gemini / Kintone Workflow"
+                    placeholder="例: Gemini / 業務運用サポート"
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
                   />
                 </div>

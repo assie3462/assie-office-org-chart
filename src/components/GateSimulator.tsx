@@ -44,16 +44,16 @@ export const GateSimulator: React.FC = () => {
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 space-y-8">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-6">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold tracking-wider mb-2">
+    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="space-y-0.5">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold tracking-wider">
             <Lock className="w-3.5 h-3.5" />
-            二段の鍵（安全承認ゲートシステム）
+            二段の鍵（安全承認ゲート）
           </div>
-          <h3 className="text-2xl font-bold font-display text-slate-900">承認ゲート・シミュレーター</h3>
-          <p className="text-slate-600 text-sm mt-1">
-            クレジット解禁・コード実装反映・外部営業メール送信における「総司令Go／社長Go」承認フローを確認できます。
+          <h3 className="text-lg sm:text-xl font-bold font-display text-slate-900">承認ゲート・シミュレーター</h3>
+          <p className="text-slate-600 text-xs leading-snug">
+            クレジット解禁・実装反映（総司令Go）と外部メール送信（社長Go）の二段階承認フローを確認できます。
           </p>
         </div>
 

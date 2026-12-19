@@ -268,7 +268,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
       <PageHeader
         eyebrow="会計・税務支援 & 早期資金化"
         title="決算・確定申告作成支援"
-        description="複式簿記の仕訳帳、試算表、損益計算書、消費税集計、ペイトナ公式連携による売掛債権早期資金化を支援します。"
+        description="複式簿記の仕訳帳、試算表、損益計算書、消費税集計、売掛債権の早期資金化試算を支援します。"
         badges={
           <>
             <StatusBadge tone="slate" label="無料・複式簿記" />
@@ -352,7 +352,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
             }`}
           >
             <CreditCard className="w-3.5 h-3.5 text-indigo-400" />
-            <span>早期資金化（ペイトナ公式準備）</span>
+            <span>早期資金化（試算・準備）</span>
           </button>
         </div>
 
@@ -637,19 +637,19 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
         </div>
       )}
 
-      {/* SUBTAB 4: 早期資金化ハブ（ペイトナ公式連携準備） */}
+      {/* SUBTAB 4: 早期資金化ハブ（試算・申請準備） */}
       {activeSubTab === 'factoring' && (
         <div className="space-y-4">
-          {/* Overview & Paytner Official Route Information */}
+          {/* Overview & Factoring Prep Information */}
           <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
                 <div className="flex items-center gap-2">
                   <Landmark className="w-4 h-4 text-indigo-600" />
-                  <h4 className="text-sm font-bold text-slate-900">ペイトナ早期資金化・ファクタリング公式連携準備</h4>
+                  <h4 className="text-sm font-bold text-slate-900">売掛債権 早期資金化シミュレーション・申請準備</h4>
                 </div>
                 <p className="text-xs text-slate-600 mt-0.5">
-                  発行済みの売掛請求書を活用し、最短即日での資金化準備とデータ連携・消込仕訳を支援します。
+                  承認済みの売掛請求書をもとに手数料試算と申請用CSV整理を行い、入金後の消込仕訳を支援します。
                 </p>
               </div>
               <a
@@ -658,7 +658,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                 rel="noopener noreferrer"
                 className="min-h-[36px] px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
               >
-                <span>ペイトナー公式WEBへ</span>
+                <span>外部サービス公式WEBを確認</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
@@ -666,15 +666,15 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
             {/* Official route compliance banner */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
               <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="font-bold text-slate-900 block">① 公式ルートのみ</span>
-                <span className="text-[11px] text-slate-600">非公式スクレイピングや自動申込・ログイン代理は行わず、安全な公式手順で連携します。</span>
+                <span className="font-bold text-slate-900 block">① アプリ内試算＋本人申込</span>
+                <span className="text-[11px] text-slate-600">自動申込や代理ログインは行わず、本アプリでの試算・CSV整理後に本人が公式ページから手続きします。</span>
               </div>
               <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="font-bold text-slate-900 block">② 課金・利用料ゼロ</span>
-                <span className="text-[11px] text-slate-600">本アプリ内での手数料・利用料は発生しません。実際の債権譲渡契約は公式確認後に実行します。</span>
+                <span className="font-bold text-slate-900 block">② アプリ利用料ゼロ</span>
+                <span className="text-[11px] text-slate-600">本アプリ内での課金・追加利用料は発生しません。</span>
               </div>
               <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="font-bold text-slate-900 block">③ 自動消込仕訳</span>
+                <span className="font-bold text-slate-900 block">③ 消込仕訳サポート</span>
                 <span className="text-[11px] text-slate-600">入金後は売掛金と売上債権売却損の消込仕訳をワンクリックで生成し、二重計上を防ぎます。</span>
               </div>
             </div>

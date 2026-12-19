@@ -20,6 +20,8 @@ export function normalizeDisplayText(value: string): string {
   return normalizeAssigneeText(normalizeBrandText(value));
 }
 
+import { MANUS_ORG_MEMBER } from '../data/orgChartData';
+
 export function normalizeOrgMembersForDisplay<
   T extends {
     id: string;
@@ -30,72 +32,74 @@ export function normalizeOrgMembersForDisplay<
     details: string[];
   },
 >(members: T[]): T[] {
-  const hasNeon = members.some((m) => m.id === 'neon');
-  return members
-    .filter((m) => !(hasNeon && m.id === 'manus'))
-    .map((member) => {
-      if (member.id === 'neon') {
-        const mergedTitle = member.title.includes('実務実行')
-          ? member.title
-          : `${member.title}／実務実行`;
-        const mergedSummary = member.summary.includes('実務タスク')
-          ? member.summary
-          : `${member.summary.replace(/。$/, '')}に加え、事前承認された運用範囲内で日々の定型実務タスクとオペレーションを実行します。`;
-        return {
-          ...member,
-          title: normalizeAssigneeText(mergedTitle),
-          summary: normalizeAssigneeText(mergedSummary),
-          details: (member.details || []).map((d) => normalizeAssigneeText(d)),
-        };
-      }
-      if (
-        member.id === 'manus' ||
-        /manus|マヌス/i.test(member.name) ||
-        /manus|マヌス/i.test(member.summary)
-      ) {
-        return {
-          ...member,
-          name: 'Neon',
-          title:
-            member.title === '実務実行'
-              ? '内部監査／実務実行'
-              : normalizeAssigneeText(member.title),
-          summary: normalizeAssigneeText(member.summary),
-          details: (member.details || []).map((d) => normalizeAssigneeText(d)),
-        };
-      }
-      if (member.id === 'ashi-ne') {
-        const details = (member.details || []).map((d) => normalizeAssigneeText(d));
-        if (!details.some((d) => d.includes('支援：ジェニー'))) {
-          details.push('Ashi-ne ，の支援：ジェニー');
-        }
-        return {
-          ...member,
-          summary: member.summary.includes('ジェニー')
-            ? normalizeAssigneeText(member.summary)
-            : `${normalizeAssigneeText(member.summary).replace(/。$/, '')}（Ashi-ne ，の支援：ジェニー）。`,
-          details,
-        };
-      }
-      if (member.id === 'reed-mow') {
-        const details = (member.details || []).map((d) => normalizeAssigneeText(d));
-        if (!details.some((d) => d.includes('支援：さかなクン'))) {
-          details.push('Reed_Mow ，の支援：さかなクン');
-        }
-        return {
-          ...member,
-          summary: member.summary.includes('さかなクン')
-            ? normalizeAssigneeText(member.summary)
-            : `${normalizeAssigneeText(member.summary).replace(/。$/, '')}（Reed_Mow ，の支援：さかなクン）。`,
-          details,
-        };
+  const mapped = members.map((member) => {
+    if (member.id === 'neon') {
+      const mergedTitle = member.title.includes('実務実行')
+        ? member.title
+        : `${member.title}／実務実行`;
+      const mergedSummary = member.summary.includes('実務タスク')
+        ? member.summary
+        : `${member.summary.replace(/。$/, '')}に加え、事前承認された運用範囲内で日々の定型実務タスクとオペレーションを実行します。`;
+      return {
+        ...member,
+        title: normalizeAssigneeText(mergedTitle),
+        summary: normalizeAssigneeText(mergedSummary),
+        details: (member.details || []).map((d) => normalizeAssigneeText(d)),
+      };
+    }
+    if (member.id === 'manus' || /^manus|マヌス$/i.test(member.name.trim())) {
+      return {
+        ...member,
+        name: 'Manus',
+      };
+    }
+    if (member.id === 'ashi-ne') {
+      const details = (member.details || []).map((d) => normalizeAssigneeText(d));
+      if (!details.some((d) => d.includes('支援：ジェニー'))) {
+        details.push('Ashi-ne ，の支援：ジェニー');
       }
       return {
         ...member,
-        name: normalizeAssigneeText(member.name),
-        title: normalizeAssigneeText(member.title),
-        summary: normalizeAssigneeText(member.summary),
-        details: (member.details || []).map((d) => normalizeAssigneeText(d)),
+        summary: member.summary.includes('ジェニー')
+          ? normalizeAssigneeText(member.summary)
+          : `${normalizeAssigneeText(member.summary).replace(/。$/, '')}（Ashi-ne ，の支援：ジェニー）。`,
+        details,
       };
-    });
+    }
+    if (member.id === 'reed-mow') {
+      const details = (member.details || []).map((d) => normalizeAssigneeText(d));
+      if (!details.some((d) => d.includes('支援：さかなクン'))) {
+        details.push('Reed_Mow ，の支援：さかなクン');
+      }
+      return {
+        ...member,
+        summary: member.summary.includes('さかなクン')
+          ? normalizeAssigneeText(member.summary)
+          : `${normalizeAssigneeText(member.summary).replace(/。$/, '')}（Reed_Mow ，の支援：さかなクン）。`,
+        details,
+      };
+    }
+    return {
+      ...member,
+      name: normalizeAssigneeText(member.name),
+      title: normalizeAssigneeText(member.title),
+      summary: normalizeAssigneeText(member.summary),
+      details: (member.details || []).map((d) => normalizeAssigneeText(d)),
+    };
+  });
+
+  const hasManus = mapped.some(
+    (m) => m.id === 'manus' || /^manus|マヌス$/i.test(m.name.trim())
+  );
+  if (!hasManus) {
+    const manusDisplay = { ...MANUS_ORG_MEMBER } as unknown as T;
+    const rainIdx = mapped.findIndex((m) => m.id === 'rain');
+    if (rainIdx >= 0) {
+      mapped.splice(rainIdx + 1, 0, manusDisplay);
+    } else {
+      mapped.push(manusDisplay);
+    }
+  }
+
+  return mapped;
 }

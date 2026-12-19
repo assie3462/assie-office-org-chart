@@ -294,20 +294,20 @@ export const CloudAccessPanel: React.FC<CloudAccessPanelProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Status Banner */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 font-medium mb-1">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="min-w-0 space-y-0.5">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 font-medium">
             <span>{INTERNAL_MODE_LABEL}</span>
             <span aria-hidden="true">·</span>
             <span>Firebase Spark 無料範囲</span>
             <span aria-hidden="true">·</span>
-            <span>Firestore 本番セキュリティルール稼働中</span>
+            <span>Firestore セキュリティルール稼働中</span>
           </div>
           <h2 className="text-lg sm:text-xl font-bold font-display text-slate-900">
-            クラウド同期・ワークスペース招待・権限管理
+            クラウド同期・招待・権限管理
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1">
-            全機能をロール権限（システム管理者／WS管理者／編集者／閲覧者）の範囲で利用できます。新規登録は「閲覧者」で開始され、ワークスペース参加は招待コード制です。
+          <p className="text-xs text-slate-600 leading-snug">
+            ロール権限（管理者／編集者／閲覧者）と招待コードを管理します。新規登録は閲覧者で開始し、課金機能はありません。
           </p>
         </div>
 
@@ -551,7 +551,7 @@ export const CloudAccessPanel: React.FC<CloudAccessPanelProps> = ({
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 disabled:opacity-50 transition-colors"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
-                  初期10名を読み込み直す
+                  初期11名を読み込み直す
                 </button>
               </div>
               {!isEditor && (

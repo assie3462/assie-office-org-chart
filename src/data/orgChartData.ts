@@ -39,6 +39,25 @@ export const ORG_METADATA: OrgMetadata = {
   ],
 };
 
+export const MANUS_ORG_MEMBER: OrgMember = {
+  id: 'manus',
+  name: 'Manus',
+  title: '自律タスク・調査実行',
+  roleType: 'execution',
+  category: 'ai-core',
+  modelOrTool: 'Manus Agent',
+  summary: '公開情報のリサーチ補助、比較表・下書き資料の整理、事前承認範囲内の定型タスク連携を担当します（二段の鍵遵守・自動外部送信なし）。',
+  details: [
+    '公開情報のリサーチ補助・要約整理',
+    '社内向け資料・比較表のドラフト準備',
+    '事前承認された定型連携タスクの実行補助',
+    '二段の鍵（総司令Go / 社長Go）厳守の安全運用'
+  ],
+  permissions: ['リサーチ補助', 'ドラフト準備', 'タスク連携'],
+  reportsTo: 'muse',
+  avatarColor: 'bg-emerald-700 text-white',
+};
+
 export const ORG_MEMBERS: OrgMember[] = [
   {
     id: 'assie',
@@ -205,6 +224,7 @@ export const ORG_MEMBERS: OrgMember[] = [
     reportsTo: 'muse',
     avatarColor: 'bg-slate-800 text-white',
   },
+  MANUS_ORG_MEMBER,
   {
     id: 'chloe',
     name: 'Chloe',

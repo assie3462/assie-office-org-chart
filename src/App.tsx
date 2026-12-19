@@ -17,8 +17,6 @@ import { DocumentApprovalPanel } from './components/DocumentApprovalPanel';
 import { ReorderableTabBar, type TabItemDefinition } from './components/ReorderableTabBar';
 import { AttendancePanel } from './components/AttendancePanel';
 import { TaxAccountingPanel } from './components/TaxAccountingPanel';
-import { CustomLedgerPanel } from './components/CustomLedgerPanel';
-import { WorkflowTemplatesModal } from './components/WorkflowTemplatesModal';
 import { LegalSupportModal, type LegalTab } from './components/LegalSupportModal';
 import { AuthModal } from './components/AuthModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -39,8 +37,6 @@ import {
   decideAttendanceCorrectionInCloud,
   deleteExpenseReportInCloud,
   deleteJournalEntryFromCloud,
-  deleteLedgerAppFromCloud,
-  deleteLedgerRecordFromCloud,
   deleteOrgMemberFromCloud,
   deleteWebLeadFromCloud,
   ensureUserWorkspaceBootstrap,
@@ -58,10 +54,6 @@ import {
   saveExpenseReportToCloud,
   saveFactoringRecordToCloud,
   saveJournalEntryToCloud,
-  saveKintoneConfigToCloud,
-  saveLedgerAppToCloud,
-  saveLedgerCommentToCloud,
-  saveLedgerRecordToCloud,
   saveOrgMemberToCloud,
   saveUserTabPreferencesInCloud,
   saveWebLeadToCloud,
@@ -77,9 +69,6 @@ import {
   subscribeWorkspaceExpenses,
   subscribeWorkspaceFactoringRecords,
   subscribeWorkspaceJournals,
-  subscribeWorkspaceKintoneConfig,
-  subscribeWorkspaceLedgerApps,
-  subscribeWorkspaceLedgerRecords,
   subscribeWorkspaceState,
   updateExpenseCreatorInCloud,
   updateExpenseReportNotesInCloud,
@@ -96,10 +85,6 @@ import type {
   ExpenseReport,
   FactoringRecord,
   JournalEntry,
-  KintoneSyncConfig,
-  LedgerApp,
-  LedgerHistoryEntry,
-  LedgerRecord,
   SupportTicket,
   UserMembership,
   UserProfile,
@@ -122,7 +107,6 @@ import {
   appendDocumentHistory,
   buildExpensePrefillFromDocument,
   countInboxPending,
-  makeDocumentId,
 } from './utils/documentApproval';
 import { INITIAL_MEDICAL_WELFARE_LEADS } from './utils/leads';
 import {
@@ -133,7 +117,6 @@ import {
   reconcileTabOrder,
   saveLocalTabPreferences,
 } from './utils/tabOrder';
-import { WORKFLOW_TEMPLATES, type WorkflowTemplateType } from './utils/workflowTemplates';
 import {
   Users,
   ShieldCheck,
@@ -154,10 +137,7 @@ import {
   Menu,
   X,
   Clock,
-  ClipboardCheck,
   Calculator,
-  Database,
-  Plus,
 } from 'lucide-react';
 
 const LOCAL_LEADS_STORAGE_KEY = 'assie_web_leads_v1';
@@ -167,9 +147,6 @@ const LOCAL_ATTENDANCE_STORAGE_KEY = 'assie_attendance_local_v1';
 const LOCAL_CORRECTIONS_STORAGE_KEY = 'assie_attendance_corrections_local_v1';
 const LOCAL_JOURNALS_STORAGE_KEY = 'assie_journals_local_v1';
 const LOCAL_FACTORING_STORAGE_KEY = 'assie_factoring_local_v1';
-const LOCAL_LEDGER_APPS_STORAGE_KEY = 'assie_ledger_apps_local_v1';
-const LOCAL_LEDGER_RECORDS_STORAGE_KEY = 'assie_ledger_records_local_v1';
-const LOCAL_KINTONE_CONFIG_KEY = 'assie_kintone_config_local_v1';
 
 function loadLocalJsonArray<T>(key: string): T[] {
   try {
@@ -223,9 +200,8 @@ function AppShell() {
   // Tab reorder & pin preferences
   const [tabOrder, setTabOrder] = useState<ActiveTab[]>(() => loadLocalTabPreferences().tabOrder);
   const [isTabPinned, setIsTabPinned] = useState<boolean>(() => loadLocalTabPreferences().tabPinned);
-  const [isWorkflowModalOpen, setIsWorkflowModalOpen] = useState(false);
 
-  // Local preview states for Attendance, Journals, Factoring, and No-Code Ledgers
+  // Local preview states for Attendance, Journals, and Factoring
   const [localAttendanceRecords, setLocalAttendanceRecords] = useState<AttendanceRecord[]>(() =>
     loadLocalJsonArray<AttendanceRecord>(LOCAL_ATTENDANCE_STORAGE_KEY)
   );
@@ -238,20 +214,6 @@ function AppShell() {
   const [localFactoringRecords, setLocalFactoringRecords] = useState<FactoringRecord[]>(() =>
     loadLocalJsonArray<FactoringRecord>(LOCAL_FACTORING_STORAGE_KEY)
   );
-  const [localLedgerApps, setLocalLedgerApps] = useState<LedgerApp[]>(() =>
-    loadLocalJsonArray<LedgerApp>(LOCAL_LEDGER_APPS_STORAGE_KEY)
-  );
-  const [localLedgerRecords, setLocalLedgerRecords] = useState<LedgerRecord[]>(() =>
-    loadLocalJsonArray<LedgerRecord>(LOCAL_LEDGER_RECORDS_STORAGE_KEY)
-  );
-  const [localKintoneConfig, setLocalKintoneConfig] = useState<KintoneSyncConfig | null>(() => {
-    try {
-      const raw = localStorage.getItem(LOCAL_KINTONE_CONFIG_KEY);
-      return raw ? (JSON.parse(raw) as KintoneSyncConfig) : null;
-    } catch {
-      return null;
-    }
-  });
 
   // Firebase Auth & Firestore Cloud State
   const [user, setUser] = useState<User | null>(null);
@@ -271,9 +233,6 @@ function AppShell() {
   >([]);
   const [cloudJournals, setCloudJournals] = useState<JournalEntry[]>([]);
   const [cloudFactoringRecords, setCloudFactoringRecords] = useState<FactoringRecord[]>([]);
-  const [cloudLedgerApps, setCloudLedgerApps] = useState<LedgerApp[]>([]);
-  const [cloudLedgerRecords, setCloudLedgerRecords] = useState<LedgerRecord[]>([]);
-  const [cloudKintoneConfig, setCloudKintoneConfig] = useState<KintoneSyncConfig | null>(null);
   const [accessList, setAccessList] = useState<WorkspaceAccess[]>([]);
   const [invites, setInvites] = useState<WorkspaceInvite[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
@@ -339,11 +298,6 @@ function AppShell() {
       localStorage.setItem(LOCAL_CORRECTIONS_STORAGE_KEY, JSON.stringify(localAttendanceCorrections));
       localStorage.setItem(LOCAL_JOURNALS_STORAGE_KEY, JSON.stringify(localJournals));
       localStorage.setItem(LOCAL_FACTORING_STORAGE_KEY, JSON.stringify(localFactoringRecords));
-      localStorage.setItem(LOCAL_LEDGER_APPS_STORAGE_KEY, JSON.stringify(localLedgerApps));
-      localStorage.setItem(LOCAL_LEDGER_RECORDS_STORAGE_KEY, JSON.stringify(localLedgerRecords));
-      if (localKintoneConfig) {
-        localStorage.setItem(LOCAL_KINTONE_CONFIG_KEY, JSON.stringify(localKintoneConfig));
-      }
     } catch {
       // Ignore storage quota errors
     }
@@ -352,9 +306,6 @@ function AppShell() {
     localAttendanceCorrections,
     localJournals,
     localFactoringRecords,
-    localLedgerApps,
-    localLedgerRecords,
-    localKintoneConfig,
   ]);
 
   useEffect(() => {
@@ -375,9 +326,6 @@ function AppShell() {
         setCloudAttendanceCorrections([]);
         setCloudJournals([]);
         setCloudFactoringRecords([]);
-        setCloudLedgerApps([]);
-        setCloudLedgerRecords([]);
-        setCloudKintoneConfig(null);
         setAccessList([]);
         setInvites([]);
         setAuditLogs([]);
@@ -505,9 +453,6 @@ function AppShell() {
       setCloudAttendanceCorrections([]);
       setCloudJournals([]);
       setCloudFactoringRecords([]);
-      setCloudLedgerApps([]);
-      setCloudLedgerRecords([]);
-      setCloudKintoneConfig(null);
       return;
     }
 
@@ -573,30 +518,6 @@ function AppShell() {
       }
     );
 
-    const unsubLedgerApps = subscribeWorkspaceLedgerApps(
-      activeWorkspaceId,
-      (apps) => setCloudLedgerApps(apps),
-      (err) => {
-        if (err instanceof Error) setCloudError(err.message);
-      }
-    );
-
-    const unsubLedgerRecords = subscribeWorkspaceLedgerRecords(
-      activeWorkspaceId,
-      (recs) => setCloudLedgerRecords(recs),
-      (err) => {
-        if (err instanceof Error) setCloudError(err.message);
-      }
-    );
-
-    const unsubKintone = subscribeWorkspaceKintoneConfig(
-      activeWorkspaceId,
-      (cfg) => setCloudKintoneConfig(cfg),
-      (err) => {
-        if (err instanceof Error) setCloudError(err.message);
-      }
-    );
-
     return () => {
       unsubExpenses();
       unsubReports();
@@ -605,9 +526,6 @@ function AppShell() {
       unsubCorrections();
       unsubJournals();
       unsubFactoring();
-      unsubLedgerApps();
-      unsubLedgerRecords();
-      unsubKintone();
     };
   }, [authReady, user, activeWorkspaceId, isWorkspaceAdmin]);
 
@@ -717,7 +635,7 @@ function AppShell() {
         setMembers(normalizeOrgMembersForDisplay(loadedMembers));
         setCloudMessage(`Firestoreから${loadedMembers.length}名の組織図データを読み込みました。`);
       } else {
-        setCloudMessage('Firestoreにまだ保存データがないため、初期10名を表示しています。');
+        setCloudMessage('Firestoreにまだ保存データがないため、初期11名を表示しています。');
       }
     } catch (err) {
       setCloudError(err instanceof Error ? err.message : 'クラウド読み込みに失敗しました。');
@@ -817,9 +735,6 @@ function AppShell() {
     : localAttendanceCorrections;
   const displayedJournals = isExpenseCloudConnected ? cloudJournals : localJournals;
   const displayedFactoring = isExpenseCloudConnected ? cloudFactoringRecords : localFactoringRecords;
-  const displayedLedgerApps = isExpenseCloudConnected ? cloudLedgerApps : localLedgerApps;
-  const displayedLedgerRecords = isExpenseCloudConnected ? cloudLedgerRecords : localLedgerRecords;
-  const displayedKintoneConfig = isExpenseCloudConnected ? cloudKintoneConfig : localKintoneConfig;
 
   const docActorUid =
     isExpenseCloudConnected && user
@@ -844,9 +759,7 @@ function AppShell() {
     documents: { id: 'documents', label: '書類添付・承認', shortLabel: '書類承認', icon: FileCheck2, badge: pendingDocCount },
     monitor: { id: 'monitor', label: '稼働モニター', shortLabel: '稼働', icon: Eye },
     attendance: { id: 'attendance', label: '出退勤', shortLabel: '出退勤', icon: Clock },
-    workflow: { id: 'workflow', label: '申請・承認（楽々風）', shortLabel: '申請', icon: ClipboardCheck },
     accounting: { id: 'accounting', label: '決算・申告・資金', shortLabel: '決算', icon: Calculator },
-    ledger: { id: 'ledger', label: '台帳（キントーン風）', shortLabel: '台帳', icon: Database },
     'org-chart': { id: 'org-chart', label: '組織図', shortLabel: '組織図', icon: Users },
     leads: { id: 'leads', label: 'Web案件・医療福祉', shortLabel: 'Web案件', icon: BriefcaseBusiness },
     expenses: { id: 'expenses', label: '経費精算・実績報告', shortLabel: '経費精算', icon: ReceiptJapaneseYen },
@@ -858,9 +771,9 @@ function AppShell() {
     cloud: { id: 'cloud', label: 'クラウド・権限', shortLabel: '権限', icon: Cloud },
   };
 
-  const orderedNavTabs: TabItemDefinition[] = reconcileTabOrder(tabOrder).map(
-    (id) => navTabDefinitions[id]
-  );
+  const orderedNavTabs: TabItemDefinition[] = reconcileTabOrder(tabOrder)
+    .map((id) => navTabDefinitions[id])
+    .filter(Boolean);
 
   const persistTabPreferences = (nextOrder: ActiveTab[], nextPinned: boolean) => {
     saveLocalTabPreferences({ tabOrder: nextOrder, tabPinned: nextPinned });
@@ -922,39 +835,24 @@ function AppShell() {
 
       {/* Compact Header (Non-sticky so ReorderableTabBar can cleanly pin at top-0 on scroll) */}
       <header className="no-print bg-white border-b border-slate-200">
-        <div className="max-w-[1440px] mx-auto px-2.5 sm:px-5 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div className="flex items-start sm:items-center gap-2 sm:gap-2.5 min-w-0">
-            <div
-              aria-label="拠点アイコン"
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-900 flex items-center justify-center text-white text-xs sm:text-sm shrink-0 mt-0.5 sm:mt-0"
-            >
-              🏢
-            </div>
-            <div className="min-w-0 flex-1">
-              <h1 className="font-bold font-display tracking-tight text-slate-900 leading-[1.22]">
-                <span className="block text-[12px] min-[390px]:text-[13px] sm:text-[15px] truncate">
-                  ［ assie, Productions - Fukuoka . ］
-                </span>
-                <span className="block text-[12px] sm:text-[13px] text-slate-800 whitespace-nowrap">
-                  統括センター
-                </span>
-              </h1>
-              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] sm:text-[11px] text-slate-500 mt-1">
-                <span className="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold shrink-0">
-                  福岡拠点
-                </span>
-                <span className="whitespace-nowrap">Office Org Chart</span>
-                <span aria-hidden="true">•</span>
+        <div className="max-w-[1440px] mx-auto px-2.5 sm:px-5 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-3">
+          <div className="min-w-0">
+            <h1 className="font-bold font-display tracking-tight text-slate-900">
+              <span className="block text-[13px] min-[390px]:text-[14px] sm:text-[15px] leading-snug whitespace-nowrap">
+                ［ assie, Productions - Fukuoka . ］
+              </span>
+              <span className="block text-[10.5px] min-[390px]:text-[11px] sm:text-xs font-medium text-slate-600 leading-snug whitespace-nowrap mt-0.5">
+                統括センター 福岡拠点 Office Org Chart{' '}
                 <a
                   href={ORG_METADATA.officialWebsite}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-indigo-600 hover:underline inline-flex items-center gap-0.5 whitespace-nowrap shrink-0"
+                  className="text-indigo-600 hover:underline font-semibold"
                 >
-                  <Globe className="w-3 h-3" /> fukuoka.website
+                  🌐fukuoka.website
                 </a>
-              </div>
-            </div>
+              </span>
+            </h1>
           </div>
 
           {/* Right compact actions */}
@@ -962,7 +860,7 @@ function AppShell() {
             <button
               type="button"
               onClick={() => (user ? setActiveTab('cloud') : setIsAuthModalOpen(true))}
-              className="min-h-[38px] sm:min-h-[32px] flex items-center gap-1 px-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 font-semibold text-[11px] hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[36px] sm:min-h-[32px] flex items-center gap-1 px-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 font-semibold text-[11px] hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
             >
               {user ? <Cloud className="w-3.5 h-3.5 text-emerald-600" /> : <LogIn className="w-3.5 h-3.5 text-indigo-600" />}
               <span className="max-w-[140px] sm:max-w-none truncate">
@@ -976,10 +874,10 @@ function AppShell() {
               type="button"
               onClick={() => setIsDocModalOpen(true)}
               aria-label="仕様書を表示"
-              className="min-h-[38px] sm:min-h-[32px] flex items-center gap-1 px-2.5 rounded-lg bg-slate-900 text-white font-semibold text-[11px] hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[36px] sm:min-h-[32px] flex items-center gap-1 px-2.5 rounded-lg bg-slate-900 text-white font-semibold text-[11px] hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <FileText className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">仕様書</span>
+              <span>仕様書</span>
             </button>
           </div>
         </div>
@@ -1197,6 +1095,7 @@ function AppShell() {
         {activeTab === 'monitor' && (
           <LiveOperationsMonitor
             leads={leads}
+            members={members}
             onNavigateTab={(tab) => setActiveTab(tab)}
           />
         )}
@@ -1261,65 +1160,6 @@ function AppShell() {
             }}
           />
         )}
-        {activeTab === 'workflow' && (
-          <div className="space-y-4">
-            <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                <div>
-                  <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">
-                    社内申請・承認ワークフロー（Firebase Spark無料）
-                  </span>
-                  <h2 className="text-lg font-bold font-display text-slate-900">
-                    各種申請テンプレート（楽々風・社内専用）
-                  </h2>
-                  <p className="text-xs text-slate-600 mt-0.5">
-                    経費精算・交通費（定期控除/ICカードCSV）・出張・稟議購入・休暇申請を作成し、書類承認へ連携します。有料契約・外部API課金はゼロです。
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsWorkflowModalOpen(true)}
-                  className="min-h-[40px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer"
-                >
-                  <Plus className="w-4 h-4 text-emerald-400" />
-                  <span>新規申請を作成</span>
-                </button>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-                {(Object.keys(WORKFLOW_TEMPLATES) as WorkflowTemplateType[]).map((key) => {
-                  const def = WORKFLOW_TEMPLATES[key];
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => setIsWorkflowModalOpen(true)}
-                      className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-slate-400 text-left space-y-1 transition-all cursor-pointer"
-                    >
-                      <span className="text-xs font-bold text-slate-900 block">{def.title}</span>
-                      <span className="text-[10px] text-slate-500 block line-clamp-2">
-                        {def.description}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
-                <span className="text-slate-600">
-                  送信済みの申請は「書類添付・承認」タブで承認ステータス・領収書添付・履歴を確認できます。
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('documents')}
-                  className="text-indigo-600 font-bold hover:underline cursor-pointer"
-                >
-                  書類添付・承認タブを開く →
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
         {activeTab === 'accounting' && (
           <TaxAccountingPanel
             journalEntries={displayedJournals}
@@ -1363,87 +1203,6 @@ function AppShell() {
                     ? prev.map((f) => (f.id === rec.id ? { ...rec, updatedAt: nowIso } : f))
                     : [{ ...rec, createdAt: nowIso, updatedAt: nowIso }, ...prev];
                 });
-              }
-            }}
-          />
-        )}
-        {activeTab === 'ledger' && (
-          <CustomLedgerPanel
-            apps={displayedLedgerApps}
-            records={displayedLedgerRecords}
-            documents={displayedApprovalDocs}
-            expenses={displayedExpenses}
-            leads={leads}
-            attendanceRecords={displayedAttendance}
-            kintoneConfig={displayedKintoneConfig}
-            workspaceId={isExpenseCloudConnected ? activeWorkspaceId : 'local'}
-            actorUid={docActorUid}
-            actorName={docActorName}
-            globalRole={isExpenseCloudConnected ? userProfile?.role : 'admin'}
-            workspaceRole={isExpenseCloudConnected ? workspaceRole : 'admin'}
-            isLocalPreview={!isExpenseCloudConnected}
-            onSaveApp={async (app) => {
-              if (isExpenseCloudConnected && user) {
-                await saveLedgerAppToCloud(activeWorkspaceId, app, user.uid, actorName);
-              } else {
-                const nowIso = new Date().toISOString();
-                setLocalLedgerApps((prev) => {
-                  const exists = prev.some((a) => a.id === app.id);
-                  return exists
-                    ? prev.map((a) => (a.id === app.id ? { ...app, updatedAt: nowIso } : a))
-                    : [{ ...app, createdAt: nowIso, updatedAt: nowIso }, ...prev];
-                });
-              }
-            }}
-            onDeleteApp={async (appId) => {
-              if (isExpenseCloudConnected && user) {
-                await deleteLedgerAppFromCloud(activeWorkspaceId, appId, user.uid, actorName);
-              } else {
-                setLocalLedgerApps((prev) => prev.filter((a) => a.id !== appId));
-              }
-            }}
-            onSaveRecord={async (rec, historyEntry?: LedgerHistoryEntry) => {
-              if (isExpenseCloudConnected && user) {
-                await saveLedgerRecordToCloud(
-                  activeWorkspaceId,
-                  rec,
-                  user.uid,
-                  actorName,
-                  historyEntry
-                );
-              } else {
-                const nowIso = new Date().toISOString();
-                setLocalLedgerRecords((prev) => {
-                  const exists = prev.some((r) => r.id === rec.id);
-                  return exists
-                    ? prev.map((r) => (r.id === rec.id ? { ...rec, updatedAt: nowIso } : r))
-                    : [{ ...rec, createdAt: nowIso, updatedAt: nowIso }, ...prev];
-                });
-              }
-            }}
-            onDeleteRecord={async (appId, recordId) => {
-              if (isExpenseCloudConnected && user) {
-                await deleteLedgerRecordFromCloud(
-                  activeWorkspaceId,
-                  appId,
-                  recordId,
-                  user.uid,
-                  actorName
-                );
-              } else {
-                setLocalLedgerRecords((prev) => prev.filter((r) => r.id !== recordId));
-              }
-            }}
-            onAddComment={async (_appId, comment) => {
-              if (isExpenseCloudConnected) {
-                await saveLedgerCommentToCloud(activeWorkspaceId, comment);
-              }
-            }}
-            onSaveKintoneConfig={async (cfg) => {
-              if (isExpenseCloudConnected && user) {
-                await saveKintoneConfigToCloud(activeWorkspaceId, cfg, user.uid, actorName);
-              } else {
-                setLocalKintoneConfig({ ...cfg, updatedAt: new Date().toISOString() });
               }
             }}
           />
@@ -1764,7 +1523,7 @@ function AppShell() {
             onReloadOrgFromCloud={handleReloadOrgFromCloud}
             onResetToInitialData={() => {
               setMembers(ORG_MEMBERS);
-              setCloudMessage('初期組織図データ（10名）を再読込しました。');
+              setCloudMessage('初期組織図データ（11名）を再読込しました。');
             }}
             onChangeMemberRole={async (targetUid, displayName, newRole) => {
               if (!user || !activeWorkspaceId) return;
@@ -2019,7 +1778,11 @@ function AppShell() {
         onSaveMember={handleSaveMember}
         onDeleteMember={handleDeleteMember}
       />
-      <DocumentViewerModal isOpen={isDocModalOpen} onClose={() => setIsDocModalOpen(false)} />
+      <DocumentViewerModal
+        isOpen={isDocModalOpen}
+        onClose={() => setIsDocModalOpen(false)}
+        onNavigateTab={(tab) => setActiveTab(tab)}
+      />
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
       <LegalSupportModal
         isOpen={legalModalTab !== null}
@@ -2034,65 +1797,6 @@ function AppShell() {
           return submitSupportTicket(category, subject, message, user);
         }}
         onOpenAuth={() => setIsAuthModalOpen(true)}
-      />
-      <WorkflowTemplatesModal
-        isOpen={isWorkflowModalOpen}
-        onClose={() => setIsWorkflowModalOpen(false)}
-        actorUid={docActorUid}
-        actorName={docActorName}
-        actorRole={isExpenseCloudConnected ? currentRole : 'admin'}
-        isManager={isExpenseCloudConnected ? isWorkspaceAdmin : true}
-        workspaceId={isExpenseCloudConnected ? activeWorkspaceId : 'local'}
-        onSaveAsDocument={async (partialDoc) => {
-          const id = makeDocumentId('wf');
-          const approver = accessList.find((a) => a.role === 'admin' && a.uid !== docActorUid);
-          const fullDoc: ApprovalDocument = {
-            id,
-            workspaceId: isExpenseCloudConnected ? activeWorkspaceId : 'local',
-            docType: partialDoc.docType || 'application',
-            title: partialDoc.title || '新規申請',
-            issuerOrRecipient: partialDoc.issuerOrRecipient || '社内申請',
-            issueDate: partialDoc.issueDate || new Date().toISOString().slice(0, 10),
-            amountInclTax: partialDoc.amountInclTax,
-            summary: partialDoc.summary || '',
-            applicantUid: docActorUid,
-            applicantName: docActorName,
-            department: partialDoc.department || '総務・管理',
-            project: partialDoc.project || '社内共通',
-            approverUid: approver?.uid || 'local_reviewer',
-            approverName: approver?.displayName || '統括管理者',
-            priority: partialDoc.priority || 'normal',
-            status: 'submitted',
-            attachments: [],
-            extractionSource: 'manual',
-            history: [],
-          };
-          if (isExpenseCloudConnected && user) {
-            await createOrUpdateApprovalDocumentWithChunks({
-              workspaceId: activeWorkspaceId,
-              doc: fullDoc,
-              isNew: true,
-              targetStatus: 'submitted',
-              chunksToWrite: [],
-              removedAttachmentIds: [],
-              actorUid: user.uid,
-              actorName,
-            });
-          } else {
-            const nowIso = new Date().toISOString();
-            const history = appendDocumentHistory([], {
-              action: 'submitted',
-              actorUid: docActorUid,
-              actorName: docActorName,
-              at: nowIso,
-            });
-            setLocalApprovalDocs((prev) => [
-              { ...fullDoc, history, createdAt: nowIso, updatedAt: nowIso },
-              ...prev,
-            ]);
-          }
-          setActiveTab('documents');
-        }}
       />
     </div>
   );

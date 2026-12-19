@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { type OrgMember } from '../data/orgChartData';
+import { ORG_METADATA, type OrgMember } from '../data/orgChartData';
 import {
   Search,
   Cpu,
@@ -91,22 +91,29 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
   return (
     <div className="space-y-4">
       {/* Compact Operations & Cloud Sync Action Bar */}
-      <div className="bg-white px-3 py-2.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-          <span className="font-semibold text-slate-900">
-            登録: <span className="font-mono tabular-nums">{members.length}</span> /{' '}
-            <span className="font-mono tabular-nums">{seatLimit}</span> 名
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>{INTERNAL_MODE_LABEL}</span>
-          <span aria-hidden="true">·</span>
-          <span>
-            {isSignedIn
-              ? cloudMemberCount > 0
-                ? 'Firestore同期中'
-                : 'ログイン済（未クラウド保存）'
-              : 'ローカル閲覧中'}
-          </span>
+      <div className="bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0 space-y-0.5">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+            <span className="font-bold text-slate-900">組織図・役割一覧</span>
+            <span aria-hidden="true">·</span>
+            <span className="font-semibold text-slate-900">
+              登録: <span className="font-mono tabular-nums">{members.length}</span> /{' '}
+              <span className="font-mono tabular-nums">{seatLimit}</span> 名
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{INTERNAL_MODE_LABEL}</span>
+            <span aria-hidden="true">·</span>
+            <span>
+              {isSignedIn
+                ? cloudMemberCount > 0
+                  ? 'Firestore同期中'
+                  : 'ログイン済（未クラウド保存）'
+                : 'ローカル閲覧中'}
+            </span>
+          </div>
+          <p className="text-[11px] text-slate-500 truncate">
+            ツリー／業務一覧の切替やカード選択で、Manus含む稼働メンバーと支援関係を確認できます。
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -214,6 +221,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
                 <tr>
                   <th className="py-3 px-4 font-semibold">氏名 / エージェント</th>
+                  <th className="py-3 px-4 font-semibold">状態</th>
                   <th className="py-3 px-4 font-semibold">役職</th>
                   <th className="py-3 px-4 font-semibold">部門</th>
                   <th className="py-3 px-4 font-semibold">ツール / 役割基盤</th>
@@ -224,12 +232,18 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
               <tbody className="divide-y divide-slate-100">
                 {filteredMembers.map((m) => (
                   <tr key={m.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="py-3 px-4 font-bold text-slate-900">{m.name}</td>
+                    <td className="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">{m.name}</td>
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                        稼働中
+                      </span>
+                    </td>
                     <td className="py-3 px-4 text-slate-700">{m.title}</td>
                     <td className="py-3 px-4 text-slate-600">{CATEGORY_LABELS[m.category] || m.category}</td>
                     <td className="py-3 px-4 text-slate-600">{m.modelOrTool}</td>
                     <td className="py-3 px-4 text-slate-500 font-mono">{m.reportsTo || '—'}</td>
-                    <td className="py-3 px-4 text-right">
+                    <td className="py-3 px-4 text-right whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => onSelectMember(m)}
@@ -242,7 +256,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
                 ))}
                 {filteredMembers.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-slate-500">
+                    <td colSpan={7} className="py-8 text-center text-slate-500">
                       検索条件に一致するメンバーが見つかりません。
                     </td>
                   </tr>
@@ -301,11 +315,17 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
                 className="bg-white p-6 rounded-2xl shadow-md border border-slate-200 hover:border-indigo-500 cursor-pointer hover:shadow-lg transition-all group flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center justify-between gap-2 mb-2">
                     <span className="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold tracking-wider">
                       GPT · {commander.title}
                     </span>
-                    <Sparkles className="w-4 h-4 text-indigo-500" />
+                    <div className="flex items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                        稼働中
+                      </span>
+                      <Sparkles className="w-4 h-4 text-indigo-500" />
+                    </div>
                   </div>
                   <h4 className="text-xl font-bold font-display text-slate-900 group-hover:text-indigo-600 transition-colors">
                     {commander.name}
@@ -327,11 +347,17 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
                 className="bg-white p-6 rounded-2xl shadow-md border border-slate-200 hover:border-blue-500 cursor-pointer hover:shadow-lg transition-all group flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center justify-between gap-2 mb-2">
                     <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold tracking-wider">
                       {vpTech.title}
                     </span>
-                    <Cpu className="w-4 h-4 text-blue-500" />
+                    <div className="flex items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                        稼働中
+                      </span>
+                      <Cpu className="w-4 h-4 text-blue-500" />
+                    </div>
                   </div>
                   <h4 className="text-xl font-bold font-display text-slate-900 group-hover:text-blue-600 transition-colors">
                     {vpTech.name}
@@ -354,21 +380,27 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
           </div>
 
           {/* Tier 3: Operational & Specialist Teams */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {otherMembers.map((member) => (
               <div
                 key={member.id}
                 onClick={() => onSelectMember(member)}
-                className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 hover:border-slate-400 hover:shadow-md cursor-pointer transition-all flex flex-col justify-between group"
+                className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 hover:border-slate-400 hover:shadow-md cursor-pointer transition-all flex flex-col justify-between group"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold tracking-wide">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold tracking-wide truncate max-w-[170px]">
                       {member.modelOrTool}
                     </span>
-                    <span className="w-8 h-8 rounded-xl bg-slate-50 flex items-center justify-center text-slate-600 font-bold text-xs">
-                      {member.name.slice(0, 2)}
-                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                        稼働中
+                      </span>
+                      <span className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-[11px] ${member.avatarColor}`}>
+                        {member.name.slice(0, 2)}
+                      </span>
+                    </div>
                   </div>
                   <h4 className="text-lg font-bold font-display text-slate-900 group-hover:text-indigo-600 transition-colors">
                     {member.name}
@@ -381,12 +413,43 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
                   <span className="truncate max-w-[180px]">
                     報告先: {members.find((m) => m.id === member.reportsTo)?.name || 'あっしぃ ,'}
                   </span>
-                  <span className="text-indigo-600 font-medium flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                  <span className="text-indigo-600 font-medium flex items-center gap-1 group-hover:translate-x-1 transition-transform shrink-0">
                     詳細を見る <ArrowRight className="w-3 h-3" />
                   </span>
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Organization-wide Supporters Strip (グルグルさん等) */}
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="text-sm font-bold text-slate-900">公式全体サポーター（組織横断支援）</h4>
+                <p className="text-[11px] text-slate-500">組織図全体のアプリ構築・開発・デザイン・保守を支える公式サポート基盤です。</p>
+              </div>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                全体連携稼働中
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {ORG_METADATA.supporters.map((sup) => (
+                <div
+                  key={sup.name}
+                  className="bg-white border border-slate-200/90 rounded-xl p-3 flex items-center justify-between gap-2 min-w-0"
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-slate-900 truncate">{sup.name}</div>
+                    <div className="text-[11px] text-slate-500 truncate">{sup.role}</div>
+                  </div>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                    稼働中
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}

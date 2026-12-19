@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { ORG_MEMBERS, ORG_METADATA } from '../data/orgChartData';
+import { ORG_MEMBERS, ORG_METADATA, type OrgMember } from '../data/orgChartData';
 import type { WebLead } from '../types/cloud';
 import {
   computeLeadPipelineMetrics,
@@ -20,6 +20,7 @@ interface LogItem {
 
 interface LiveOperationsMonitorProps {
   leads?: WebLead[];
+  members?: OrgMember[];
   onNavigateTab?: (tab: 'leads' | 'gates' | 'video' | 'delegate' | 'cloud') => void;
 }
 
@@ -64,6 +65,7 @@ const SHIFT_SCHEDULE_24H = [
 
 export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
   leads = [],
+  members = ORG_MEMBERS,
   onNavigateTab,
 }) => {
   const [isRunning, setIsRunning] = useState<boolean>(true);
@@ -79,6 +81,13 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
       time: new Date().toLocaleTimeString('ja-JP'),
       agent: 'Jennifer（司令塔）',
       action: 'fukuoka.website 中核の24時間社内業務運用・自動化パイプラインを全組織へ同期しました。',
+      type: 'success',
+    },
+    {
+      id: 'log-manus',
+      time: new Date(Date.now() - 1500).toLocaleTimeString('ja-JP'),
+      agent: 'Manus（自律タスク・調査実行）',
+      action: '組織図連携ステータス「稼働中」で公開情報のリサーチ補助とドラフト整理待機中です（二段の鍵遵守）。',
       type: 'success',
     },
     {
@@ -106,14 +115,19 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
 
   const [metrics, setMetrics] = useState({
     tasksProcessed: 142,
-    activeAgents: ORG_MEMBERS.length,
+    activeAgents: members.length,
   });
+
+  useEffect(() => {
+    setMetrics((prev) => ({ ...prev, activeAgents: members.length }));
+  }, [members.length]);
 
   useEffect(() => {
     if (!isRunning) return;
     const interval = setInterval(() => {
       const randomAgents = [
         { name: 'Jenny（調査）', action: 'website 未存在の医療・福祉法人リストを7項目フォーマットで更新しました。' },
+        { name: 'Manus（自律タスク・調査実行）', action: '事前承認範囲の公開資料整理とドラフト補助キューを稼働中ステータスで処理しました。' },
         { name: 'Chloe（編集・文書）', action: '医療・福祉向け標準6ページ提案資料と社内手順書を更新しました。' },
         { name: 'Rain（開発）', action: '二段ゲート審査対象の実装ブランチを最新化しました。' },
         { name: 'Neon（内部監査・実務実行）', action: '承認範囲内の定型オペレーションキューを実行しました。' },
@@ -365,7 +379,7 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {ORG_MEMBERS.map((m) => (
+          {members.map((m) => (
             <div key={m.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
               <div className="flex items-center gap-3 min-w-0">
                 <div className={`w-9 h-9 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${m.avatarColor}`}>

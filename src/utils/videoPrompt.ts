@@ -49,7 +49,7 @@ export const VIDEO_PRESETS: Array<{
   },
   {
     id: 'blog-dx',
-    label: 'ブログ記事要約：業務自動化・kintone連携',
+    label: 'ブログ記事要約：業務自動化・案件連携',
     sourceKind: 'blog',
     aspectRatio: '16:9',
     durationSec: 10,

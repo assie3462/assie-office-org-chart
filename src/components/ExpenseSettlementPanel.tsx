@@ -12,7 +12,6 @@ import {
   ReceiptJapaneseYen,
   Search,
   ShieldAlert,
-  Sparkles,
   Upload,
   XCircle,
 } from 'lucide-react';
@@ -41,6 +40,7 @@ import { parseExpenseFromOcrText } from '../utils/ocrTextParser';
 import { ExpenseReviewModal } from './ExpenseReviewModal';
 import { ExpenseReportPanel } from './ExpenseReportPanel';
 import { CameraCaptureModal } from './CameraCaptureModal';
+import { PageHeader, StatusBadge } from './ui/AppPrimitives';
 
 interface ExpenseSettlementPanelProps {
   expenses: ExpenseRecord[];
@@ -480,35 +480,32 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
   };
 
   return (
-    <div className="space-y-5">
-      {/* Free-tier constraint banner */}
-      <div className="no-print rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800 border border-emerald-200">
-                <Sparkles className="h-3 w-3" />
-                Spark無料枠のみ・追加課金ゼロ
-              </span>
-              {isLocalPreview && (
-                <span className="inline-flex items-center rounded bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800 border border-amber-200">
-                  未ログイン：ローカル確認保存中
-                </span>
-              )}
-            </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-              既存の無料枠モデル（<span className="font-mono-tabular font-semibold">gemini-4-hydrogen</span>）で証憑画像を読み取ります。上限到達・高負荷時は課金誘導せず、<strong>ブラウザ内無料OCR（Tesseract.js 日本語＋英語）→手入力</strong>の順で自動フォールバックします。
-              <strong>画像原本はクラウド（Firestore / Storage）に保存せず</strong>、SHA-256ハッシュと抽出データのみ保存します（縮小サムネイルは端末内メモリ/ブラウザ保存のみ）。
-            </p>
-          </div>
-          <div className="flex items-center gap-2 shrink-0 text-[11px] text-slate-500">
-            <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-medium">
-              全体ロール: <strong className="text-slate-800">{globalRole || 'guest'}</strong> / WSロール:{' '}
-              <strong className="text-slate-800">{workspaceRole || (isLocalPreview ? 'local' : 'viewer')}</strong>
-            </span>
-          </div>
-        </div>
-      </div>
+    <div className="space-y-4">
+      <PageHeader
+        eyebrow="社内経費精算 & 実績報告（無料範囲）"
+        title="経費精算・実績報告書"
+        description="領収書を無料OCRまたは手入力で精算し、承認後に実績報告書・CSVを作成します（原本画像はクラウド非保存）。"
+        badges={
+          <>
+            <StatusBadge tone="slate" label="Spark無料枠・OCR併用" />
+            {isLocalPreview && <StatusBadge tone="amber" label="ローカル検証保存中" />}
+            <StatusBadge
+              tone="blue"
+              label={`権限: ${globalRole || 'guest'} / ${workspaceRole || (isLocalPreview ? 'local' : 'viewer')}`}
+            />
+          </>
+        }
+        primaryAction={
+          <button
+            type="button"
+            onClick={() => setSubTab('capture')}
+            className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
+          >
+            <Camera className="w-4 h-4 text-emerald-400" />
+            領収書を撮影・精算入力
+          </button>
+        }
+      />
 
       {/* Sub-navigation */}
       <div className="no-print flex flex-wrap gap-2 border-b border-slate-200 pb-2">
