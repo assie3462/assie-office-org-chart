@@ -14,14 +14,22 @@ async function startServer() {
     res.json({ status: 'ok', service: 'office-org-chart' });
   });
 
-  const ai = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
+  // Initialize Gemini only for the other AI features that explicitly need it.
+  // Jennifer's local chat must start and work even when no Gemini key is configured.
+  const getAi = () => {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      throw new Error('GEMINI_API_KEY is not configured for this optional AI feature.');
+    }
+    return new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
       },
-    },
-  });
+    });
+  };
 
   // Jennifer chat is intentionally local-only: no paid API and no external API key required.
   const buildLocalJenniferReply = (rawMessage: string): string => {
@@ -117,7 +125,7 @@ async function startServer() {
 組織拠点: ［ assie , Productions - Fukuoka . ］（中核Web拠点: https://www.fukuoka.website/）
 必ず日本語で、見やすく実務ですぐに使える形式で回答し、二段の鍵（総司令Go / 社長Go）の確認要否を明記してください。`;
 
-      const response = await ai.models.generateContent({
+      const response = await getAi().models.generateContent({
         model: 'gemini-4-hydrogen',
         contents: taskPrompt,
         config: {
@@ -149,7 +157,7 @@ async function startServer() {
         return res.status(400).json({ error: '元テキストを入力してください。' });
       }
 
-      const response = await ai.models.generateContent({
+      const response = await getAi().models.generateContent({
         model: 'gemini-4-hydrogen',
         contents: `元テキスト（種別: ${sourceKind || 'product'} / 比率: ${aspectRatio || '16:9'} / 秒数: ${duration || '10s'} / テイスト: ${visualStyle || '標準'}）:\n${sourceText.trim()}`,
         config: {
@@ -179,7 +187,7 @@ async function startServer() {
         resolution === '360p' || resolution === '1080p' || resolution === '720p' ? resolution : '720p';
       const validDuration = typeof duration === 'string' && /^\d+s$/.test(duration) ? duration : '10s';
 
-      const interaction = await ai.interactions.create(
+      const interaction = await getAi().interactions.create(
         {
           model: 'gemini-omni-1.2-flash',
           input: prompt.trim(),
@@ -377,7 +385,7 @@ async function startServer() {
 
       const OCR_TIMEOUT_MS = 14_000;
       const response = await Promise.race([
-        ai.models.generateContent({
+        getAi().models.generateContent({
           model: 'gemini-4-hydrogen',
           contents: [
             {
