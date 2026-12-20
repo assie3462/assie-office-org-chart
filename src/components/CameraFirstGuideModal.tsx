@@ -83,7 +83,7 @@ export const CameraFirstGuideModal: React.FC = () => {
           英語で「<strong className="text-white">Camera access request</strong>」と出たら、カメラを使ってよいか聞いています。
         </p>
         <ul className="text-sm leading-relaxed space-y-1.5">
-          <li className="flex items-start gap-2 rounded-xl bg-neutral-900 border-2 border-emerald-500 px-3 py-2.5">
+          <li className="flex items-start gap-2 rounded-xl bg-neutral-900 border border-emerald-500 px-3 py-2.5">
             <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
             <span><strong className="inline-block rounded-full bg-neutral-700 px-2.5 py-0.5 text-[15px] font-bold text-white">Allow Camera access</strong>
             <span className="text-neutral-100"> ＝ カメラ許可（使うならこちら）</span></span>
