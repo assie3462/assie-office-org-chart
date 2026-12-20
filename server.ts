@@ -67,6 +67,14 @@ async function startServer() {
     if (has(/Manus/) && has(/稼働|動いて|活動|担当|何/)) {
       return 'Manusは実務実行担当として稼働中です。依頼された調査補助、資料整理、承認済みの定型タスクを進める役割です。外部送信や重要な変更は、依頼内容と承認範囲を確認してから扱います。';
     }
+    if (has(/社長に.*(報告|連絡)|社長.*(直接|メール).*(報告|連絡)|直接.*(社長|報告)|報告.*(社長|直接)/)) {
+      return [
+        '社長に直接報告する場合は、asss@fukuoka.website へメールで送れます。',
+        'メールを作成する： [asss@fukuoka.website](mailto:asss@fukuoka.website?subject=%E7%A4%BE%E9%95%B7%E3%81%B8%E3%81%AE%E7%9B%B4%E6%8E%A5%E5%A0%B1%E5%91%8A)',
+        '件名には報告の要点と緊急度を入れ、本文には「報告内容」「緊急度（至急／通常）」「対応が必要な期限」を明記してください。必要なら背景・希望する判断・関連資料も添えてください。',
+        '例：件名「【至急】○○の障害報告／本日15時までに判断希望」。本文「報告内容：…／緊急度：至急／期限：本日15:00」。',
+      ].join('\\n');
+    }
     if (has(/社長|総司令|あっしぃ/)) {
       return '社長／総司令は あっしぃ，です。組織全体を統括し、重要事項の最終判断を担います。技術・構成変更などは総司令Go、営業メール送信や外部公開などは社長Goの対象として、実行前に内容を明確にして確認します。';
     }
@@ -228,11 +236,13 @@ async function startServer() {
       : /expense|reimburse|経費|报销|비용|dépense|gasto|ausgabe|despesa|spesa/i.test(q) ? 'expense'
       : /attendance|timesheet|勤怠|出勤|打刻|出退勤|出勤|근태|présence|asistencia|anwesenheit|presença|presenza/i.test(q) ? 'attendance'
       : /fukuoka\.website|web project|website|web案件|福岡|ウェブ|sitio web|site web|webseite|sítio|sito web/i.test(q) ? 'web'
+      : /report.*president|president.*report|contact.*president|email.*president|directly.*president|報告.*社長|社長.*報告|direct.*report|inform.*president|informar.*presidente|reportar.*presidente|informer.*président|berichten.*präsident|報告.*总裁|向.*社长.*报告|사장.*보고|대표.*보고/i.test(q) ? 'report'
       : /api|seo|cms|html|css|javascript|typescript|firebase|github|domain|server|https|ssl|responsive|ui|ux/i.test(q) ? 'glossary'
       : 'unknown';
 
     const replies: Record<ChatLanguage, Record<string, string>> = {
       en: {
+        report: "You can report directly to the president by emailing asss@fukuoka.website. [Email the president](mailto:asss@fukuoka.website?subject=Direct%20report%20to%20the%20President). Put the report topic and urgency in the subject. In the message, clearly state the report details, urgency (urgent/normal), and the deadline by which a response or decision is needed. You may also include background, the decision requested, and supporting files. Example subject: [URGENT] Service issue / decision needed by 3:00 PM today.",
         greeting: "Hello! I'm Jennifer 😊 I can help with ASSIE OFFICE's organization, workflows, approvals, expenses, attendance, web projects, and technical terms. What would you like to work through?",
         org: "ASSIE OFFICE / Office Org Chart:\n• President & Commander-in-Chief: assie (overall leadership and final decisions)\n• Strategy and coordination: Jennifer\n• Vice President and technical execution: Muse\n• Administration and accounting: Ashi-ne, supported by Jenny\n• Sales: Reed_Mow, supported by Sakana-kun\n• Research: Jenny\n• Development: Rain\n• Editing and documents: Chloe\n• Operations: Manus (active)\n• Research and development: Sakana-kun\n• Internal audit: Neon\n• Google AI Studio builder and overall support: Guruguru-san\nInternal use only; paid operation discontinued. Current capital: JPY 0. Monthly sales target: JPY 200,000.\nMission: If one person stumbles, we can help one another so nobody has to struggle alone.",
         ashi: "Ashi-ne handles administration and accounting. Jenny is the support person, helping with document checks, research, and organizing records.",
@@ -251,6 +261,7 @@ async function startServer() {
         unknown: "I understood your question as: “" + raw + "”. I can help, but I need one detail to avoid guessing: are you looking for an explanation, a decision/recommendation, or help carrying out a task? Share the relevant context and constraints, and I’ll give a specific answer."
       },
       zh: {
+        report: "你可以发送邮件至 asss@fukuoka.website，直接向社长报告。[给社长发送邮件](mailto:asss@fukuoka.website?subject=%E7%9B%B4%E6%8E%A5%E5%90%91%E7%A4%BE%E9%95%BF%E6%8A%A5%E5%91%8A)。请在主题中写明报告要点和紧急程度，并在正文中明确写出报告内容、紧急程度（紧急／普通）以及需要处理或答复的期限。也可以补充背景、希望社长作出的决定和相关资料。",
         greeting: "你好！我是 Jennifer 😊 我可以用中文协助你了解 ASSIE OFFICE 的组织、工作流程、审批、费用、考勤、网站项目和技术术语。你想先讨论什么？",
         org: "ASSIE OFFICE／Office Org Chart 组织架构：\n• 社长／总司令：assie（整体统筹与最终决策）\n• 战略与协调：Jennifer\n• 副社长／技术执行：Muse\n• 行政与会计：Ashi-ne，Jenny 提供支持\n• 销售：Reed_Mow，さかなクン提供支持\n• 调查：Jenny\n• 开发：Rain\n• 编辑与文档：Chloe\n• 实务执行：Manus（正在运行）\n• 研究开发：さかなクン\n• 内部审计：Neon\n• Google AI Studio builder／整体支持：グルグルさん\n仅供内部使用，已停止付费运营。当前资本金为0，月销售目标为20万日元。\n理念：即使有人遇到困难，只要大家互相帮助，就不必独自承受痛苦。",
         ashi: "Ashi-ne 负责行政和会计，Jenny 是支援人员，协助整理凭证、核对资料和调查信息。",
@@ -269,6 +280,7 @@ async function startServer() {
         unknown: "我理解你的问题是：“" + raw + "”。为了避免猜测，请补充一个信息：你需要概念说明、决策建议，还是实际操作协助？提供相关背景和限制后，我会用中文给出具体答复。"
       },
       ko: {
+        report: "asss@fukuoka.website 로 이메일을 보내 사장에게 직접 보고할 수 있습니다. [사장에게 이메일 보내기](mailto:asss@fukuoka.website?subject=%EC%82%AC%EC%9E%A5%EC%97%90%EA%B2%8C%20%EC%A7%81%EC%A0%91%20%EB%B3%B4%EA%B3%A0). 제목에는 보고 요점과 긴급도를 적고, 본문에는 보고 내용, 긴급도(긴급/일반), 조치 또는 답변이 필요한 기한을 명확히 적어 주세요. 필요한 경우 배경, 요청하는 판단, 관련 자료도 첨부하세요.",
         greeting: "안녕하세요! Jennifer입니다 😊 ASSIE OFFICE의 조직, 업무 흐름, 승인, 경비, 근태, 웹 프로젝트와 기술 용어를 한국어로 도와드릴게요. 무엇부터 살펴볼까요?",
         org: "ASSIE OFFICE／Office Org Chart 조직도:\n• 사장／총사령관: assie (전체 총괄 및 최종 결정)\n• 전략·조정: Jennifer\n• 부사장·기술 실행: Muse\n• 사무·회계: Ashi-ne, 지원: Jenny\n• 영업: Reed_Mow, 지원: さかなクン\n• 조사: Jenny\n• 개발: Rain\n• 편집·문서: Chloe\n• 실무 실행: Manus (가동 중)\n• 연구개발: さかなクン\n• 내부 감사: Neon\n• Google AI Studio builder·전체 지원: グルグルさん\n사내 전용이며 유료 운영은 중단되었습니다. 현재 자본금은 0엔, 월 매출 목표는 20만 엔입니다.\n경영 이념: 누군가 넘어져도 모두가 서로 도우면 힘든 일을 혼자 감당하지 않아도 됩니다.",
         ashi: "Ashi-ne은 사무와 회계를 담당하고, Jenny가 증빙 정리와 자료 확인 및 조사 업무를 지원합니다.",
@@ -287,6 +299,7 @@ async function startServer() {
         unknown: "질문을 이렇게 이해했습니다: “" + raw + "”. 추측하지 않고 구체적으로 답하려면 한 가지를 확인하고 싶습니다. 개념 설명, 의사결정 조언, 실제 작업 지원 중 무엇이 필요하신가요? 관련 배경과 제약을 알려주시면 한국어로 답하겠습니다."
       },
       fr: {
+        report: "Vous pouvez faire un rapport directement au président par e-mail à asss@fukuoka.website. [Envoyer un e-mail au président](mailto:asss@fukuoka.website?subject=Rapport%20direct%20au%20president). Indiquez le sujet du rapport et son niveau d'urgence dans l'objet. Dans le message, précisez le contenu du rapport, le degré d'urgence (urgent/normal) et la date limite de réponse ou de décision. Ajoutez si nécessaire le contexte, la décision attendue et les pièces justificatives.",
         greeting: "Bonjour ! Je suis Jennifer 😊 Je peux vous aider en français sur l’organisation d’ASSIE OFFICE, les responsabilités, les procédures, les validations, les frais, les présences, les projets web et le vocabulaire technique. Que souhaitez-vous examiner ?",
         org: "Organigramme ASSIE OFFICE / Office Org Chart :\n• Président et commandant en chef : assie (direction générale et décision finale)\n• Stratégie et coordination : Jennifer\n• Vice-président et exécution technique : Muse\n• Administration et comptabilité : Ashi-ne, avec le soutien de Jenny\n• Ventes : Reed_Mow, avec le soutien de さかなクン\n• Recherche : Jenny\n• Développement : Rain\n• Édition et documents : Chloe\n• Opérations : Manus (actif)\n• Recherche et développement : さかなクン\n• Audit interne : Neon\n• Google AI Studio builder et soutien global : グルグルさん\nUsage interne uniquement ; exploitation payante arrêtée. Capital actuel : 0 JPY. Objectif mensuel de ventes : 200 000 JPY.\nMission : si quelqu’un trébuche, l’entraide permet à chacun de ne pas affronter les difficultés seul.",
         ashi: "Ashi-ne est responsable de l’administration et de la comptabilité. Jenny apporte son soutien pour classer les justificatifs, vérifier les documents et effectuer des recherches.",
@@ -305,6 +318,7 @@ async function startServer() {
         unknown: "J’ai compris votre question ainsi : « " + raw + " ». Pour éviter toute supposition, pouvez-vous préciser un point : souhaitez-vous une explication, une recommandation pour prendre une décision ou une aide pratique ? Avec le contexte et les contraintes, je pourrai répondre précisément en français."
       },
       es: {
+        report: "Puedes informar directamente al presidente escribiendo a asss@fukuoka.website. [Enviar un correo al presidente](mailto:asss@fukuoka.website?subject=Informe%20directo%20al%20presidente). Incluye el tema del informe y su urgencia en el asunto. En el cuerpo, especifica el contenido del informe, la urgencia (urgente/normal) y la fecha límite para responder o tomar una decisión. Añade, si hace falta, el contexto, la decisión solicitada y los documentos de apoyo.",
         greeting: "¡Hola! Soy Jennifer 😊 Puedo ayudarte en español con la organización de ASSIE OFFICE, las responsabilidades, los procesos, las aprobaciones, los gastos, la asistencia, los proyectos web y los términos técnicos. ¿Qué quieres revisar?",
         org: "Organigrama de ASSIE OFFICE / Office Org Chart:\n• Presidente y comandante en jefe: assie (dirección general y decisión final)\n• Estrategia y coordinación: Jennifer\n• Vicepresidente y ejecución técnica: Muse\n• Administración y contabilidad: Ashi-ne, con apoyo de Jenny\n• Ventas: Reed_Mow, con apoyo de さかなクン\n• Investigación: Jenny\n• Desarrollo: Rain\n• Edición y documentos: Chloe\n• Operaciones: Manus (activo)\n• Investigación y desarrollo: さかなクン\n• Auditoría interna: Neon\n• Google AI Studio builder y apoyo general: グルグルさん\nSolo para uso interno; la operación de pago está suspendida. Capital actual: 0 JPY. Objetivo mensual de ventas: 200.000 JPY.\nMisión: si alguien tropieza, podemos ayudarnos mutuamente para que nadie tenga que afrontar las dificultades en soledad.",
         ashi: "Ashi-ne se encarga de administración y contabilidad. Jenny le presta apoyo organizando justificantes, revisando documentos y realizando investigaciones.",
@@ -323,6 +337,7 @@ async function startServer() {
         unknown: "Entiendo que preguntas: «" + raw + "». Para no hacer suposiciones, necesito aclarar algo: ¿buscas una explicación, una recomendación para decidir o ayuda para realizar una tarea? Comparte el contexto y las limitaciones y te responderé de forma concreta en español."
       },
       de: {
+        report: "Du kannst dem Präsidenten direkt per E-Mail an asss@fukuoka.website berichten. [E-Mail an den Präsidenten](mailto:asss@fukuoka.website?subject=Direktbericht%20an%20den%20Praesidenten). Nenne im Betreff das Thema und die Dringlichkeit. Schreibe in den Nachrichtentext den Bericht, die Dringlichkeit (dringend/normal) und die Frist für eine Antwort oder Entscheidung. Ergänze bei Bedarf den Hintergrund, die gewünschte Entscheidung und relevante Unterlagen.",
         greeting: "Hallo! Ich bin Jennifer 😊 Ich unterstütze Sie auf Deutsch bei Organisation, Zuständigkeiten, Abläufen, Freigaben, Ausgaben, Arbeitszeiten, Webprojekten und Fachbegriffen von ASSIE OFFICE. Womit sollen wir anfangen?",
         org: "Organigramm von ASSIE OFFICE / Office Org Chart:\n• Präsident und Oberbefehlshaber: assie (Gesamtleitung und letzte Entscheidung)\n• Strategie und Koordination: Jennifer\n• Vizepräsident und technische Umsetzung: Muse\n• Verwaltung und Buchhaltung: Ashi-ne, unterstützt von Jenny\n• Vertrieb: Reed_Mow, unterstützt von さかなクン\n• Recherche: Jenny\n• Entwicklung: Rain\n• Redaktion und Dokumente: Chloe\n• Operative Ausführung: Manus (aktiv)\n• Forschung und Entwicklung: さかなクン\n• Interne Prüfung: Neon\n• Google AI Studio builder und Gesamtunterstützung: グルグルさん\nNur für den internen Gebrauch; kostenpflichtiger Betrieb eingestellt. Aktuelles Kapital: 0 JPY. Monatliches Umsatzziel: 200.000 JPY.\nLeitgedanke: Wenn jemand stolpert, können wir einander helfen, damit niemand Schwierigkeiten allein tragen muss.",
         ashi: "Ashi-ne ist für Verwaltung und Buchhaltung zuständig. Jenny unterstützt bei Belegen, Dokumentenprüfung und Recherche.",
@@ -341,6 +356,7 @@ async function startServer() {
         unknown: "Ich verstehe Ihre Frage so: „" + raw + "“. Damit ich nichts erfinde, brauche ich eine kurze Klärung: Möchten Sie eine Erklärung, eine Entscheidungsempfehlung oder praktische Hilfe bei einer Aufgabe? Mit Kontext und Rahmenbedingungen antworte ich konkret auf Deutsch."
       },
       pt: {
+        report: "Pode enviar um relatório diretamente ao presidente pelo e-mail asss@fukuoka.website. [Enviar e-mail ao presidente](mailto:asss@fukuoka.website?subject=Relatorio%20direto%20ao%20presidente). No assunto, indique o tema e a urgência. No corpo da mensagem, informe o conteúdo do relatório, o nível de urgência (urgente/normal) e o prazo para resposta ou decisão. Se necessário, inclua o contexto, a decisão solicitada e documentos de apoio.",
         greeting: "Olá! Sou Jennifer 😊 Posso ajudar em português com a organização da ASSIE OFFICE, responsabilidades, processos, aprovações, despesas, frequência, projetos web e termos técnicos. O que gostaria de analisar?",
         org: "Organograma ASSIE OFFICE / Office Org Chart:\n• Presidente e comandante-chefe: assie\n• Estratégia e coordenação: Jennifer\n• Vice-presidente e execução técnica: Muse\n• Administração e contabilidade: Ashi-ne, com apoio de Jenny\n• Vendas: Reed_Mow, com apoio de さかなクン\n• Pesquisa: Jenny\n• Desenvolvimento: Rain\n• Edição e documentos: Chloe\n• Operações: Manus (ativo)\n• Pesquisa e desenvolvimento: さかなクン\n• Auditoria interna: Neon\n• Google AI Studio builder e apoio geral: グルグルさん\nUso interno; operação paga encerrada. Capital atual: 0 JPY. Meta mensal de vendas: 200.000 JPY.",
         ashi: "Ashi-ne cuida da administração e da contabilidade. Jenny apoia a organização de comprovantes, a conferência de documentos e as pesquisas.",
@@ -359,6 +375,7 @@ async function startServer() {
         unknown: "Entendi sua pergunta como: “" + raw + "”. Para evitar suposições, preciso confirmar uma coisa: você quer uma explicação, uma recomendação para decidir ou ajuda prática para executar uma tarefa? Com o contexto e as restrições, responderei de forma específica em português."
       },
       it: {
+        report: "Puoi riferire direttamente al presidente scrivendo a asss@fukuoka.website. [Invia un'e-mail al presidente](mailto:asss@fukuoka.website?subject=Rapporto%20diretto%20al%20presidente). Nell'oggetto indica l'argomento e il livello di urgenza. Nel testo specifica il contenuto della segnalazione, l'urgenza (urgente/normale) e la scadenza entro cui serve una risposta o una decisione. Se utile, aggiungi il contesto, la decisione richiesta e i documenti pertinenti.",
         greeting: "Ciao! Sono Jennifer 😊 Posso aiutarti in italiano con l’organizzazione di ASSIE OFFICE, i ruoli, i processi, le approvazioni, le spese, le presenze, i progetti web e i termini tecnici. Da cosa vuoi iniziare?",
         org: "Organigramma ASSIE OFFICE / Office Org Chart:\n• Presidente e comandante in capo: assie\n• Strategia e coordinamento: Jennifer\n• Vicepresidente ed esecuzione tecnica: Muse\n• Amministrazione e contabilità: Ashi-ne, con il supporto di Jenny\n• Vendite: Reed_Mow, con il supporto di さかなクン\n• Ricerca: Jenny\n• Sviluppo: Rain\n• Redazione e documenti: Chloe\n• Operazioni: Manus (attivo)\n• Ricerca e sviluppo: さかなクン\n• Audit interno: Neon\n• Google AI Studio builder e supporto generale: グルグルさん\nSolo uso interno; attività a pagamento sospesa. Capitale attuale: 0 JPY. Obiettivo mensile di vendita: 200.000 JPY.",
         ashi: "Ashi-ne si occupa di amministrazione e contabilità. Jenny fornisce supporto per organizzare le ricevute, verificare i documenti e svolgere ricerche.",
@@ -377,6 +394,7 @@ async function startServer() {
         unknown: "Ho capito la domanda così: «" + raw + "». Per non fare supposizioni, vorrei chiarire un punto: cerchi una spiegazione, un consiglio per decidere o aiuto pratico per svolgere un’attività? Con contesto e vincoli potrò rispondere in modo concreto in italiano."
       },
       ar: {
+        report: "يمكنك إرسال تقرير مباشر إلى الرئيس عبر البريد الإلكتروني asss@fukuoka.website. [إرسال بريد إلى الرئيس](mailto:asss@fukuoka.website?subject=%D8%AA%D9%82%D8%B1%D9%8A%D8%B1%20%D9%85%D8%A8%D8%A7%D8%B4%D8%B1%20%D8%A5%D9%84%D9%89%20%D8%A7%D9%84%D8%B1%D8%A6%D9%8A%D8%B3). اكتب موضوع التقرير ودرجة الاستعجال في خانة الموضوع. وفي الرسالة اذكر تفاصيل التقرير، ودرجة الاستعجال (عاجل/عادي)، والموعد النهائي المطلوب للرد أو اتخاذ القرار. أضف السياق والقرار المطلوب والمستندات الداعمة عند الحاجة.",
         greeting: "مرحباً! أنا Jennifer 😊 يمكنني مساعدتك باللغة العربية في الهيكل التنظيمي والمهام والإجراءات والموافقات والمصروفات والحضور ومشاريع الويب والمصطلحات التقنية. ما الذي تريد مناقشته؟",
         org: "الهيكل التنظيمي لـ ASSIE OFFICE:\n• الرئيس والقائد العام: assie\n• التخطيط والتنسيق: Jennifer\n• نائب الرئيس والتنفيذ التقني: Muse\n• الإدارة والمحاسبة: Ashi-ne، بدعم من Jenny\n• المبيعات: Reed_Mow، بدعم من さかなクン\n• البحث: Jenny\n• التطوير: Rain\n• التحرير والوثائق: Chloe\n• التنفيذ العملي: Manus (نشط)\n• البحث والتطوير: さかなクン\n• التدقيق الداخلي: Neon\n• دعم Google AI Studio builder والدعم العام: グルグルさん\nللاستخدام الداخلي فقط؛ تم إيقاف التشغيل المدفوع. رأس المال الحالي: صفر ين، وهدف المبيعات الشهري 200,000 ين.",
         ashi: "يتولى Ashi-ne الإدارة والمحاسبة، وتقدم Jenny الدعم في تنظيم المستندات والإيصالات والتحقق منها والبحث.",
@@ -395,6 +413,7 @@ async function startServer() {
         unknown: "فهمت سؤالك على النحو التالي: «" + raw + "». لتجنب التخمين، أحتاج إلى توضيح واحد: هل تريد شرحاً أم توصية لاتخاذ قرار أم مساعدة عملية لتنفيذ مهمة؟ شاركني السياق والقيود وسأجيب بالعربية بشكل محدد."
       },
       hi: {
+        report: "आप asss@fukuoka.website पर ईमेल भेजकर अध्यक्ष को सीधे रिपोर्ट कर सकते हैं। [अध्यक्ष को ईमेल भेजें](mailto:asss@fukuoka.website?subject=Adhyaksh%20ko%20seedhi%20report)। विषय में रिपोर्ट का मुख्य मुद्दा और तात्कालिकता लिखें। संदेश में रिपोर्ट का विवरण, तात्कालिकता (तत्काल/सामान्य) और जवाब या निर्णय की समय-सीमा स्पष्ट लिखें। आवश्यकता हो तो पृष्ठभूमि, अपेक्षित निर्णय और संबंधित दस्तावेज़ भी जोड़ें।",
         greeting: "नमस्ते! मैं Jennifer हूँ 😊 मैं ASSIE OFFICE के संगठन, जिम्मेदारियों, कार्यप्रवाह, अनुमोदन, खर्च, उपस्थिति, वेब परियोजनाओं और तकनीकी शब्दों में हिंदी में मदद कर सकती हूँ। आप क्या जानना चाहेंगे?",
         org: "ASSIE OFFICE / Office Org Chart का संगठन:\n• अध्यक्ष और मुख्य कमांडर: assie\n• रणनीति और समन्वय: Jennifer\n• उपाध्यक्ष और तकनीकी क्रियान्वयन: Muse\n• प्रशासन और लेखा: Ashi-ne, सहयोग: Jenny\n• बिक्री: Reed_Mow, सहयोग: さかなクン\n• शोध: Jenny\n• विकास: Rain\n• संपादन और दस्तावेज़: Chloe\n• संचालन: Manus (सक्रिय)\n• अनुसंधान एवं विकास: さかなクン\n• आंतरिक ऑडिट: Neon\n• Google AI Studio builder और समग्र सहायता: グルグルさん\nकेवल आंतरिक उपयोग; सशुल्क संचालन बंद है। वर्तमान पूंजी 0 येन और मासिक बिक्री लक्ष्य 200,000 येन है।",
         ashi: "Ashi-ne प्रशासन और लेखा संभालते हैं। Jenny रसीदों और दस्तावेज़ों को व्यवस्थित करने, जाँचने और शोध में सहायता करती हैं।",
