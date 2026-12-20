@@ -10,7 +10,7 @@ export const AiAssistantChat: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([
     {
       sender: 'assistant',
-      text: 'こんにちは！［ assie , Productions - Fukuoka . ］の司令塔・企画担当「Jennifer」です。組織図の役割分担、fukuoka.website を核とした医療・福祉Web案件の獲得フロー、または二段の鍵（総司令Go / 社長Go）についてなど、何でも尋ねくださいね。[ I can also assist you in English. ]',
+      text: 'こんにちは、あっしぃ , 社長。私はJenniferです。組織図の役割分担、医療・福祉Web案件の進め方、社内業務の相談など、何でも尋ねてくださいね。',
     },
   ]);
   const [input, setInput] = useState('');
