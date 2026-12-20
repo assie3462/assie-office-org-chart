@@ -236,7 +236,7 @@ async function startServer() {
       : /expense|reimburse|経費|报销|비용|dépense|gasto|ausgabe|despesa|spesa/i.test(q) ? 'expense'
       : /attendance|timesheet|勤怠|出勤|打刻|出退勤|出勤|근태|présence|asistencia|anwesenheit|presença|presenza/i.test(q) ? 'attendance'
       : /fukuoka\.website|web project|website|web案件|福岡|ウェブ|sitio web|site web|webseite|sítio|sito web/i.test(q) ? 'web'
-      : /report.*president|president.*report|contact.*president|email.*president|directly.*president|報告.*社長|社長.*報告|direct.*report|inform.*president|informar.*presidente|reportar.*presidente|informer.*président|berichten.*präsident|報告.*总裁|向.*社长.*报告|사장.*보고|대표.*보고/i.test(q) ? 'report'
+      : /report.*(president|président|presidente|präsident)|((president|président|presidente|präsident).*(report|inform|contact|email))|direct.*report|informar.*presidente|reportar.*presidente|報告.*社長|社長.*(報告|メール|連絡)|direct.*(président|presidente)|informer.*président|berichten.*präsident|报告.*(总裁|社长)|向.*(总裁|社长).*(报告|汇报)|사장.*(보고|이메일)|대표.*보고|تقرير.*الرئيس|الرئيس.*(تقرير|بريد)|रिपोर्ट.*अध्यक्ष|अध्यक्ष.*(रिपोर्ट|ईमेल)/i.test(q) ? 'report'
       : /api|seo|cms|html|css|javascript|typescript|firebase|github|domain|server|https|ssl|responsive|ui|ux/i.test(q) ? 'glossary'
       : 'unknown';
 
