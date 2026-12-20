@@ -296,7 +296,7 @@
     },
     "OrgMemberDoc": {
       "title": "OrgMemberDoc",
-      "description": "ASSIE Office Org Chart member persisted in Firestore.",
+      "description": "［ assie ，Productions - Fukuoka ．］ Office Org Chart member persisted in Firestore.",
       "type": "object",
       "properties": {
         "id": {
@@ -942,7 +942,7 @@
     },
     "/workspaces/{workspaceId}/members/{memberId}": {
       "schema": { "$ref": "#/entities/OrgMemberDoc" },
-      "description": "ASSIE Office Org Chart member records."
+      "description": "［ assie ，Productions - Fukuoka ．］ Office Org Chart member records."
     },
     "/workspaces/{workspaceId}/leads/{leadId}": {
       "schema": { "$ref": "#/entities/WebLeadDoc" },
