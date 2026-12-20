@@ -63,42 +63,42 @@ export const CameraFirstGuideModal: React.FC = () => {
       aria-modal="true"
       aria-label="カメラの許可について"
     >
-      <div className="w-full max-w-sm rounded-2xl bg-white shadow-2xl p-4 space-y-2.5">
+      <div className="w-full max-w-sm rounded-2xl bg-black text-white border border-neutral-700 shadow-2xl p-4 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100"><Camera className="w-4.5 h-4.5 text-emerald-700" /></span>
+          <h3 className="flex items-center gap-2 text-base font-bold text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-800"><Camera className="w-4.5 h-4.5 text-emerald-400" /></span>
             カメラの許可について
           </h3>
           <button
             type="button"
             onClick={handleClose}
             aria-label="閉じる"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-300 hover:text-white hover:bg-neutral-800 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <p className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-[15px] text-slate-800 leading-relaxed">
-          英語で「<strong className="text-slate-900">Camera access request</strong>」と出たら、カメラを使ってよいか聞いています。
+        <p className="rounded-xl bg-neutral-900 border border-neutral-700 px-3 py-2.5 text-[15px] text-neutral-100 leading-relaxed">
+          英語で「<strong className="text-white">Camera access request</strong>」と出たら、カメラを使ってよいか聞いています。
         </p>
         <ul className="text-sm leading-relaxed space-y-1.5">
-          <li className="flex items-start gap-2 rounded-xl bg-emerald-50 border-2 border-emerald-300 px-3 py-2.5">
-            <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
-            <span><strong className="inline-block rounded-full bg-neutral-800 px-2.5 py-0.5 text-[15px] font-bold text-white">Allow Camera access</strong>
-            <span className="text-slate-700"> ＝ カメラ許可（使うならこちら）</span></span>
+          <li className="flex items-start gap-2 rounded-xl bg-neutral-900 border-2 border-emerald-500 px-3 py-2.5">
+            <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
+            <span><strong className="inline-block rounded-full bg-neutral-700 px-2.5 py-0.5 text-[15px] font-bold text-white">Allow Camera access</strong>
+            <span className="text-neutral-100"> ＝ カメラ許可（使うならこちら）</span></span>
           </li>
-          <li className="flex items-start gap-2 rounded-xl bg-white border border-slate-200 px-3 py-2.5">
-            <X className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" />
-            <span><strong className="inline-block rounded-full bg-black px-2.5 py-0.5 text-[15px] font-normal text-white">Disallow</strong>
-            <span className="text-slate-600"> ＝ 許可しない（カメラは使えません）</span></span>
+          <li className="flex items-start gap-2 rounded-xl bg-neutral-900 border border-neutral-700 px-3 py-2.5">
+            <X className="mt-0.5 h-5 w-5 shrink-0 text-neutral-400" />
+            <span><strong className="inline-block rounded-full bg-neutral-700 px-2.5 py-0.5 text-[15px] font-normal text-white">Disallow</strong>
+            <span className="text-neutral-300"> ＝ 許可しない（カメラは使えません）</span></span>
           </li>
         </ul>
-        <p className="text-[15px] text-slate-800 leading-relaxed">
-          ※ カメラを使うときは「<strong className="inline-block rounded-full bg-neutral-800 px-2.5 py-0.5 text-[15px] font-bold text-white">Allow Camera access</strong>」を押してください。一度許可すると、次からは自動で使えます。
+        <p className="text-[15px] text-neutral-100 leading-relaxed">
+          ※ カメラを使うときは「<strong className="inline-block rounded-full bg-neutral-700 px-2.5 py-0.5 text-[15px] font-bold text-white">Allow Camera access</strong>」を押してください。一度許可すると、次からは自動で使えます。
         </p>
 
-        <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+        <label className="flex items-center gap-2 text-xs text-neutral-300 cursor-pointer select-none">
           <input
             type="checkbox"
             checked={hideNextTime}
