@@ -24,7 +24,7 @@ const cases = [
   { question: 'APIとは何？', expected: ['接続口', '外部API'] },
   { question: 'こんにちは', expected: ['司令塔・企画担当「Jennifer」', '何でも尋ねくださいね', 'I can also assist you in English.'] },
   { question: '今日は疲れた', expected: ['負荷', '作業量', '15分', '今日中'] },
-  { question: '仕事の進め方について相談したい', expected: ['達成したいゴール', 'Jennifer', '総司令Go', '社長Go', '期限'] },
+  { question: 'ちょっと困っているので相談したい', expected: ['具体化', 'Jennifer', '総司令Go', '社長Go', 'いつまで'] },
   { question: '自宅の観葉植物の葉が黄色くなっています。何を確認すればいい？', expected: ['観葉植物', 'ゴール'] },
 ];
 
