@@ -108,13 +108,6 @@ export const CameraFirstGuideModal: React.FC = () => {
           次回から表示しない
         </label>
 
-        <button
-          type="button"
-          onClick={handleClose}
-          className="w-full min-h-[44px] rounded-xl border border-emerald-500 bg-black hover:bg-neutral-900 text-white text-sm font-bold cursor-pointer"
-        >
-          閉じる
-        </button>
       </div>
     </div>
   );
