@@ -55,7 +55,7 @@ async function startServer() {
     ].join('\n');
 
     if (/^(こんにちは|こんにちわ|こんちは|こんばんは|おはよう|おはようございます|お疲れ様|お疲れ様です|やあ|hello|hi)[！!。\s]*$/i.test(question)) {
-      return 'こんにちは！Jenniferです😊 今日は何を一緒に整理しましょう？組織や仕事の確認でも、ちょっとした相談でも大丈夫です。分かっていることから具体的に考えます。';
+      return 'こんにちは！［ assie , Productions - Fukuoka . ］の司令塔・企画担当「Jennifer」です。組織図の役割分担、fukuoka.website を核とした医療・福祉Web案件の獲得フロー、または二段の鍵（総司令Go / 社長Go）についてなど、何でも尋ねくださいね。[ I can also assist you in English. ]';
     }
     if (has(/組織図|組織構成|組織全体|メンバー一覧|誰が何担当|全員の役割/)) return intro;
     if (has(/Ashi[-‐ー]?ne|アシーネ/) && has(/支援|サポート|補佐|誰/)) {
