@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X, ShieldCheck, Cpu, CheckCircle2, Pencil, Trash2, Save, Lock } from 'lucide-react';
 import type { OrgMember } from '../data/orgChartData';
 import { useLanguage } from '../i18n';
-import { memberDisplayModelOrTool, memberDisplaySummary, memberDisplayTitle } from '../utils/memberI18n';
+import { memberDisplayDetails, memberDisplayModelOrTool, memberDisplayPermissions, memberDisplaySummary, memberDisplayTitle } from '../utils/memberI18n';
 
 interface MemberModalProps {
   member: OrgMember | null;
@@ -210,7 +210,7 @@ export const MemberModal: React.FC<MemberModalProps> = ({
               <div>
                 <h3 className="text-xs font-semibold tracking-wider text-slate-400 mb-3">主な担当業務</h3>
                 <ul className="space-y-2">
-                  {activeMember.details.map((detail, idx) => (
+                  {memberDisplayDetails(activeMember, language).map((detail, idx) => (
                     <li key={idx} className="flex items-start gap-3 text-sm text-slate-700">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                       <span>{detail}</span>
@@ -225,7 +225,7 @@ export const MemberModal: React.FC<MemberModalProps> = ({
               <div>
                 <h3 className="text-xs font-semibold tracking-wider text-slate-400 mb-3">付与権限 &amp; 承認ゲート</h3>
                 <div className="flex flex-wrap gap-2">
-                  {activeMember.permissions.map((perm, idx) => (
+                  {memberDisplayPermissions(activeMember, language).map((perm, idx) => (
                     <span
                       key={idx}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-xs font-medium border border-slate-200"
