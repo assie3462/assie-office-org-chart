@@ -185,7 +185,9 @@ function AppShell() {
     const root = document.getElementById('root');
     if (!root) return;
     return observeDomLanguage(root, uiLanguage);
-  }, [uiLanguage]);
+    // activeTab: re-apply after every tab mount so a freshly mounted
+    // screen is translated even if its mutations were not observed.
+  }, [uiLanguage, activeTab]);
   const [isDocModalOpen, setIsDocModalOpen] = useState(false);
   const [isShareQrOpen, setIsShareQrOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);

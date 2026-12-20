@@ -88,8 +88,19 @@ function shortKeyBoundaryOk(text: string, start: number, end: number, key: strin
   return !JP_CHAR.test(before) && !JP_CHAR.test(after);
 }
 
+const translationCache = new Map<string, string>();
+
 export function translateJaToEn(text: string): string {
   if (!JP_CHAR.test(text)) return text;
+  const cached = translationCache.get(text);
+  if (cached !== undefined) return cached;
+  const result = translateJaToEnUncached(text);
+  if (translationCache.size > 10000) translationCache.clear();
+  translationCache.set(text, result);
+  return result;
+}
+
+function translateJaToEnUncached(text: string): string {
   // Exact whole-string match (including fragment keys that carry their
   // own leading/trailing whitespace from template literals).
   const trimmed = text.trim();
@@ -147,7 +158,7 @@ export function translateJaToEn(text: string): string {
 /* Non-destructive DOM application                                     */
 /* ------------------------------------------------------------------ */
 
-interface Tracked { original: string; applied: string }
+interface Tracked { original: string; applied: string; language: 'ja' | 'en' }
 const textOriginals = new WeakMap<Text, Tracked>();
 const attrOriginals = new WeakMap<Element, Map<string, Tracked>>();
 
@@ -158,10 +169,13 @@ function renderValue(original: string, language: 'ja' | 'en'): string {
 function applyTextNode(node: Text, language: 'ja' | 'en') {
   const current = node.nodeValue ?? '';
   const tracked = textOriginals.get(node);
+  // Already rendered for this language and untouched since: nothing to do.
+  // This keeps whole-root re-application (see observeDomLanguage) cheap.
+  if (tracked && current === tracked.applied && tracked.language === language) return;
   const original = tracked && current === tracked.applied ? tracked.original : current;
   const rendered = renderValue(original, language);
   if (rendered !== current) node.nodeValue = rendered;
-  textOriginals.set(node, { original, applied: rendered });
+  textOriginals.set(node, { original, applied: rendered, language });
 }
 
 function applyAttributes(el: Element, language: 'ja' | 'en') {
@@ -170,6 +184,7 @@ function applyAttributes(el: Element, language: 'ja' | 'en') {
     const current = el.getAttribute(attr);
     if (current === null) continue;
     const tracked = perElement?.get(attr);
+    if (tracked && current === tracked.applied && tracked.language === language) continue;
     const original = tracked && current === tracked.applied ? tracked.original : current;
     const rendered = renderValue(original, language);
     if (rendered !== current) el.setAttribute(attr, rendered);
@@ -177,7 +192,7 @@ function applyAttributes(el: Element, language: 'ja' | 'en') {
       perElement = new Map();
       attrOriginals.set(el, perElement);
     }
-    perElement.set(attr, { original, applied: rendered });
+    perElement.set(attr, { original, applied: rendered, language });
   }
 }
 
@@ -194,7 +209,11 @@ export function applyDomLanguage(root: Node, language: 'ja' | 'en') {
     if (!(node instanceof Element)) return;
     if (SKIP_TAGS.has(node.tagName) || node.closest('[data-no-auto-translate]')) return;
     applyAttributes(node, language);
-    for (const child of Array.from(node.childNodes)) visit(child);
+    for (const child of Array.from(node.childNodes)) {
+      // One malformed node must not abort translation of its siblings
+      // (e.g. the rest of a freshly mounted tab).
+      try { visit(child); } catch { /* keep translating the rest */ }
+    }
   };
   visit(root);
 }
@@ -202,18 +221,22 @@ export function applyDomLanguage(root: Node, language: 'ja' | 'en') {
 export function observeDomLanguage(root: HTMLElement, language: 'ja' | 'en') {
   applyDomLanguage(root, language);
   let applying = false;
-  const observer = new MutationObserver((records) => {
+  const observer = new MutationObserver(() => {
     if (applying) return;
     applying = true;
     try {
-      for (const record of records) {
-        if (record.type === 'characterData') {
-          applyDomLanguage(record.target, language);
-        } else if (record.type === 'attributes' && record.target instanceof Element) {
-          applyAttributes(record.target, language);
-        }
-        for (const node of Array.from(record.addedNodes)) applyDomLanguage(node, language);
-      }
+      // Re-apply to the whole root instead of trusting individual
+      // MutationRecords. A tab switch mounts a large subtree in one
+      // commit; if any addedNodes record is missed, coalesced, or a
+      // node is moved/reused by React, record-by-record handling can
+      // leave that whole screen in Japanese (observed on the org-chart
+      // tab: member summaries / "詳細を見る" / "報告先:" stayed JA in
+      // EN mode even though the dictionary has those keys).
+      // Whole-root application is safe and terminates: nodes already
+      // rendered for this language are skipped via the WeakMap check,
+      // so the mutations caused by our own writes trigger one extra
+      // scan that changes nothing.
+      applyDomLanguage(root, language);
     } finally {
       applying = false;
     }
