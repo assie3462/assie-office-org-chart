@@ -57,3 +57,39 @@ if (new Set(answers).size < 9) {
   throw new Error('Too many questions returned identical answers.');
 }
 console.log('PASS: ' + cases.length + ' local chat scenarios returned distinct, topic-specific answers.');
+
+const multilingualCases = [
+  { question: 'Hello', language: 'en', expected: "Hello! I'm Jennifer" },
+  { question: '你好', language: 'zh', expected: '你好！我是 Jennifer' },
+  { question: '안녕하세요', language: 'ko', expected: '안녕하세요! Jennifer입니다' },
+  { question: 'Bonjour', language: 'fr', expected: 'Bonjour ! Je suis Jennifer' },
+  { question: 'Hola', language: 'es', expected: '¡Hola! Soy Jennifer' },
+  { question: 'Hallo', language: 'de', expected: 'Hallo! Ich bin Jennifer' },
+  { question: 'Olá', language: 'pt', expected: 'Olá! Sou Jennifer' },
+  { question: 'Ciao', language: 'it', expected: 'Ciao! Sono Jennifer' },
+  { question: 'مرحبا', language: 'ar', expected: 'مرحباً! أنا Jennifer' },
+  { question: 'नमस्ते', language: 'hi', expected: 'नमस्ते! मैं Jennifer हूँ' },
+  { question: 'Who is Ashi-ne and who supports her?', language: 'en', expected: 'Jenny is the support person' },
+  { question: '¿Quién apoya a Ashi-ne?', language: 'es', expected: 'Jenny le presta apoyo' },
+  { question: 'Qui soutient Ashi-ne ?', language: 'fr', expected: 'Jenny apporte son soutien' },
+  { question: 'Ashi-neの支援担当は誰？', language: 'ja', expected: 'Jenny' },
+];
+for (const item of multilingualCases) {
+  const response = await fetch(origin + '/api/chat', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ message: item.question }),
+  });
+  if (!response.ok) throw new Error('Multilingual chat failed for: ' + item.question);
+  const payload = await response.json();
+  if (payload.language !== item.language) {
+    throw new Error('Wrong language for "' + item.question + '": expected ' + item.language + ', got ' + payload.language);
+  }
+  if (!payload.text.includes(item.expected)) {
+    throw new Error('Wrong-language or non-specific answer for "' + item.question + '": ' + payload.text);
+  }
+  if (payload.source !== 'local-free' || payload.billing !== 'no-external-api') {
+    throw new Error('Multilingual response used an external billing path.');
+  }
+}
+console.log('PASS: ' + multilingualCases.length + ' multilingual scenarios returned language-matched, topic-specific answers.');
