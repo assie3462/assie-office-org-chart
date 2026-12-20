@@ -99,6 +99,11 @@ for (const item of multilingualCases) {
   if (!payload.text.includes(item.expected)) {
     throw new Error('Wrong-language or non-specific answer for "' + item.question + '": ' + payload.text);
   }
+  if (item.question.includes('president') || item.question.includes('presidente') || item.question.includes('président') || item.question.includes('Präsident') || item.question.includes('社長') || item.question.includes('社长') || item.question.includes('사장') || item.question.includes('الرئيس') || item.question.includes('अध्यक्ष')) {
+    if (!payload.text.includes('mailto:asss@fukuoka.website')) {
+      throw new Error('Direct-report answer is missing its email link for: ' + item.question);
+    }
+  }
   if (payload.source !== 'local-free' || payload.billing !== 'no-external-api') {
     throw new Error('Multilingual response used an external billing path.');
   }
