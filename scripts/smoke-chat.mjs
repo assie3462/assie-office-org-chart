@@ -14,7 +14,7 @@ async function waitForServer() {
 }
 
 const cases = [
-  { question: '組織図を教えて', expected: ['社長／総司令', 'Jennifer', 'Rain', 'Neon'] },
+  { question: '組織図を教えて', expected: ['［ assie ，Productions - Fukuoka ．］', '社長／総司令', 'Jennifer', 'Rain', 'Neon'] },
   { question: 'Ashi-neの支援担当は誰？', expected: ['Jenny', '事務・経理'] },
   { question: '社内の業務フローを教えて', expected: ['依頼者', 'Jennifer', '総司令Go'] },
   { question: '承認の違いを説明して', expected: ['総司令Go', '社長Go'] },
