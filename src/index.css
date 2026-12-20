@@ -1,5 +1,20 @@
 @import "tailwindcss";
 
+/* Compact density: shrink the shared spacing scale so every card, gap and
+   padding tightens together without touching component markup. Fixed
+   min-height touch targets (px) are unaffected. */
+@theme {
+  --spacing: 0.21875rem; /* default 0.25rem -> ~12% denser */
+  --text-2xl: 1.375rem;
+  --text-2xl--line-height: 1.75rem;
+  --text-3xl: 1.625rem;
+  --text-3xl--line-height: 2rem;
+  --text-xl: 1.125rem;
+  --text-xl--line-height: 1.625rem;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.5rem;
+}
+
 @layer base {
   :root {
     --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -11,10 +26,20 @@
     font-family: var(--font-sans);
     background-color: #f8fafc;
     color: #0f172a;
+    line-height: 1.45;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  /* Phones: one step denser still, so more fits per screen. */
+  @media (max-width: 640px) {
+    :root {
+      --spacing: 0.2rem;
+    }
   }
 }
 
