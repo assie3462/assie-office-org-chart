@@ -93,13 +93,13 @@ async function startServer() {
     if (has(/Neon|内部監査|監査/)) return 'Neonは内部監査担当です。運用ルール、承認記録、権限、業務プロセスを独立した立場で点検し、問題点と改善案を報告します。';
     if (has(/グルグル|Google AI Studio|builder/)) return 'グルグルさんはGoogle AI Studio builderを使ったアプリ構築・全体支援を担います。Jennifer相談室のローカル回答処理は、課金APIに頼らずサーバー内の処理で動かします。';
 
-    if (has(/fukuoka\\.website|fukuoka website|Web案件|ウェブ案件|ホームページ制作|サイト制作/)) {
+    if (has(/fukuoka\.website|fukuoka website|Web案件|ウェブ案件|ホームページ制作|サイト制作/)) {
       return [
         'fukuoka.website（https://www.fukuoka.website/）は、ASSIE OFFICEの中核Web拠点として扱います。',
         'Web案件は、相手先の業種・対象者・現状のサイト・困りごと・希望する成果を確認し、必要なページや機能、制作範囲、納期、見積条件を整理して提案にまとめます。',
         '営業連絡やサイト公開など社外に影響する実行は、内容を確定して社長Goを確認します。',
         '具体的な案件案を作るには、相手先URLまたは名称と、今回達成したい目的を教えてください。サイトの現状を見ずに機能や実績を断定することはしません。',
-      ].join('\\n');
+      ].join('\n');
     }
 
     if (has(/業務フロー|作業手順|依頼フロー|仕事の流れ|進め方/)) {
