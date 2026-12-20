@@ -16,7 +16,7 @@ export const AiAssistantChat: React.FC = () => {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [temporaryChat, setTemporaryChat] = useState(false);
-  const resetChat = () => setMessages([{ sender: 'assistant', text: "こんにちは！［ assie , Productions - Fukuoka . ］の司令塔・企画担当「Jennifer」です。組織図の役割分担、fukuoka.website を核とした医療・福祉Web案件の獲得フロー、または二段の鍵（総司令Go / 社長Go）についてなど、何でも尋ねくださいね。[ I can also assist you in English. ]" }]);
+  const resetChat = () => setMessages([]);
   const handleTemporaryChat = () => {
     if (temporaryChat) resetChat();
     setTemporaryChat((current) => !current);
