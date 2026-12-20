@@ -79,7 +79,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                 アプリ全体まとめ・仕様ガイド
               </h2>
               <p className="text-[11px] text-slate-300 truncate">
-                ［ assie, Productions - Fukuoka . ］統括センター 福岡拠点
+                ［ assie ，Productions - Fukuoka ．］統括センター 福岡拠点
               </p>
             </div>
           </div>
@@ -340,7 +340,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
 
                 <div className="space-y-3 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                   <div className="text-emerald-700 font-bold">
-                    【 OFFICE 組織図 】［ assie , Productions - Fukuoka . ］
+                    【 OFFICE 組織図 】［ assie ，Productions - Fukuoka ．］
                   </div>
                   <div className="pl-3 border-l-2 border-emerald-500 space-y-1">
                     <p><strong className="text-slate-900">社長・総司令:</strong> あっしぃ ,（クレジット解禁／外部送信「社長Go」／実装段階「総司令Go」）</p>
