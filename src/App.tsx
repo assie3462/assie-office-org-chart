@@ -22,6 +22,7 @@ import { AuthModal } from './components/AuthModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ORG_METADATA, ORG_MEMBERS, type OrgMember } from './data/orgChartData';
 import { normalizeBrandText, normalizeOrgMembersForDisplay } from './utils/brand';
+import { observeDomLanguage } from './utils/domI18n';
 import { auth } from './lib/firebase';
 import {
   adminUpdateSupportTicket,
@@ -177,6 +178,12 @@ function AppShell() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('documents');
   const [uiLanguage, setUiLanguage] = useState<'ja' | 'en'>(() => { try { return localStorage.getItem('assie_ui_language') === 'en' ? 'en' : 'ja'; } catch { return 'ja'; } });
   const toggleUiLanguage = () => setUiLanguage((current) => { const next = current === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('assie_ui_language', next); } catch { /* ignore */ } document.documentElement.lang = next; return next; });
+  useEffect(() => {
+    document.documentElement.lang = uiLanguage;
+    const root = document.getElementById('root');
+    if (!root) return;
+    return observeDomLanguage(root, uiLanguage);
+  }, [uiLanguage]);
   const [isDocModalOpen, setIsDocModalOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -878,7 +885,7 @@ function AppShell() {
               <span>{uiLanguage === 'en' ? 'Specification' : '仕様書'}</span>
             </button>
             <button type="button" onClick={toggleUiLanguage} aria-label="Switch language" className="min-h-[36px] sm:min-h-[32px] px-2.5 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-800 font-bold text-[11px] hover:bg-indigo-100 whitespace-nowrap cursor-pointer">{uiLanguage === 'ja' ? 'JA / EN' : 'EN / JA'}</button>
-            <a href="https://qr.paps.jp/" target="_blank" rel="noopener noreferrer" aria-label="Share Office Org Chart" className="min-h-[36px] sm:min-h-[32px] flex items-center gap-1 px-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold text-[11px] hover:bg-slate-50 whitespace-nowrap cursor-pointer"><Share2 className="w-3.5 h-3.5" /><span>{uiLanguage === 'en' ? 'Share' : 'シェア'}</span></a>
+            <a href="https://qr.paps.jp/apf" target="_blank" rel="noopener noreferrer" aria-label="Share Office Org Chart" className="min-h-[36px] sm:min-h-[32px] flex items-center gap-1 px-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold text-[11px] hover:bg-slate-50 whitespace-nowrap cursor-pointer"><Share2 className="w-3.5 h-3.5" /><span>{uiLanguage === 'en' ? 'Share' : 'シェア'}</span></a>
           </div>
         </div>
       </header>
