@@ -44,6 +44,9 @@ for (const item of cases) {
   if (typeof payload.text !== 'string' || !payload.text.trim()) {
     throw new Error('Empty answer for: ' + item.question);
   }
+  if (payload.text.includes(String.fromCharCode(92) + 'n')) {
+    throw new Error('Answer contains a literal \\n instead of readable line breaks for: ' + item.question);
+  }
   if (payload.text.includes('ご質問を受け取りました。現在のJennifer相談室は')) {
     throw new Error('Legacy canned fallback returned for: ' + item.question);
   }
