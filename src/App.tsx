@@ -178,7 +178,7 @@ function loadLocalLeads(): WebLead[] {
 function AppShell() {
   const [selectedMember, setSelectedMember] = useState<OrgMember | null>(null);
   const [isCreatingMember, setIsCreatingMember] = useState(false);
-  const [activeTab, setActiveTab] = useState<ActiveTab>('documents');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('attendance');
   const [uiLanguage, setUiLanguage] = useState<'ja' | 'en'>(() => { try { return localStorage.getItem('assie_ui_language') === 'en' ? 'en' : 'ja'; } catch { return 'ja'; } });
   const toggleUiLanguage = () => setUiLanguage((current) => { const next = current === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('assie_ui_language', next); } catch { /* ignore */ } document.documentElement.lang = next; return next; });
   useEffect(() => {
