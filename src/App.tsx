@@ -776,7 +776,7 @@ function AppShell() {
     attendance: { id: 'attendance', label: uiLanguage === 'en' ? 'Attendance' : '出退勤', shortLabel: uiLanguage === 'en' ? 'Attendance' : '出退勤', icon: Clock },
     accounting: { id: 'accounting', label: uiLanguage === 'en' ? 'Accounting & Finance' : '決算・申告・資金', shortLabel: uiLanguage === 'en' ? 'Accounting' : '決算', icon: Calculator },
     'org-chart': { id: 'org-chart', label: uiLanguage === 'en' ? 'Organization Chart' : '組織図', shortLabel: uiLanguage === 'en' ? 'Org Chart' : '組織図', icon: Users },
-    leads: { id: 'leads', label: uiLanguage === 'en' ? 'Web & Healthcare Leads' : 'Web案件・医療福祉', shortLabel: uiLanguage === 'en' ? 'Web Leads' : 'Web案件', icon: BriefcaseBusiness },
+    leads: { id: 'leads', label: uiLanguage === 'en' ? 'Web Leads' : 'Web案件', shortLabel: uiLanguage === 'en' ? 'Web Leads' : 'Web案件', icon: BriefcaseBusiness },
     expenses: { id: 'expenses', label: uiLanguage === 'en' ? 'Expenses & Reports' : '経費精算・実績報告', shortLabel: uiLanguage === 'en' ? 'Expenses' : '経費精算', icon: ReceiptJapaneseYen },
     automation: { id: 'automation', label: uiLanguage === 'en' ? 'Operations Roadmap' : '運用ロードマップ', shortLabel: uiLanguage === 'en' ? 'Roadmap' : '運用', icon: Workflow },
     video: { id: 'video', label: uiLanguage === 'en' ? 'Video & Guides' : '動画・操作説明', shortLabel: uiLanguage === 'en' ? 'Video' : '動画', icon: Clapperboard },
