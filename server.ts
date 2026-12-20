@@ -194,7 +194,7 @@ async function startServer() {
 
   type ChatLanguage = 'ja' | 'en' | 'zh' | 'ko' | 'fr' | 'es' | 'de' | 'pt' | 'it' | 'ar' | 'hi';
   const detectChatLanguage = (text: string): ChatLanguage => {
-    if (/[ぁ-ゟ゠-ヿ一-龯]/.test(text) && !/[\uac00-\ud7af]/.test(text)) return 'ja';
+    if (/[ぁ-ゟ゠-ヿ]/.test(text)) return 'ja';
     if (/[\uac00-\ud7af]/.test(text)) return 'ko';
     if (/[\u0600-\u06ff]/.test(text)) return 'ar';
     if (/[\u0900-\u097f]/.test(text)) return 'hi';
