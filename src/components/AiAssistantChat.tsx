@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Send, Bot, User, Loader2, HelpCircle, MessageSquareDashed } from 'lucide-react';
+import { Send, User, Loader2, HelpCircle, MessageSquareDashed } from 'lucide-react';
 
 interface Message {
   sender: 'user' | 'assistant';
@@ -71,7 +71,7 @@ export const AiAssistantChat: React.FC = () => {
       <div className="bg-slate-900 text-white p-3 sm:p-4 flex items-center justify-between gap-2">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center text-white shadow-md shrink-0 overflow-hidden">
-            <Bot className="w-5 h-5" />
+            <img src="/Jennifer.png" alt="Jennifer" className="w-full h-full rounded-full object-cover object-center" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -115,7 +115,7 @@ export const AiAssistantChat: React.FC = () => {
                 msg.sender === 'user' ? 'bg-slate-900 text-white' : 'bg-indigo-600 text-white'
               }`}
             >
-              {msg.sender === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
+              {msg.sender === 'user' ? <User className="w-4 h-4" /> : <img src="/Jennifer.png" alt="Jennifer" className="w-full h-full rounded-full object-cover object-center" />}
             </div>
             <div
               className={`max-w-[80%] p-4 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
@@ -131,7 +131,7 @@ export const AiAssistantChat: React.FC = () => {
         {loading && (
           <div className="flex items-start gap-3">
             <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
-              <Bot className="w-4 h-4" />
+              <img src="/Jennifer.png" alt="Jennifer" className="w-full h-full rounded-full object-cover object-center" />
             </div>
             <div className="bg-white text-slate-500 border border-slate-200 p-4 rounded-2xl rounded-tl-none text-sm flex items-center gap-2 shadow-sm">
               <Loader2 className="w-4 h-4 animate-spin text-indigo-600" />
