@@ -70,7 +70,7 @@ export const AiAssistantChat: React.FC = () => {
       {/* Header */}
       <div className="bg-slate-900 text-white p-3 sm:p-4 flex items-center justify-between gap-2">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center text-white shadow-md shrink-0 overflow-hidden">
+          <div className="w-14 h-14 rounded-full bg-indigo-600 flex items-center justify-center text-white shadow-md shrink-0 overflow-hidden">
             <img src="/Jennifer.png" alt="Jennifer" className="w-full h-full rounded-full object-cover object-center" />
           </div>
           <div>
@@ -130,7 +130,7 @@ export const AiAssistantChat: React.FC = () => {
         ))}
         {loading && (
           <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0">
               <img src="/Jennifer.png" alt="Jennifer" className="w-full h-full rounded-full object-cover object-center" />
             </div>
             <div className="bg-white text-slate-500 border border-slate-200 p-4 rounded-2xl rounded-tl-none text-sm flex items-center gap-2 shadow-sm">
