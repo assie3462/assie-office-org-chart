@@ -321,6 +321,49 @@ const JA_TO_EN: Record<string, string> = {
   '代表責任者 / 最終承認権限': 'Executive Owner / Final Approval Authority',
   '達成率 275%': 'Achievement 275%',
 
+  '件': 'items',
+  '決算・申告・資金管理': 'Accounting, Tax Filing & Cash Management',
+  '決算・申告・資金管理を一元化': 'Unified Accounting, Tax Filing & Cash Management',
+  '閲覧者': 'Viewer',
+  'Web案件・医療福祉獲得': 'Healthcare & Welfare Web Project Acquisition',
+  '経費精算・実績報告': 'Expense Settlement & Performance Reports',
+  '運用ロードマップ': 'Operations Roadmap',
+  '動画・操作説明': 'Video & Tutorials',
+  'AIタスク指示・委任': 'AI Task Instructions & Delegation',
+  '二段の鍵': 'Two-Key Approval',
+  'クラウド・権限': 'Cloud & Access',
+  '組織図': 'Organization Chart',
+  '社長・総司令': 'President & Commander-in-Chief',
+  '代表責任者 / 最終承認権限': 'Executive Owner / Final Approval Authority',
+  '稼働中': 'Active',
+  '内部監査／実務実行': 'Internal Audit / Operations Execution',
+  '司令塔・企画': 'Strategy & Planning',
+  '副社長・技術実行': 'Vice President & Technical Execution',
+  '事務・経理': 'Administration & Accounting',
+  '営業': 'Sales',
+  '調査': 'Research',
+  '研究開発': 'Research & Development',
+  '開発': 'Development',
+  '編集・文書': 'Editing & Documentation',
+  '実務実行': 'Operations Execution',
+  '24時間フル稼働・社内運用モニター': '24/7 Internal Operations Monitor',
+  '社内業務オートメーション稼働状況': 'Internal Business Automation Status',
+  '監視稼働中': 'Monitoring Active',
+  '同期実行': 'Run Sync',
+  '正常稼働': 'Operating Normally',
+  'Spark無料枠': 'Spark Free Tier',
+  'Web案件見込': 'Web Project Pipeline',
+  '受注': 'Won',
+  '未存在 / Go待': 'Not Yet Created / Awaiting Go',
+  'クイック移動': 'Quick Navigation',
+  '案件台帳・承認・権限管理へ移動': 'Go to Project Register, Approvals & Access Control',
+  '毎月の売上目標：20万円': 'Monthly Revenue Target: ¥200,000',
+  '達成率275%': 'Achievement: 275%',
+  '閲覧者': 'Viewer',
+  'Office Org Chart': 'Office Org Chart',
+  '社内回覧・決裁（無料範囲）': 'Internal Circulation & Approval (Free Tier)',
+  '件数': 'Count',
+
 };
 const EN_TO_JA = Object.fromEntries(Object.entries(JA_TO_EN).map(([ja, en]) => [en, ja]));
 const ATTRS = ['placeholder', 'title', 'aria-label', 'aria-description'];
@@ -331,7 +374,12 @@ function translateValue(value: string, language: 'ja' | 'en') {
   // text nodes that contain interpolated counts or amounts.
   const entries = Object.entries(dictionary).sort((a, b) => b[0].length - a[0].length);
   for (const [source, target] of entries) {
-    if (source && translated.includes(source)) {
+    if (!source) continue;
+    if (language === 'ja') {
+      // Never replace short English fragments such as "h" or "m" inside
+      // unrelated words (e.g. "Office Org Chart"). Restore exact phrases only.
+      if (translated.trim() === source) translated = translated.replace(source, target);
+    } else if (translated.includes(source)) {
       translated = translated.split(source).join(target);
     }
   }
