@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
+import { useTx } from '../i18n';
 import { ORG_MEMBERS, ORG_METADATA, type OrgMember } from '../data/orgChartData';
 import type { WebLead } from '../types/cloud';
 import {
@@ -68,6 +69,7 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
   members = ORG_MEMBERS,
   onNavigateTab,
 }) => {
+  const tx = useTx();
   const [isRunning, setIsRunning] = useState<boolean>(true);
   const [selectedLog, setSelectedLog] = useState<LogItem | null>(null);
   const leadMetrics = useMemo(() => computeLeadPipelineMetrics(leads), [leads]);
@@ -175,16 +177,16 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
       <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-4 sm:p-5 rounded-xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[11px] font-bold mb-1.5">
-            <Eye className="w-3.5 h-3.5" /> 24時間フル稼働・社内運用モニター
+            <Eye className="w-3.5 h-3.5" /> {tx("24時間フル稼働・社内運用モニター")}
           </div>
           <h3 className="text-base sm:text-xl font-bold font-display leading-snug">
-            社内業務オートメーション稼働状況
+            {tx("社内業務オートメーション稼働状況")}
           </h3>
           <p className="text-slate-300 text-xs mt-0.5 max-w-2xl leading-snug">
             <a href={ORG_METADATA.officialWebsite} target="_blank" rel="noopener noreferrer" className="text-emerald-400 underline">
               fukuoka.website
             </a>{' '}
-            を中核に各担当が連携。外部送信・公開は「二段の鍵」で制御します。
+            {tx("を中核に各担当が連携。外部送信・公開は「二段の鍵」で制御します。")}
           </p>
         </div>
 
@@ -197,14 +199,14 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-white" />
-            {isRunning ? '監視稼働中' : '一時停止中'}
+            {tx(isRunning ? '監視稼働中' : '一時停止中')}
           </button>
           <button
             type="button"
             onClick={handleManualTrigger}
             className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition-colors flex items-center gap-1.5 cursor-pointer"
           >
-            <Play className="w-3.5 h-3.5 fill-current" /> 同期実行
+            <Play className="w-3.5 h-3.5 fill-current" /> {tx("同期実行")}
           </button>
         </div>
       </div>
@@ -216,9 +218,9 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
             24h
           </div>
           <div className="min-w-0">
-            <span className="text-[11px] text-slate-500 font-semibold block truncate">稼働体制</span>
-            <h4 className="text-sm sm:text-base font-bold font-display text-slate-900 truncate">正常稼働</h4>
-            <p className="text-[10px] text-emerald-700 font-medium truncate">Spark無料枠</p>
+            <span className="text-[11px] text-slate-500 font-semibold block truncate">{tx("稼働体制")}</span>
+            <h4 className="text-sm sm:text-base font-bold font-display text-slate-900 truncate">{tx("正常稼働")}</h4>
+            <p className="text-[10px] text-emerald-700 font-medium truncate">{tx("Spark無料枠")}</p>
           </div>
         </div>
 
@@ -227,12 +229,12 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
             ¥
           </div>
           <div className="min-w-0">
-            <span className="text-[11px] text-slate-500 font-semibold block truncate">Web案件見込</span>
+            <span className="text-[11px] text-slate-500 font-semibold block truncate">{tx("Web案件見込")}</span>
             <h4 className="text-sm sm:text-base font-bold font-display text-slate-900 tabular-nums truncate">
               ¥{leadMetrics.activePipelineJpy.toLocaleString()}
             </h4>
             <p className="text-[10px] text-slate-500 tabular-nums truncate">
-              受注 ¥{leadMetrics.wonRevenueJpy.toLocaleString()}（{leadMetrics.winRatePercent}%）
+              {tx("受注")} ¥{leadMetrics.wonRevenueJpy.toLocaleString()}（{leadMetrics.winRatePercent}%）
             </p>
           </div>
         </div>
@@ -242,20 +244,20 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
             🔑
           </div>
           <div className="min-w-0">
-            <span className="text-[11px] text-slate-500 font-semibold block truncate">未存在 / Go待</span>
+            <span className="text-[11px] text-slate-500 font-semibold block truncate">{tx("未存在 / Go待")}</span>
             <h4 className="text-sm sm:text-base font-bold font-display text-slate-900 tabular-nums truncate">
-              {leadMetrics.noWebsiteTargetCount}団体 / {leadMetrics.presidentGoCount}件
+              {leadMetrics.noWebsiteTargetCount}{tx("団体")} / {leadMetrics.presidentGoCount}{tx("件")}
             </h4>
             <p className="text-[10px] text-slate-500 tabular-nums truncate">
-              全{leadMetrics.totalCount}件 · 処理{metrics.tasksProcessed}
+              {tx("全")}{leadMetrics.totalCount}{tx("件")} · {tx("処理")}{metrics.tasksProcessed}
             </p>
           </div>
         </div>
 
         <div className="bg-white p-3 rounded-xl border border-slate-200 flex flex-col justify-between gap-1.5 min-w-0">
           <div>
-            <span className="text-[11px] text-slate-500 font-semibold">クイック移動</span>
-            <h4 className="text-sm font-bold font-display text-slate-900 mt-0.5">案件台帳・承認・権限管理へ移動</h4>
+            <span className="text-[11px] text-slate-500 font-semibold">{tx("クイック移動")}</span>
+            <h4 className="text-sm font-bold font-display text-slate-900 mt-0.5">{tx("案件台帳・承認・権限管理へ移動")}</h4>
           </div>
           {onNavigateTab ? (
             <div className="flex flex-wrap gap-2">
@@ -264,25 +266,25 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
                 onClick={() => onNavigateTab('leads')}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800"
               >
-                <BriefcaseBusiness className="w-3 h-3" /> 案件台帳
+                <BriefcaseBusiness className="w-3 h-3" /> {tx("案件台帳")}
               </button>
               <button
                 type="button"
                 onClick={() => onNavigateTab('gates')}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-semibold hover:bg-amber-200"
               >
-                <ShieldCheck className="w-3 h-3" /> 二段の鍵
+                <ShieldCheck className="w-3 h-3" /> {tx("二段の鍵")}
               </button>
               <button
                 type="button"
                 onClick={() => onNavigateTab('cloud')}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-100 text-indigo-900 text-[11px] font-semibold hover:bg-indigo-200"
               >
-                <Crown className="w-3 h-3" /> クラウド・権限
+                <Crown className="w-3 h-3" /> {tx("クラウド・権限")}
               </button>
             </div>
           ) : (
-            <p className="text-xs text-slate-600">fukuoka.website 連携稼働中</p>
+            <p className="text-xs text-slate-600">{tx("fukuoka.website 連携稼働中")}</p>
           )}
         </div>
       </div>
@@ -292,23 +294,23 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
         <div className="min-w-0 space-y-0.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs sm:text-sm font-bold text-slate-900">
-              {MONTHLY_SALES_TARGET_LABEL}
+              {tx(MONTHLY_SALES_TARGET_LABEL)}
             </span>
             <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold tabular-nums">
-              達成率 {salesProgress.achievementPct}%
+              {tx("達成率")} {salesProgress.achievementPct}%
             </span>
           </div>
           <p className="text-[11px] text-slate-600 tabular-nums break-anywhere">
-            受注実績 ¥{salesProgress.actualJpy.toLocaleString()} / 目標 ¥{salesProgress.targetJpy.toLocaleString()}
-            {salesProgress.remainingJpy > 0
+            {tx("受注実績")} ¥{salesProgress.actualJpy.toLocaleString()} / {tx("目標")} ¥{salesProgress.targetJpy.toLocaleString()}
+            {tx(salesProgress.remainingJpy > 0
               ? `（残額 ¥${salesProgress.remainingJpy.toLocaleString()}）`
-              : '（目標達成）'}
+              : '（目標達成）')}
           </p>
         </div>
         <div className="w-full sm:w-56 shrink-0 space-y-1">
           <div
             role="progressbar"
-            aria-label={MONTHLY_SALES_TARGET_LABEL}
+            aria-label={tx(MONTHLY_SALES_TARGET_LABEL)}
             aria-valuenow={Math.min(100, salesProgress.achievementPct)}
             aria-valuemin={0}
             aria-valuemax={100}
@@ -328,10 +330,10 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
           <div>
             <h4 className="text-lg font-bold font-display text-slate-900 flex items-center gap-2">
               <Clock className="w-5 h-5 text-indigo-600" />
-              24時間社内業務シフトサイクル（自動調査 → 提案作成 → 社長Go → 納品・監査）
+              {tx("24時間社内業務シフトサイクル（自動調査 → 提案作成 → 社長Go → 納品・監査）")}
             </h4>
             <p className="text-xs text-slate-500 mt-0.5">
-              深夜のターゲット発掘から日中の営業提案・夜間の開発保守まで24時間途切れず稼働し、外部送信と重要反映のみ社長承認ゲートで止めます。
+              {tx("深夜のターゲット発掘から日中の営業提案・夜間の開発保守まで24時間途切れず稼働し、外部送信と重要反映のみ社長承認ゲートで止めます。")}
             </p>
           </div>
           {onNavigateTab && (
@@ -340,7 +342,7 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
               onClick={() => onNavigateTab('video')}
               className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline self-start sm:self-center"
             >
-              動画スタジオで集客クリップ作成 <ArrowRight className="w-3.5 h-3.5" />
+              {tx("動画スタジオで集客クリップ作成")} <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
@@ -354,12 +356,12 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
                     {shift.window}
                   </span>
                 </div>
-                <h5 className="text-sm font-bold text-slate-900">{shift.phase}</h5>
-                <div className="text-[11px] font-semibold text-slate-500">担当: {shift.agents}</div>
-                <p className="text-xs text-slate-600 leading-relaxed">{shift.task}</p>
+                <h5 className="text-sm font-bold text-slate-900">{tx(shift.phase)}</h5>
+                <div className="text-[11px] font-semibold text-slate-500">{tx("担当:")} {tx(shift.agents)}</div>
+                <p className="text-xs text-slate-600 leading-relaxed">{tx(shift.task)}</p>
               </div>
               <div className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200/80 px-2.5 py-1 rounded-lg">
-                {shift.gateNote}
+                {tx(shift.gateNote)}
               </div>
             </div>
           ))}
@@ -370,11 +372,11 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
       <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div>
-            <h4 className="text-lg font-bold font-display text-slate-900">稼働中メンバー &amp; 組織全体サポーター</h4>
-            <p className="text-xs text-slate-500">全組織メンバーと公式サポート基盤の24時間稼働ステータス一覧です。</p>
+            <h4 className="text-lg font-bold font-display text-slate-900">{tx("稼働中メンバー & 組織全体サポーター")}</h4>
+            <p className="text-xs text-slate-500">{tx("全組織メンバーと公式サポート基盤の24時間稼働ステータス一覧です。")}</p>
           </div>
           <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">
-            24時間スタンバイ完了
+            {tx("24時間スタンバイ完了")}
           </span>
         </div>
 
@@ -386,14 +388,14 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
                   {m.name.slice(0, 2)}
                 </div>
                 <div className="min-w-0">
-                  <h5 className="text-sm font-bold text-slate-900 truncate">{m.name}</h5>
+                  <h5 className="text-sm font-bold text-slate-900 truncate">{tx(m.name)}</h5>
                   <span className="text-[11px] text-slate-500 font-medium block truncate">
-                    {m.title} · {m.modelOrTool}
+                    {tx(m.title)} · {tx(m.modelOrTool)}
                   </span>
                 </div>
               </div>
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /> 稼働中
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /> {tx("稼働中")}
               </span>
             </div>
           ))}
@@ -405,12 +407,12 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
                   🤝
                 </div>
                 <div className="min-w-0">
-                  <h5 className="text-sm font-bold text-slate-900 truncate">{sup.name}</h5>
-                  <span className="text-[11px] text-indigo-700 font-medium block truncate">{sup.role}</span>
+                  <h5 className="text-sm font-bold text-slate-900 truncate">{tx(sup.name)}</h5>
+                  <span className="text-[11px] text-indigo-700 font-medium block truncate">{tx(sup.role)}</span>
                 </div>
               </div>
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /> 全体支援
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /> {tx("全体支援")}
               </span>
             </div>
           ))}
@@ -422,10 +424,10 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
         <div className="flex items-center justify-between border-b border-slate-800 pb-4">
           <div className="flex items-center gap-2">
             <Terminal className="w-5 h-5 text-emerald-400" />
-            <h4 className="text-base font-bold font-display">オフィス自動化・イベントログ</h4>
+            <h4 className="text-base font-bold font-display">{tx("オフィス自動化・イベントログ")}</h4>
           </div>
           <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
-            <span>中核拠点: fukuoka.website</span>
+            <span>{tx("中核拠点: fukuoka.website")}</span>
             <span className="w-2 h-2 rounded-full bg-emerald-400" />
           </div>
         </div>
@@ -441,8 +443,8 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
               <div className="flex items-start gap-2 sm:gap-3 min-w-0">
                 <span className="text-slate-400 text-[11px] shrink-0 tabular-nums">{log.time}</span>
                 <div className="min-w-0 break-anywhere">
-                  <span className="text-emerald-400 font-bold mr-1.5">[{log.agent}]</span>
-                  <span className="text-slate-200">{log.action}</span>
+                  <span className="text-emerald-400 font-bold mr-1.5">[{tx(log.agent)}]</span>
+                  <span className="text-slate-200">{tx(log.action)}</span>
                 </div>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
@@ -457,10 +459,10 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
                       : 'bg-amber-500/20 text-amber-300'
                   }`}
                 >
-                  {LOG_TYPE_LABELS[log.type]}
+                  {tx(LOG_TYPE_LABELS[log.type])}
                 </span>
                 <span className="hidden sm:inline-flex items-center gap-0.5 text-[10px] text-slate-400 font-sans font-semibold">
-                  詳細
+                  {tx("詳細")}
                   <ChevronRight className="w-3 h-3" />
                 </span>
               </div>
@@ -474,10 +476,10 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
           selectedLog
             ? ({
                 id: selectedLog.id,
-                sourceLabel: '稼働モニター',
+                sourceLabel: tx('稼働モニター'),
                 occurredAt: selectedLog.time,
-                eventType: LOG_TYPE_LABELS[selectedLog.type],
-                status: isRunning ? '稼働中' : '一時停止中',
+                eventType: tx(LOG_TYPE_LABELS[selectedLog.type]),
+                status: tx(isRunning ? '稼働中' : '一時停止中'),
                 statusTone: (
                   selectedLog.type === 'success'
                     ? 'success'
@@ -487,10 +489,10 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
                     ? 'warning'
                     : 'neutral'
                 ) as EventLogTone,
-                actor: selectedLog.agent,
+                actor: tx(selectedLog.agent),
                 workspace: ORG_METADATA.systemName,
-                targetLabel: 'オフィス自動化パイプライン',
-                summary: selectedLog.action,
+                targetLabel: tx('オフィス自動化パイプライン'),
+                summary: tx(selectedLog.action),
                 metadata: {
                   logType: selectedLog.type,
                   monitorRunning: isRunning,

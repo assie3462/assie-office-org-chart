@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTx } from '../i18n';
 import {
   AlertCircle,
   Calendar,
@@ -30,6 +31,9 @@ import {
   ATTENDANCE_AUTH_LABELS,
   ATTENDANCE_PUNCH_LABELS,
   checkAttendanceCorrectionPermissions,
+  checkPunchGuard,
+  roundCoordinate,
+  todayIsoJst,
   DEFAULT_WORK_CONFIG,
   determineCurrentWorkStatus,
   formatMinutesToHours,
@@ -67,11 +71,12 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
   onSubmitCorrection,
   onDecideCorrection,
 }) => {
+  const tx = useTx();
   const isManagerOrAdmin =
     isLocalPreview || globalRole === 'admin' || workspaceRole === 'admin' || workspaceRole === 'editor';
 
-  const todayIso = useMemo(() => new Date().toISOString().slice(0, 10), []);
-  const currentMonthIso = useMemo(() => new Date().toISOString().slice(0, 7), []);
+  const todayIso = useMemo(() => todayIsoJst(), []);
+  const currentMonthIso = useMemo(() => todayIsoJst().slice(0, 7), []);
 
   const [selectedMonth, setSelectedMonth] = useState(currentMonthIso);
   const [authMethod, setAuthMethod] = useState<AttendanceAuthMethod>('login');
@@ -94,6 +99,12 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
   // Local camera confirmation modal (never persists captured face image)
   const [pendingCameraPunch, setPendingCameraPunch] = useState<AttendancePunchType | null>(null);
   const [authStatusNote, setAuthStatusNote] = useState<string | null>(null);
+  const [punchBusy, setPunchBusy] = useState(false);
+  const punchBusyRef = useRef(false);
+  const pendingKey = `assie_pending_punch_${workspaceId}_${actorUid}`;
+  const [pendingPunch, setPendingPunch] = useState<AttendanceRecord | null>(() => {
+    try { const raw = localStorage.getItem(pendingKey); return raw ? (JSON.parse(raw) as AttendanceRecord) : null; } catch { return null; }
+  });
 
   // Today's punches for current user
   const myTodayPunches = useMemo(() => {
@@ -115,41 +126,65 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
   );
 
   const commitPunchRecord = async (punchType: AttendancePunchType, usedMethod: AttendanceAuthMethod) => {
-    let lat: number | undefined;
-    let lon: number | undefined;
-
-    if (locationConsent && typeof navigator !== 'undefined' && navigator.geolocation) {
-      try {
-        const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
-          navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 });
-        });
-        lat = pos.coords.latitude;
-        lon = pos.coords.longitude;
-      } catch {
-        // Continue even if location fails
+    if (punchBusyRef.current) return;
+    const guard = checkPunchGuard(myTodayPunches, punchType);
+    if (!guard.ok) { setAuthStatusNote(guard.reason || '打刻できません。'); return; }
+    punchBusyRef.current = true; setPunchBusy(true);
+    try {
+      let lat: number | undefined;
+      let lon: number | undefined;
+      if (locationConsent && typeof navigator !== 'undefined' && navigator.geolocation) {
+        try {
+          const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 });
+          });
+          lat = roundCoordinate(pos.coords.latitude);
+          lon = roundCoordinate(pos.coords.longitude);
+        } catch { /* Continue even if location fails */ }
       }
-    }
-
-    const now = new Date();
-    const newRecord: AttendanceRecord = {
-      id: `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      workspaceId,
-      userUid: actorUid,
-      userName: actorName,
-      userEmail: actorEmail,
-      punchType,
-      punchTime: now.toISOString(),
-      punchDate: todayIso,
-      authMethod: usedMethod,
-      note: punchNote.trim() || undefined,
-      locationConsent,
-      latitude: lat,
-      longitude: lon,
-    };
-
-    await onPunch(newRecord);
-    setPunchNote('');
+      const now = new Date();
+      const newRecord: AttendanceRecord = {
+        id: `att_${now.getTime()}_${Math.random().toString(36).slice(2, 8)}`,
+        workspaceId, userUid: actorUid, userName: actorName,
+        punchType, punchTime: now.toISOString(), punchDate: todayIsoJst(now),
+        authMethod: usedMethod, note: punchNote.trim() || undefined,
+        locationConsent, latitude: lat, longitude: lon,
+      };
+      try {
+        await onPunch(newRecord);
+        setPunchNote('');
+        setAuthStatusNote('打刻を記録しました（サーバー受付時刻も保存されます）。');
+      } catch {
+        // 通信エラー時は端末内に保留し、同じIDで再送（サーバー側は冪等）
+        try { localStorage.setItem(pendingKey, JSON.stringify(newRecord)); } catch { /* ignore */ }
+        setPendingPunch(newRecord);
+        setAuthStatusNote('通信エラーのため打刻を端末内に保留しました。接続回復後に自動再送します。');
+      }
+    } finally { punchBusyRef.current = false; setPunchBusy(false); }
   };
+
+  const retryPendingPunch = useCallback(async () => {
+    if (!pendingPunch || punchBusyRef.current) return;
+    if (attendanceRecords.some((r) => r.id === pendingPunch.id)) {
+      try { localStorage.removeItem(pendingKey); } catch { /* ignore */ }
+      setPendingPunch(null); return;
+    }
+    punchBusyRef.current = true; setPunchBusy(true);
+    try {
+      await onPunch(pendingPunch);
+      try { localStorage.removeItem(pendingKey); } catch { /* ignore */ }
+      setPendingPunch(null);
+      setAuthStatusNote('保留していた打刻を再送し、記録しました。');
+    } catch {
+      setAuthStatusNote('再送できませんでした。接続を確認して再度お試しください。');
+    } finally { punchBusyRef.current = false; setPunchBusy(false); }
+  }, [pendingPunch, attendanceRecords, onPunch, pendingKey]);
+
+  useEffect(() => {
+    const onOnline = () => { void retryPendingPunch(); };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [retryPendingPunch]);
 
   // Handle punch click
   const handleExecutePunch = async (punchType: AttendancePunchType) => {
@@ -215,7 +250,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
   const handleSubmitCorrectionForm = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!corrReason.trim()) {
-      alert('申請理由を入力してください。');
+      alert(tx('申請理由を入力してください。'));
       return;
     }
 
@@ -234,14 +269,14 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
     await onSubmitCorrection(req);
     setIsCorrectionModalOpen(false);
     setCorrReason('');
-    alert('打刻修正申請を提出しました。管理者の承認をお待ちください。');
+    alert(tx('打刻修正申請を提出しました。管理者の承認をお待ちください。'));
   };
 
   const handleExecuteDecision = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!decidingRequestId) return;
     if (!decisionReason.trim()) {
-      alert('承認・却下の理由を入力してください（必須）。');
+      alert(tx('承認・却下の理由を入力してください（必須）。'));
       return;
     }
 
@@ -253,12 +288,12 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
   return (
     <div className="space-y-4">
       <PageHeader
-        eyebrow="社内タイムカード & 勤怠集計"
-        title="出退勤管理"
-        description="社内アカウントによる厳格な本人確認打刻、休憩・残業の自動計算、勤務表出力、打刻修正ワークフローを提供します。"
+        eyebrow={tx("社内タイムカード & 勤怠集計")}
+        title={tx("出退勤管理")}
+        description={tx("社内アカウントによる厳格な本人確認打刻、休憩・残業の自動計算、勤務表出力、打刻修正ワークフローを提供します。")}
         badges={
           <>
-            <StatusBadge tone="slate" label="Firebase Spark無料範囲" />
+            <StatusBadge tone="slate" label={tx("Firebase Spark無料範囲")} />
             <StatusBadge
               tone={
                 currentStatus.status === 'working'
@@ -267,7 +302,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                     ? 'amber'
                     : 'slate'
               }
-              label={
+              label={tx(
                 currentStatus.status === 'working'
                   ? '● 勤務中'
                   : currentStatus.status === 'on_break'
@@ -275,7 +310,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                     : currentStatus.status === 'clocked_out'
                       ? '✓ 退勤済'
                       : '未出勤'
-              }
+              )}
             />
           </>
         }
@@ -286,7 +321,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
             className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <RotateCcw className="w-3.5 h-3.5 text-indigo-600" />
-            <span>打刻修正を申請</span>
+            <span>{tx("打刻修正を申請")}</span>
           </button>
         }
       />
@@ -295,9 +330,9 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
       <div className="p-3 bg-emerald-50/80 border border-emerald-200 rounded-xl text-xs text-emerald-950 flex items-start gap-2.5">
         <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
         <div className="space-y-0.5 leading-relaxed">
-          <p className="font-bold">プライバシー・本人確認の安心設計</p>
+          <p className="font-bold">{tx("プライバシー・本人確認の安心設計")}</p>
           <p className="text-emerald-900">
-            顔認証・生体認証を利用する場合も、<strong>顔画像や生体テンプレートデータはサーバー（Firestore）に一切保存・送信されません</strong>（端末内処理・WebAuthn標準のみ）。位置情報もユーザーの明示的な同意がない限り取得しません（初期状態オフ）。
+            {tx("顔認証・生体認証を利用する場合も、")}<strong>{tx("顔画像や生体テンプレートデータはサーバー（Firestore）に一切保存・送信されません")}</strong>{tx("（端末内処理・WebAuthn標準のみ）。位置情報もユーザーの明示的な同意がない限り取得しません（初期状態オフ）。")}
           </p>
         </div>
       </div>
@@ -312,7 +347,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
           }`}
         >
           <Clock className="w-3.5 h-3.5" />
-          <span>タイムカード打刻</span>
+          <span>{tx("タイムカード打刻")}</span>
         </button>
         <button
           type="button"
@@ -322,7 +357,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
           }`}
         >
           <Calendar className="w-3.5 h-3.5" />
-          <span>月間勤務表</span>
+          <span>{tx("月間勤務表")}</span>
         </button>
         <button
           type="button"
@@ -332,7 +367,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
           }`}
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span>修正申請 ({correctionRequests.length})</span>
+          <span>{tx("修正申請 (")}{correctionRequests.length})</span>
         </button>
         {isManagerOrAdmin && (
           <button
@@ -343,7 +378,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
             }`}
           >
             <Users className="w-3.5 h-3.5" />
-            <span>全員の出勤状況（管理者）</span>
+            <span>{tx("全員の出勤状況（管理者）")}</span>
           </button>
         )}
       </div>
@@ -356,18 +391,18 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
             <div className="text-center space-y-1">
               <span className="text-xs font-mono text-slate-500">{todayIso}</span>
               <h3 className="text-xl sm:text-2xl font-bold font-display text-slate-900">
-                こんにちは、あっしぃ , 社長
+                {tx("こんにちは、あっしぃ , 社長")}
               </h3>
               <p className="text-xs text-slate-600">
-                現在のステータス:
+                {tx("現在のステータス:")}
                 <strong className="text-slate-900 ml-1">
-                  {currentStatus.status === 'working'
+                  {tx(currentStatus.status === 'working'
                     ? '勤務中'
                     : currentStatus.status === 'on_break'
                       ? '休憩中'
                       : currentStatus.status === 'clocked_out'
                         ? '退勤済み（本日の業務終了）'
-                        : '未出勤'}
+                        : '未出勤')}
                 </strong>
               </p>
             </div>
@@ -377,41 +412,41 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
               <button
                 type="button"
                 onClick={() => void handleExecutePunch('clock_in')}
-                disabled={!currentStatus.canClockIn}
+                disabled={punchBusy || !currentStatus.canClockIn}
                 className="min-h-[80px] sm:min-h-[96px] p-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-30 disabled:pointer-events-none text-white font-bold flex flex-col items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
               >
                 <LogIn className="w-6 h-6 sm:w-8 sm:h-8" />
-                <span className="text-sm sm:text-base">出勤</span>
+                <span className="text-sm sm:text-base">{tx("出勤")}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => void handleExecutePunch('clock_out')}
-                disabled={!currentStatus.canClockOut}
+                disabled={punchBusy || !currentStatus.canClockOut}
                 className="min-h-[80px] sm:min-h-[96px] p-4 rounded-2xl bg-rose-600 hover:bg-rose-500 disabled:opacity-30 disabled:pointer-events-none text-white font-bold flex flex-col items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
               >
                 <LogOut className="w-6 h-6 sm:w-8 sm:h-8" />
-                <span className="text-sm sm:text-base">退勤</span>
+                <span className="text-sm sm:text-base">{tx("退勤")}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => void handleExecutePunch('break_start')}
-                disabled={!currentStatus.canStartBreak}
+                disabled={punchBusy || !currentStatus.canStartBreak}
                 className="min-h-[64px] sm:min-h-[76px] p-3 rounded-2xl bg-amber-500 hover:bg-amber-400 disabled:opacity-30 disabled:pointer-events-none text-white font-bold flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer"
               >
                 <Coffee className="w-5 h-5 sm:w-6 sm:h-6" />
-                <span className="text-xs sm:text-sm">休憩開始</span>
+                <span className="text-xs sm:text-sm">{tx("休憩開始")}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => void handleExecutePunch('break_end')}
-                disabled={!currentStatus.canEndBreak}
+                disabled={punchBusy || !currentStatus.canEndBreak}
                 className="min-h-[64px] sm:min-h-[76px] p-3 rounded-2xl bg-sky-600 hover:bg-sky-500 disabled:opacity-30 disabled:pointer-events-none text-white font-bold flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer"
               >
                 <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6" />
-                <span className="text-xs sm:text-sm">休憩終了</span>
+                <span className="text-xs sm:text-sm">{tx("休憩終了")}</span>
               </button>
             </div>
 
@@ -420,16 +455,16 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <label className="text-[11px] font-semibold text-slate-700 flex items-center gap-1">
                   <Fingerprint className="w-3.5 h-3.5 text-indigo-600" />
-                  <span>本人確認の方式:</span>
+                  <span>{tx("本人確認の方式:")}</span>
                 </label>
                 <select
                   value={authMethod}
                   onChange={(e) => setAuthMethod(e.target.value as AttendanceAuthMethod)}
                   className="min-h-[34px] px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold"
                 >
-                  <option value="login">ログイン認証（社内アカウント本人）</option>
-                  <option value="webauthn_biometric">端末生体認証（Face ID / 指紋）</option>
-                  <option value="camera_face_local">端末内カメラ照合（保存なし）</option>
+                  <option value="login">{tx("ログイン認証（社内アカウント本人）")}</option>
+                  <option value="webauthn_biometric">{tx("端末生体認証（Face ID / 指紋）")}</option>
+                  <option value="camera_face_local">{tx("端末内カメラ照合（保存なし）")}</option>
                 </select>
               </div>
 
@@ -441,7 +476,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                     onChange={(e) => setLocationConsent(e.target.checked)}
                     className="w-4 h-4 rounded text-emerald-600 accent-emerald-600"
                   />
-                  <span>打刻時の位置情報を記録する（任意・初期値オフ）</span>
+                  <span>{tx("打刻時の位置情報を記録する（任意・初期値オフ・約100m単位に丸めて保存）")}</span>
                 </label>
               </div>
 
@@ -450,13 +485,19 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                   type="text"
                   value={punchNote}
                   onChange={(e) => setPunchNote(e.target.value)}
-                  placeholder="備考・外出先メモ等（任意）"
+                  placeholder={tx("備考・外出先メモ等（任意）")}
                   className="w-full min-h-[34px] px-2.5 rounded-lg border border-slate-300 text-xs"
                 />
               </div>
+              {pendingPunch && (
+                <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-center justify-between gap-2">
+                  <span>{tx("未送信の打刻があります（")}{tx(ATTENDANCE_PUNCH_LABELS[pendingPunch.punchType])}{tx("）。")}</span>
+                  <button type="button" disabled={punchBusy} onClick={() => void retryPendingPunch()} className="shrink-0 px-2 py-1 rounded-md border border-amber-300 bg-white font-bold disabled:opacity-50">{tx("再送する")}</button>
+                </div>
+              )}
               {authStatusNote && (
                 <div className="p-2 rounded-lg bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-900">
-                  {authStatusNote}
+                  {tx(authStatusNote)}
                 </div>
               )}
             </div>
@@ -466,23 +507,23 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
           <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-2">
             <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-slate-600" />
-              本日の打刻履歴 ({myTodayPunches.length}件)
+              {tx("本日の打刻履歴 (")}{myTodayPunches.length}{tx("件)")}
             </h4>
             {myTodayPunches.length === 0 ? (
-              <p className="text-xs text-slate-500 py-2">本日の打刻はまだありません。</p>
+              <p className="text-xs text-slate-500 py-2">{tx("本日の打刻はまだありません。")}</p>
             ) : (
               <div className="divide-y divide-slate-100 text-xs">
                 {myTodayPunches.map((p) => (
                   <div key={p.id} className="py-2 flex items-center justify-between">
                     <div>
-                      <span className="font-bold text-slate-900">{ATTENDANCE_PUNCH_LABELS[p.punchType]}</span>
+                      <span className="font-bold text-slate-900">{tx(ATTENDANCE_PUNCH_LABELS[p.punchType])}</span>
                       <span className="text-[10px] text-slate-500 ml-2 font-mono">
                         {p.punchTime.slice(11, 19)}
                       </span>
-                      {p.note && <span className="block text-[11px] text-slate-600">メモ: {p.note}</span>}
+                      {p.note && <span className="block text-[11px] text-slate-600">{tx("メモ:")} {p.note}</span>}
                     </div>
                     <span className="text-[10px] text-slate-500">
-                      {p.authMethod === 'login' ? 'ログイン認証' : '生体/カメラ認証'}
+                      {tx(p.authMethod === 'login' ? 'ログイン認証' : '生体/カメラ認証')}
                     </span>
                   </div>
                 ))}
@@ -497,7 +538,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-3 rounded-xl border border-slate-200">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-700">対象年月:</span>
+              <span className="text-xs font-semibold text-slate-700">{tx("対象年月:")}</span>
               <input
                 type="month"
                 value={selectedMonth}
@@ -511,32 +552,32 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
               className="min-h-[34px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold flex items-center gap-1.5 self-end sm:self-auto cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>勤務表CSV出力</span>
+              <span>{tx("勤務表CSV出力")}</span>
             </button>
           </div>
 
           {/* Monthly KPI Summary */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div className="bg-white p-3 rounded-xl border border-slate-200">
-              <span className="text-[11px] text-slate-500 font-semibold block">出勤日数</span>
-              <span className="text-lg font-bold font-mono text-slate-900">{myMonthlySummary.workDaysCount} 日</span>
+              <span className="text-[11px] text-slate-500 font-semibold block">{tx("出勤日数")}</span>
+              <span className="text-lg font-bold font-mono text-slate-900">{myMonthlySummary.workDaysCount} {tx("日")}</span>
             </div>
             <div className="bg-white p-3 rounded-xl border border-slate-200">
-              <span className="text-[11px] text-slate-500 font-semibold block">総実働時間</span>
+              <span className="text-[11px] text-slate-500 font-semibold block">{tx("総実働時間")}</span>
               <span className="text-lg font-bold font-mono text-emerald-700">
-                {formatMinutesToHours(myMonthlySummary.totalWorkMinutes)}
+                {tx(formatMinutesToHours(myMonthlySummary.totalWorkMinutes))}
               </span>
             </div>
             <div className="bg-white p-3 rounded-xl border border-slate-200">
-              <span className="text-[11px] text-slate-500 font-semibold block">総休憩時間</span>
+              <span className="text-[11px] text-slate-500 font-semibold block">{tx("総休憩時間")}</span>
               <span className="text-lg font-bold font-mono text-slate-700">
-                {formatMinutesToHours(myMonthlySummary.totalBreakMinutes)}
+                {tx(formatMinutesToHours(myMonthlySummary.totalBreakMinutes))}
               </span>
             </div>
             <div className="bg-white p-3 rounded-xl border border-slate-200">
-              <span className="text-[11px] text-slate-500 font-semibold block">残業時間目安</span>
+              <span className="text-[11px] text-slate-500 font-semibold block">{tx("残業時間目安")}</span>
               <span className="text-lg font-bold font-mono text-indigo-700">
-                {formatMinutesToHours(myMonthlySummary.totalOvertimeMinutes)}
+                {tx(formatMinutesToHours(myMonthlySummary.totalOvertimeMinutes))}
               </span>
             </div>
           </div>
@@ -547,20 +588,20 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
               <table className="w-full text-left border-collapse text-xs">
                 <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
                   <tr>
-                    <th className="py-2.5 px-3">日付</th>
-                    <th className="py-2.5 px-3">出勤時刻</th>
-                    <th className="py-2.5 px-3">退勤時刻</th>
-                    <th className="py-2.5 px-3">休憩時間</th>
-                    <th className="py-2.5 px-3">実働時間</th>
-                    <th className="py-2.5 px-3">残業</th>
-                    <th className="py-2.5 px-3">状態</th>
+                    <th className="py-2.5 px-3">{tx("日付")}</th>
+                    <th className="py-2.5 px-3">{tx("出勤時刻")}</th>
+                    <th className="py-2.5 px-3">{tx("退勤時刻")}</th>
+                    <th className="py-2.5 px-3">{tx("休憩時間")}</th>
+                    <th className="py-2.5 px-3">{tx("実働時間")}</th>
+                    <th className="py-2.5 px-3">{tx("残業")}</th>
+                    <th className="py-2.5 px-3">{tx("状態")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-mono">
                   {myMonthlySummary.days.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-8 text-center text-slate-500 font-sans">
-                        この月の打刻データはありません。
+                        {tx("この月の打刻データはありません。")}
                       </td>
                     </tr>
                   ) : (
@@ -569,9 +610,9 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                         <td className="py-2 px-3 font-bold text-slate-900">{d.date}</td>
                         <td className="py-2 px-3 text-slate-700">{d.clockInTime ? d.clockInTime.slice(11, 16) : '—'}</td>
                         <td className="py-2 px-3 text-slate-700">{d.clockOutTime ? d.clockOutTime.slice(11, 16) : '—'}</td>
-                        <td className="py-2 px-3 text-slate-600">{d.totalBreakMinutes}分</td>
-                        <td className="py-2 px-3 font-bold text-slate-900">{formatMinutesToHours(d.totalWorkMinutes)}</td>
-                        <td className="py-2 px-3 text-indigo-700">{d.overtimeMinutes > 0 ? `${d.overtimeMinutes}分` : '0分'}</td>
+                        <td className="py-2 px-3 text-slate-600">{d.totalBreakMinutes}{tx("分")}</td>
+                        <td className="py-2 px-3 font-bold text-slate-900">{tx(formatMinutesToHours(d.totalWorkMinutes))}</td>
+                        <td className="py-2 px-3 text-indigo-700">{tx(d.overtimeMinutes > 0 ? `${d.overtimeMinutes}分` : '0分')}</td>
                         <td className="py-2 px-3 font-sans">
                           <span
                             className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
@@ -582,7 +623,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                                   : 'bg-slate-100 text-slate-700'
                             }`}
                           >
-                            {d.status === 'complete' ? '完了' : d.status === 'working' ? '勤務中' : '—'}
+                            {tx(d.status === 'complete' ? '完了' : d.status === 'working' ? '勤務中' : '—')}
                           </span>
                         </td>
                       </tr>
@@ -600,31 +641,31 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
         <div className="space-y-4">
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
             <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-              <h4 className="text-xs font-bold text-slate-900">打刻修正申請の一覧</h4>
+              <h4 className="text-xs font-bold text-slate-900">{tx("打刻修正申請の一覧")}</h4>
               <button
                 type="button"
                 onClick={() => setIsCorrectionModalOpen(true)}
                 className="min-h-[32px] px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
               >
-                新規修正申請
+                {tx("新規修正申請")}
               </button>
             </div>
 
             {correctionRequests.length === 0 ? (
               <div className="p-8 text-center text-xs text-slate-500">
-                打刻修正申請は現在ありません。
+                {tx("打刻修正申請は現在ありません。")}
               </div>
             ) : (
               <div className="overflow-x-auto p-2">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
                     <tr>
-                      <th className="py-2 px-3">申請者</th>
-                      <th className="py-2 px-3">対象日</th>
-                      <th className="py-2 px-3">申請種別 / 時刻</th>
-                      <th className="py-2 px-3">理由</th>
-                      <th className="py-2 px-3">ステータス</th>
-                      <th className="py-2 px-3 text-right">操作</th>
+                      <th className="py-2 px-3">{tx("申請者")}</th>
+                      <th className="py-2 px-3">{tx("対象日")}</th>
+                      <th className="py-2 px-3">{tx("申請種別 / 時刻")}</th>
+                      <th className="py-2 px-3">{tx("理由")}</th>
+                      <th className="py-2 px-3">{tx("ステータス")}</th>
+                      <th className="py-2 px-3 text-right">{tx("操作")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -635,7 +676,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                           <td className="py-2 px-3 font-bold text-slate-900">{req.userName}</td>
                           <td className="py-2 px-3 font-mono">{req.targetDate}</td>
                           <td className="py-2 px-3 font-mono">
-                            {ATTENDANCE_PUNCH_LABELS[req.proposedPunchType]} ({req.proposedTime.slice(11, 16)})
+                            {tx(ATTENDANCE_PUNCH_LABELS[req.proposedPunchType])} ({req.proposedTime.slice(11, 16)})
                           </td>
                           <td className="py-2 px-3 max-w-xs truncate" title={req.reason}>
                             {req.reason}
@@ -650,7 +691,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                                     : 'bg-amber-100 text-amber-800'
                               }`}
                             >
-                              {req.status === 'approved' ? '承認済' : req.status === 'rejected' ? '却下' : '承認待ち'}
+                              {tx(req.status === 'approved' ? '承認済' : req.status === 'rejected' ? '却下' : '承認待ち')}
                             </span>
                           </td>
                           <td className="py-2 px-3 text-right">
@@ -665,7 +706,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                                   }}
                                   className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
                                 >
-                                  承認
+                                  {tx("承認")}
                                 </button>
                                 <button
                                   type="button"
@@ -676,13 +717,13 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                                   }}
                                   className="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold cursor-pointer"
                                 >
-                                  却下
+                                  {tx("却下")}
                                 </button>
                               </div>
                             ) : check.isSelfBlocked ? (
-                              <span className="text-[10px] text-slate-400">自己承認不可</span>
+                              <span className="text-[10px] text-slate-400">{tx("自己承認不可")}</span>
                             ) : (
-                              <span className="text-[10px] text-slate-400">完了</span>
+                              <span className="text-[10px] text-slate-400">{tx("完了")}</span>
                             )}
                           </td>
                         </tr>
@@ -702,7 +743,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
           <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
             <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
               <Users className="w-4 h-4 text-indigo-600" />
-              本日 ({todayIso}) のメンバー出勤・打刻状況
+              {tx("本日 (")}{todayIso}{tx(") のメンバー出勤・打刻状況")}
             </h4>
             <div className="divide-y divide-slate-100 text-xs">
               {attendanceRecords
@@ -712,11 +753,11 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                     <div>
                       <span className="font-bold text-slate-900">{rec.userName}</span>
                       <span className="text-[11px] text-slate-500 ml-2">
-                        {ATTENDANCE_PUNCH_LABELS[rec.punchType]} ({rec.punchTime.slice(11, 16)})
+                        {tx(ATTENDANCE_PUNCH_LABELS[rec.punchType])} ({rec.punchTime.slice(11, 16)})
                       </span>
                     </div>
                     <span className="text-[10px] text-slate-400">
-                      {ATTENDANCE_AUTH_LABELS[rec.authMethod]}
+                      {tx(ATTENDANCE_AUTH_LABELS[rec.authMethod])}
                     </span>
                   </div>
                 ))}
@@ -733,7 +774,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
             className="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-xl border border-slate-200 text-xs"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-              <h4 className="text-sm font-bold text-slate-900">打刻修正申請</h4>
+              <h4 className="text-sm font-bold text-slate-900">{tx("打刻修正申請")}</h4>
               <button
                 type="button"
                 onClick={() => setIsCorrectionModalOpen(false)}
@@ -744,7 +785,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-slate-700 block mb-1">対象日付</label>
+              <label className="text-[11px] font-semibold text-slate-700 block mb-1">{tx("対象日付")}</label>
               <input
                 type="date"
                 value={corrDate}
@@ -756,20 +797,20 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[11px] font-semibold text-slate-700 block mb-1">打刻種別</label>
+                <label className="text-[11px] font-semibold text-slate-700 block mb-1">{tx("打刻種別")}</label>
                 <select
                   value={corrType}
                   onChange={(e) => setCorrType(e.target.value as AttendancePunchType)}
                   className="w-full min-h-[36px] px-2 rounded-lg border border-slate-300 text-xs"
                 >
-                  <option value="clock_in">出勤</option>
-                  <option value="clock_out">退勤</option>
-                  <option value="break_start">休憩開始</option>
-                  <option value="break_end">休憩終了</option>
+                  <option value="clock_in">{tx("出勤")}</option>
+                  <option value="clock_out">{tx("退勤")}</option>
+                  <option value="break_start">{tx("休憩開始")}</option>
+                  <option value="break_end">{tx("休憩終了")}</option>
                 </select>
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-slate-700 block mb-1">修正希望時刻</label>
+                <label className="text-[11px] font-semibold text-slate-700 block mb-1">{tx("修正希望時刻")}</label>
                 <input
                   type="time"
                   value={corrTime}
@@ -782,12 +823,12 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
 
             <div>
               <label className="text-[11px] font-semibold text-slate-700 block mb-1">
-                申請理由 <span className="text-rose-500">*</span>
+                {tx("申請理由")} <span className="text-rose-500">*</span>
               </label>
               <textarea
                 value={corrReason}
                 onChange={(e) => setCorrReason(e.target.value)}
-                placeholder="押し忘れ、直行直帰など具体的な理由を入力してください"
+                placeholder={tx("押し忘れ、直行直帰など具体的な理由を入力してください")}
                 rows={3}
                 required
                 className="w-full p-2 rounded-lg border border-slate-300 text-xs"
@@ -800,13 +841,13 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                 onClick={() => setIsCorrectionModalOpen(false)}
                 className="min-h-[36px] px-3 rounded-lg border border-slate-300 text-xs text-slate-700 cursor-pointer"
               >
-                キャンセル
+                {tx("キャンセル")}
               </button>
               <button
                 type="submit"
                 className="min-h-[36px] px-4 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer"
               >
-                申請を提出
+                {tx("申請を提出")}
               </button>
             </div>
           </form>
@@ -822,7 +863,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
               <h4 className="text-sm font-bold text-slate-900">
-                打刻修正の{decisionAction === 'approved' ? '承認' : '却下'}
+                {tx("打刻修正の")}{tx(decisionAction === 'approved' ? '承認' : '却下')}
               </h4>
               <button
                 type="button"
@@ -835,12 +876,12 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
 
             <div>
               <label className="text-[11px] font-semibold text-slate-700 block mb-1">
-                判定理由（必須） <span className="text-rose-500">*</span>
+                {tx("判定理由（必須）")} <span className="text-rose-500">*</span>
               </label>
               <textarea
                 value={decisionReason}
                 onChange={(e) => setDecisionReason(e.target.value)}
-                placeholder="確認結果や理由を入力してください"
+                placeholder={tx("確認結果や理由を入力してください")}
                 rows={3}
                 required
                 className="w-full p-2 rounded-lg border border-slate-300 text-xs"
@@ -853,7 +894,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                 onClick={() => setDecidingRequestId(null)}
                 className="min-h-[34px] px-3 rounded-lg border border-slate-300 text-slate-700 cursor-pointer"
               >
-                キャンセル
+                {tx("キャンセル")}
               </button>
               <button
                 type="submit"
@@ -861,7 +902,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                   decisionAction === 'approved' ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-rose-600 hover:bg-rose-500'
                 }`}
               >
-                {decisionAction === 'approved' ? '承認する' : '却下する'}
+                {tx(decisionAction === 'approved' ? '承認する' : '却下する')}
               </button>
             </div>
           </form>
@@ -881,7 +922,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
           }
         }}
         preferredFacingMode="user"
-        title="本人確認カメラ照合（画像は保存されません）"
+        title={tx("本人確認カメラ照合（画像は保存されません）")}
       />
     </div>
   );

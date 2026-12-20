@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useTx } from '../i18n';
 import {
   AlertTriangle,
   Calculator,
@@ -58,6 +59,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
   onSave,
   onClose,
 }) => {
+  const tx = useTx();
   const [form, setForm] = useState<ExpenseRecord>(draft);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -98,8 +100,8 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
       {key && isLow(key) && (
         <span className="inline-flex items-center gap-0.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 border border-amber-300">
           <AlertTriangle className="h-2.5 w-2.5" />
-          要確認
-        </span>
+{tx("要確認")}
+</span>
       )}
     </label>
   );
@@ -206,7 +208,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
       className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="経費精算の内容確認"
+      aria-label={tx("経費精算の内容確認")}
     >
       <div className="flex h-full sm:h-auto sm:max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden bg-white shadow-2xl sm:rounded-2xl sm:border sm:border-slate-200">
         {/* Header */}
@@ -214,19 +216,19 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
               <h3 className="text-sm sm:text-base font-bold text-slate-900">
-                証憑の確認・精算内容の確定
-              </h3>
+{tx("証憑の確認・精算内容の確定")}
+</h3>
               <span className={`inline-flex items-center rounded border px-2 py-0.5 text-[10px] font-semibold ${sourceBadge.cls}`}>
                 {sourceBadge.label}
               </span>
               {isLocalPreview && (
                 <span className="inline-flex items-center rounded border border-slate-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                  ローカル確認保存
-                </span>
+{tx("ローカル確認保存")}
+</span>
               )}
             </div>
             <p className="mt-0.5 text-[11px] text-slate-600">
-              受付番号: <span className="font-mono-tabular font-semibold">{formatExpenseReceiptNumber(form.id)}</span>
+{tx("受付番号:")} <span className="font-mono-tabular font-semibold">{formatExpenseReceiptNumber(form.id)}</span>
               {lowConfidenceKeys.length > 0 && (
                 <span className="ml-2 font-semibold text-amber-700">
                   （要確認 {lowConfidenceKeys.length}件）
@@ -238,7 +240,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
             type="button"
             onClick={onClose}
             className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200 hover:text-slate-800 shrink-0 cursor-pointer"
-            aria-label="閉じる"
+            aria-label={tx("閉じる")}
           >
             <X className="h-5 w-5" />
           </button>
@@ -296,7 +298,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
               {thumbUrl ? (
                 <img
                   src={thumbUrl}
-                  alt="証憑サムネイル"
+                  alt={tx("証憑サムネイル")}
                   className="h-28 w-24 shrink-0 rounded-lg border border-slate-300 bg-white object-contain"
                 />
               ) : (
@@ -319,8 +321,8 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
                   </p>
                 )}
                 <p className="text-[11px] text-slate-500">
-                  無料枠（Firebase Spark）厳守のため、画像本体はクラウド保存せず「ハッシュ＋抽出項目」のみ保存します。サムネイルはこの端末内のみに一時保持されます。
-                </p>
+{tx("無料枠（Firebase Spark）厳守のため、画像本体はクラウド保存せず「ハッシュ＋抽出項目」のみ保存します。サムネイルはこの端末内のみに一時保持されます。")}
+</p>
               </div>
             </div>
           )}
@@ -369,7 +371,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
                 maxLength={140}
                 value={form.vendorName}
                 onChange={(e) => updateField('vendorName', e.target.value)}
-                placeholder="例: 博多ステーショナリー"
+                placeholder={tx("例: 博多ステーショナリー")}
                 className={fieldClass('vendorName')}
               />
             </div>
@@ -416,7 +418,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
                   <button
                     type="button"
                     onClick={handleRecalcTax}
-                    title="税込合計から税抜・税額を自動計算"
+                    title={tx("税込合計から税抜・税額を自動計算")}
                     className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-slate-700 hover:bg-slate-100"
                   >
                     <Calculator className="h-4 w-4" />
@@ -432,10 +434,10 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
                 onChange={(e) => updateField('currency', e.target.value as ExpenseCurrency)}
                 className={fieldClass('currency')}
               >
-                <option value="JPY">JPY（日本円）</option>
+                <option value="JPY">{tx("JPY（日本円）")}</option>
                 <option value="USD">USD</option>
                 <option value="EUR">EUR</option>
-                <option value="OTHER">その他</option>
+                <option value="OTHER">{tx("その他")}</option>
               </select>
             </div>
 
@@ -543,7 +545,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
                 maxLength={300}
                 value={form.summary}
                 onChange={(e) => updateField('summary', e.target.value)}
-                placeholder="例: 打合せ用の資料印刷・飲料購入"
+                placeholder={tx("例: 打合せ用の資料印刷・飲料購入")}
                 className={fieldClass('summary')}
               />
             </div>
@@ -552,10 +554,10 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
           {/* Mixed tax breakdown */}
           {form.taxRateType === 'mixed' && (
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <p className="mb-2 text-xs font-bold text-slate-700">軽減8%・標準10% 混在内訳</p>
+              <p className="mb-2 text-xs font-bold text-slate-700">{tx("軽減8%・標準10% 混在内訳")}</p>
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 <div>
-                  <label className="mb-0.5 block text-[11px] font-medium text-slate-600">8%対象 税抜</label>
+                  <label className="mb-0.5 block text-[11px] font-medium text-slate-600">{tx("8%対象 税抜")}</label>
                   <input
                     type="number"
                     min={0}
@@ -565,7 +567,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="mb-0.5 block text-[11px] font-medium text-slate-600">8% 消費税</label>
+                  <label className="mb-0.5 block text-[11px] font-medium text-slate-600">{tx("8% 消費税")}</label>
                   <input
                     type="number"
                     min={0}
@@ -575,7 +577,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="mb-0.5 block text-[11px] font-medium text-slate-600">10%対象 税抜</label>
+                  <label className="mb-0.5 block text-[11px] font-medium text-slate-600">{tx("10%対象 税抜")}</label>
                   <input
                     type="number"
                     min={0}
@@ -585,7 +587,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="mb-0.5 block text-[11px] font-medium text-slate-600">10% 消費税</label>
+                  <label className="mb-0.5 block text-[11px] font-medium text-slate-600">{tx("10% 消費税")}</label>
                   <input
                     type="number"
                     min={0}
@@ -610,11 +612,11 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
                 className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
               >
                 <Plus className="h-3 w-3" />
-                行を追加
-              </button>
+{tx("行を追加")}
+</button>
             </div>
             {form.lineItems.length === 0 ? (
-              <p className="text-xs text-slate-400">明細は登録されていません（任意入力）。</p>
+              <p className="text-xs text-slate-400">{tx("明細は登録されていません（任意入力）。")}</p>
             ) : (
               <div className="space-y-2">
                 {form.lineItems.map((item, idx) => (
@@ -626,7 +628,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
                       type="text"
                       value={item.name}
                       onChange={(e) => handleLineItemChange(idx, { name: e.target.value })}
-                      placeholder="品目名"
+                      placeholder={tx("品目名")}
                       className="col-span-12 rounded border border-slate-300 bg-white px-2 py-1 text-xs sm:col-span-5"
                     />
                     <input
@@ -634,7 +636,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
                       min={0}
                       value={item.qty}
                       onChange={(e) => handleLineItemChange(idx, { qty: Math.max(0, Number(e.target.value) || 0) })}
-                      placeholder="数量"
+                      placeholder={tx("数量")}
                       className="col-span-3 rounded border border-slate-300 bg-white px-2 py-1 text-xs font-mono-tabular sm:col-span-2"
                     />
                     <input
@@ -642,7 +644,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
                       min={0}
                       value={item.amount}
                       onChange={(e) => handleLineItemChange(idx, { amount: Math.max(0, Math.round(Number(e.target.value) || 0)) })}
-                      placeholder="金額"
+                      placeholder={tx("金額")}
                       className="col-span-5 rounded border border-slate-300 bg-white px-2 py-1 text-xs font-mono-tabular sm:col-span-2"
                     />
                     <select
@@ -652,14 +654,14 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
                     >
                       <option value="10">10%</option>
                       <option value="8">8%</option>
-                      <option value="exempt">非課税</option>
-                      <option value="unknown">不明</option>
+                      <option value="exempt">{tx("非課税")}</option>
+                      <option value="unknown">{tx("不明")}</option>
                     </select>
                     <button
                       type="button"
                       onClick={() => removeLineItem(idx)}
                       className="col-span-1 flex justify-center rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                      aria-label="明細削除"
+                      aria-label={tx("明細削除")}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -674,7 +676,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
         <div className="flex flex-col-reverse gap-2 border-t border-slate-200 bg-slate-50 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-5 shrink-0 safe-pb">
           <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-500">
             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-            <span>金額整合性・必須項目・重複を自動チェック済み</span>
+            <span>{tx("金額整合性・必須項目・重複を自動チェック済み")}</span>
           </div>
           <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center justify-end gap-2">
             <button
@@ -683,8 +685,8 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
               disabled={isSubmitting}
               className="min-h-[44px] sm:min-h-[34px] rounded-lg border border-slate-300 bg-white px-2.5 sm:px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 cursor-pointer"
             >
-              閉じる
-            </button>
+{tx("閉じる")}
+</button>
             <button
               type="button"
               onClick={() => handleAction('draft')}
@@ -692,8 +694,8 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
               className="min-h-[44px] sm:min-h-[34px] inline-flex items-center justify-center gap-1 rounded-lg border border-slate-800 bg-white px-2.5 sm:px-3.5 text-xs font-semibold text-slate-900 hover:bg-slate-100 disabled:opacity-50 cursor-pointer"
             >
               <Save className="h-3.5 w-3.5" />
-              下書き
-            </button>
+{tx("下書き")}
+</button>
             <button
               type="button"
               onClick={() => handleAction('submitted')}
@@ -701,8 +703,8 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
               className="min-h-[44px] sm:min-h-[34px] inline-flex items-center justify-center gap-1 rounded-lg bg-slate-900 px-2.5 sm:px-4 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
             >
               <Send className="h-3.5 w-3.5" />
-              提出する
-            </button>
+{tx("提出する")}
+</button>
           </div>
         </div>
       </div>

@@ -143,3 +143,47 @@ export function generateAttendanceTimesheetCsv(summary: MonthlyAttendanceSummary
   ];
   return rows.map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
 }
+
+/** 日本時間（Asia/Tokyo）の日付 YYYY-MM-DD。UTC日付ずれ防止。 */
+export function todayIsoJst(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(now);
+}
+
+/** 位置情報の最小化: 小数3桁（約100m）に丸める。 */
+export function roundCoordinate(value: number): number {
+  return Math.round(value * 1000) / 1000;
+}
+
+export interface PunchGuardResult { ok: boolean; reason?: string }
+
+/**
+ * 二重打刻防止ガード。
+ * - 状態遷移として不可能な打刻（例: 未出勤で退勤、退勤済みで再出勤）を拒否
+ * - 同種打刻が2分以内に既にある場合は連打・再送の重複として拒否
+ */
+export function checkPunchGuard(
+  todayRecords: AttendanceRecord[],
+  punchType: AttendancePunchType,
+  nowMs: number = Date.now()
+): PunchGuardResult {
+  const status = determineCurrentWorkStatus(todayRecords);
+  const allowed =
+    punchType === 'clock_in' ? status.canClockIn
+    : punchType === 'clock_out' ? status.canClockOut
+    : punchType === 'break_start' ? status.canStartBreak
+    : status.canEndBreak;
+  if (!allowed) {
+    return { ok: false, reason: `現在の状態では「${ATTENDANCE_PUNCH_LABELS[punchType]}」は打刻できません（二重打刻防止）。` };
+  }
+  const duplicate = todayRecords.some((r) => {
+    if (r.punchType !== punchType) return false;
+    const t = new Date(r.punchTime).getTime();
+    return Number.isFinite(t) && Math.abs(nowMs - t) < 2 * 60 * 1000;
+  });
+  if (duplicate) {
+    return { ok: false, reason: '直前に同じ打刻が記録されています（二重打刻防止）。' };
+  }
+  return { ok: true };
+}

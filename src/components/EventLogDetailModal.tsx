@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useTx } from '../i18n';
 import {
   X,
   Copy,
@@ -41,6 +42,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
   detail,
   onClose,
 }) => {
+  const tx = useTx();
   const [copied, setCopied] = useState(false);
   const [showJson, setShowJson] = useState(false);
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
@@ -183,7 +185,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
             ref={closeBtnRef}
             type="button"
             onClick={onClose}
-            aria-label="イベントログ詳細を閉じる"
+            aria-label={tx("イベントログ詳細を閉じる")}
             className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -195,8 +197,8 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
           {/* Summary */}
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
             <div className="text-[11px] font-bold text-slate-600 flex items-center gap-1">
-              <Info className="w-3.5 h-3.5 text-slate-500" /> 概要・詳細メッセージ
-            </div>
+              <Info className="w-3.5 h-3.5 text-slate-500" /> {tx("概要・詳細メッセージ")}
+</div>
             <p className="text-slate-900 leading-relaxed whitespace-pre-wrap break-anywhere">
               {safeDetail.summary}
             </p>
@@ -217,16 +219,16 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
                     className="min-h-[28px] px-2 rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-[10px] font-bold text-slate-700 inline-flex items-center gap-1 cursor-pointer"
                   >
                     <ZoomIn className="w-3 h-3" />
-                    拡大表示
-                  </button>
+{tx("拡大表示")}
+</button>
                 )}
               </div>
 
               <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
                 {brokenImages[activeImage.id] ? (
                   <div className="py-8 px-4 text-center text-[11px] text-slate-500">
-                    画像を表示できません
-                  </div>
+{tx("画像を表示できません")}
+</div>
                 ) : (
                   <button
                     type="button"
@@ -270,8 +272,8 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
                       >
                         {brokenImages[img.id] ? (
                           <div className="w-full h-full flex items-center justify-center text-[9px] text-slate-400 bg-slate-100">
-                            不可
-                          </div>
+{tx("不可")}
+</div>
                         ) : (
                           <img
                             src={img.url}
@@ -294,8 +296,8 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div className="p-2.5 rounded-lg border border-slate-200 bg-white">
               <dt className="text-[10px] font-semibold text-slate-500 flex items-center gap-1">
-                <Clock className="w-3 h-3" /> 発生日時
-              </dt>
+                <Clock className="w-3 h-3" /> {tx("発生日時")}
+</dt>
               <dd className="text-slate-900 font-mono tabular-nums mt-0.5 break-anywhere">
                 {safeDetail.occurredAt || '—'}
               </dd>
@@ -303,8 +305,8 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
 
             <div className="p-2.5 rounded-lg border border-slate-200 bg-white">
               <dt className="text-[10px] font-semibold text-slate-500 flex items-center gap-1">
-                <User className="w-3 h-3" /> 実行者
-              </dt>
+                <User className="w-3 h-3" /> {tx("実行者")}
+</dt>
               <dd className="text-slate-900 font-medium mt-0.5 break-anywhere">
                 {safeDetail.actor}
                 {safeDetail.actorId && (
@@ -318,8 +320,8 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
             {safeDetail.workspace && (
               <div className="p-2.5 rounded-lg border border-slate-200 bg-white">
                 <dt className="text-[10px] font-semibold text-slate-500 flex items-center gap-1">
-                  <Building2 className="w-3 h-3" /> ワークスペース
-                </dt>
+                  <Building2 className="w-3 h-3" /> {tx("ワークスペース")}
+</dt>
                 <dd className="text-slate-900 mt-0.5 break-anywhere">
                   {safeDetail.workspace}
                 </dd>
@@ -329,8 +331,8 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
             {(safeDetail.targetLabel || safeDetail.targetId) && (
               <div className="p-2.5 rounded-lg border border-slate-200 bg-white">
                 <dt className="text-[10px] font-semibold text-slate-500 flex items-center gap-1">
-                  <Target className="w-3 h-3" /> 対象
-                </dt>
+                  <Target className="w-3 h-3" /> {tx("対象")}
+</dt>
                 <dd className="text-slate-900 mt-0.5 break-anywhere">
                   {safeDetail.targetLabel || '—'}
                   {safeDetail.targetId && (
@@ -344,8 +346,8 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
 
             <div className="p-2.5 rounded-lg border border-slate-200 bg-white sm:col-span-2">
               <dt className="text-[10px] font-semibold text-slate-500 flex items-center gap-1">
-                <Hash className="w-3 h-3" /> ログID
-              </dt>
+                <Hash className="w-3 h-3" /> {tx("ログID")}
+</dt>
               <dd className="text-slate-800 font-mono text-[11px] mt-0.5 break-all">
                 {safeDetail.id}
               </dd>
@@ -355,7 +357,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
           {/* Related IDs */}
           {safeDetail.relatedIds && safeDetail.relatedIds.length > 0 && (
             <div className="space-y-1">
-              <h4 className="text-[11px] font-bold text-slate-700">関連ID</h4>
+              <h4 className="text-[11px] font-bold text-slate-700">{tx("関連ID")}</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                 {safeDetail.relatedIds.map((item, idx) => (
                   <div
@@ -378,13 +380,13 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
           {hasDiff && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div className="p-2.5 rounded-lg bg-rose-50/70 border border-rose-200 space-y-1">
-                <div className="text-[10px] font-bold text-rose-800">変更前</div>
+                <div className="text-[10px] font-bold text-rose-800">{tx("変更前")}</div>
                 <pre className="text-[11px] font-mono text-rose-950 whitespace-pre-wrap break-anywhere overflow-x-auto">
                   {formatValueForDisplay(safeDetail.beforeValue)}
                 </pre>
               </div>
               <div className="p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200 space-y-1">
-                <div className="text-[10px] font-bold text-emerald-800">変更後</div>
+                <div className="text-[10px] font-bold text-emerald-800">{tx("変更後")}</div>
                 <pre className="text-[11px] font-mono text-emerald-950 whitespace-pre-wrap break-anywhere overflow-x-auto">
                   {formatValueForDisplay(safeDetail.afterValue)}
                 </pre>
@@ -396,8 +398,8 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
           {metadataRows.length > 0 && (
             <div className="space-y-1.5">
               <h4 className="text-[11px] font-bold text-slate-700 flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> メタデータ（秘密情報は自動マスク）
-              </h4>
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> {tx("メタデータ（秘密情報は自動マスク）")}
+</h4>
               <div className="border border-slate-200 rounded-xl overflow-hidden">
                 <table className="w-full text-left border-collapse text-[11px]">
                   <tbody className="divide-y divide-slate-100">
@@ -424,7 +426,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
               onClick={() => setShowJson((prev) => !prev)}
               className="w-full min-h-[40px] sm:min-h-[34px] px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700 flex items-center justify-between gap-2 cursor-pointer"
             >
-              <span>整形済みJSONを表示</span>
+              <span>{tx("整形済みJSONを表示")}</span>
               {showJson ? (
                 <ChevronUp className="w-3.5 h-3.5" />
               ) : (
@@ -449,13 +451,13 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
             {copied ? (
               <>
                 <Check className="w-3.5 h-3.5 text-emerald-600" />
-                コピーしました
-              </>
+{tx("コピーしました")}
+</>
             ) : (
               <>
                 <Copy className="w-3.5 h-3.5" />
-                内容をコピー
-              </>
+{tx("内容をコピー")}
+</>
             )}
           </button>
           <button
@@ -463,8 +465,8 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
             onClick={onClose}
             className="min-h-[44px] sm:min-h-[34px] px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
           >
-            閉じる
-          </button>
+{tx("閉じる")}
+</button>
         </div>
       </div>
 
@@ -474,7 +476,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
           className="fixed inset-0 z-[80] bg-slate-950/90 flex flex-col items-center justify-center p-3 sm:p-6"
           role="dialog"
           aria-modal="true"
-          aria-label="画像の拡大表示"
+          aria-label={tx("画像の拡大表示")}
           onClick={(e) => {
             e.stopPropagation();
             setIsZoomed(false);
@@ -491,11 +493,11 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
               <button
                 type="button"
                 onClick={() => setIsZoomed(false)}
-                aria-label="拡大表示を閉じる"
+                aria-label={tx("拡大表示を閉じる")}
                 className="min-w-[44px] min-h-[40px] px-3 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
               >
                 <X className="w-4 h-4" />
-                <span>拡大を閉じる</span>
+                <span>{tx("拡大を閉じる")}</span>
               </button>
             </div>
             <div className="w-full flex-1 flex items-center justify-center overflow-auto rounded-xl bg-black/50 p-2 max-h-[82dvh]">

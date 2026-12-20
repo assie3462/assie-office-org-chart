@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTx } from '../i18n';
 import { Coins, Download, Pencil, Plus, Trash2, X } from 'lucide-react';
 import {
   MONEY_USE_CATEGORIES,
@@ -36,6 +37,7 @@ const labelClass = 'block text-[11px] font-bold text-slate-600 mb-1';
  * 記録はこの端末のブラウザ（localStorage）にワークスペース別で保存する。
  */
 export const MoneyUsePanel: React.FC<MoneyUsePanelProps> = ({ workspaceId }) => {
+  const tx = useTx();
   const storageKey = moneyUseStorageKey(workspaceId);
   const [entries, setEntries] = useState<MoneyUseEntry[]>(() => {
     try {
@@ -158,37 +160,37 @@ export const MoneyUsePanel: React.FC<MoneyUsePanelProps> = ({ workspaceId }) => 
       <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
         <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
           <Coins className="h-4 w-4 text-emerald-600" />
-          お金の使い道（生活費以外・0.01円単位）
-        </h3>
+{tx("お金の使い道（生活費以外・0.01円単位）")}
+</h3>
         <p className="mt-1 text-xs leading-relaxed text-slate-600">
-          AI/API利用料・サーバー・ドメインなど、生活費以外のお金の使い道を1円未満（0.01円）まで記録して見えるようにします。記録はこの端末に保存されます。
-        </p>
+{tx("AI/API利用料・サーバー・ドメインなど、生活費以外のお金の使い道を1円未満（0.01円）まで記録して見えるようにします。記録はこの端末に保存されます。")}
+</p>
 
         <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
           <div className="rounded-lg bg-slate-50 px-2.5 py-1.5">
-            <div className="text-[11px] font-bold text-slate-500">合計</div>
+            <div className="text-[11px] font-bold text-slate-500">{tx("合計")}</div>
             <div className="text-base font-bold text-slate-900">{formatSenYen(totals.totalSen)}</div>
             <div className="text-[11px] text-slate-500">{totals.count}件</div>
           </div>
           <div className="rounded-lg bg-emerald-50 px-2.5 py-1.5">
-            <div className="text-[11px] font-bold text-emerald-700">1円未満の合計</div>
+            <div className="text-[11px] font-bold text-emerald-700">{tx("1円未満の合計")}</div>
             <div className="text-base font-bold text-emerald-900">
               {formatSenYen(totals.subYenTotalSen)}
             </div>
             <div className="text-[11px] text-emerald-700">{totals.subYenCount}件</div>
           </div>
           <div className="rounded-lg bg-slate-50 px-2.5 py-1.5">
-            <div className="text-[11px] font-bold text-slate-500">端数（1円未満部分）の合計</div>
+            <div className="text-[11px] font-bold text-slate-500">{tx("端数（1円未満部分）の合計")}</div>
             <div className="text-base font-bold text-slate-900">
               {formatSenYen(totals.fractionTotalSen)}
             </div>
-            <div className="text-[11px] text-slate-500">全記録の小数部分</div>
+            <div className="text-[11px] text-slate-500">{tx("全記録の小数部分")}</div>
           </div>
         </div>
 
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           <div>
-            <div className="text-[11px] font-bold text-slate-600">カテゴリ別合計</div>
+            <div className="text-[11px] font-bold text-slate-600">{tx("カテゴリ別合計")}</div>
             <ul className="mt-1 space-y-0.5">
               {totals.byCategory.map((row) => (
                 <li
@@ -205,11 +207,11 @@ export const MoneyUsePanel: React.FC<MoneyUsePanelProps> = ({ workspaceId }) => 
             </ul>
           </div>
           <div>
-            <div className="text-[11px] font-bold text-slate-600">月合計</div>
+            <div className="text-[11px] font-bold text-slate-600">{tx("月合計")}</div>
             {totals.byMonth.length === 0 ? (
               <p className="mt-1 rounded-lg bg-slate-50 px-2 py-1 text-xs text-slate-500">
-                まだ記録がありません。
-              </p>
+{tx("まだ記録がありません。")}
+</p>
             ) : (
               <ul className="mt-1 space-y-0.5">
                 {totals.byMonth.map((row) => (
@@ -249,20 +251,20 @@ export const MoneyUsePanel: React.FC<MoneyUsePanelProps> = ({ workspaceId }) => 
         <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           <div>
             <label className={labelClass} htmlFor="money-use-purpose">
-              使い道（目的）
-            </label>
+{tx("使い道（目的）")}
+</label>
             <input
               id="money-use-purpose"
               className={inputClass}
               value={purpose}
               onChange={(e) => setPurpose(e.target.value)}
-              placeholder="例：Jennifer相談室のAPI利用"
+              placeholder={tx("例：Jennifer相談室のAPI利用")}
             />
           </div>
           <div>
             <label className={labelClass} htmlFor="money-use-category">
-              カテゴリ
-            </label>
+{tx("カテゴリ")}
+</label>
             <select
               id="money-use-category"
               className={inputClass}
@@ -278,21 +280,21 @@ export const MoneyUsePanel: React.FC<MoneyUsePanelProps> = ({ workspaceId }) => 
           </div>
           <div>
             <label className={labelClass} htmlFor="money-use-amount">
-              金額（円・0.01円単位）
-            </label>
+{tx("金額（円・0.01円単位）")}
+</label>
             <input
               id="money-use-amount"
               className={inputClass}
               value={amountText}
               onChange={(e) => setAmountText(e.target.value)}
               inputMode="decimal"
-              placeholder="例：0.37"
+              placeholder={tx("例：0.37")}
             />
           </div>
           <div>
             <label className={labelClass} htmlFor="money-use-date">
-              日付
-            </label>
+{tx("日付")}
+</label>
             <input
               id="money-use-date"
               type="date"
@@ -303,26 +305,26 @@ export const MoneyUsePanel: React.FC<MoneyUsePanelProps> = ({ workspaceId }) => 
           </div>
           <div>
             <label className={labelClass} htmlFor="money-use-payee">
-              支払先
-            </label>
+{tx("支払先")}
+</label>
             <input
               id="money-use-payee"
               className={inputClass}
               value={payee}
               onChange={(e) => setPayee(e.target.value)}
-              placeholder="例：OpenAI"
+              placeholder={tx("例：OpenAI")}
             />
           </div>
           <div>
             <label className={labelClass} htmlFor="money-use-memo">
-              メモ
-            </label>
+{tx("メモ")}
+</label>
             <input
               id="money-use-memo"
               className={inputClass}
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
-              placeholder="メモ（任意）"
+              placeholder={tx("メモ（任意）")}
             />
           </div>
         </div>
@@ -342,26 +344,26 @@ export const MoneyUsePanel: React.FC<MoneyUsePanelProps> = ({ workspaceId }) => 
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
             >
               <X className="h-3.5 w-3.5" />
-              修正をやめる
-            </button>
+{tx("修正をやめる")}
+</button>
           )}
         </div>
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
-          <h4 className="text-sm font-bold text-slate-900">使い道の一覧</h4>
+          <h4 className="text-sm font-bold text-slate-900">{tx("使い道の一覧")}</h4>
           <span className="text-xs text-slate-500">
             {visibleEntries.length}件 / {formatSenYen(visibleTotals.totalSen)}
           </span>
           <div className="ml-auto flex flex-wrap gap-2">
             <select
-              aria-label="月で絞り込み"
+              aria-label={tx("月で絞り込み")}
               className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
               value={filterMonth}
               onChange={(e) => setFilterMonth(e.target.value)}
             >
-              <option value="all">全ての月</option>
+              <option value="all">{tx("全ての月")}</option>
               {totals.byMonth.map((row) => (
                 <option key={row.month} value={row.month}>
                   {row.month}
@@ -369,12 +371,12 @@ export const MoneyUsePanel: React.FC<MoneyUsePanelProps> = ({ workspaceId }) => 
               ))}
             </select>
             <select
-              aria-label="カテゴリで絞り込み"
+              aria-label={tx("カテゴリで絞り込み")}
               className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value as 'all' | MoneyUseCategory)}
             >
-              <option value="all">全カテゴリ</option>
+              <option value="all">{tx("全カテゴリ")}</option>
               {MONEY_USE_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -387,27 +389,27 @@ export const MoneyUsePanel: React.FC<MoneyUsePanelProps> = ({ workspaceId }) => 
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
             >
               <Download className="h-3.5 w-3.5" />
-              CSV出力
-            </button>
+{tx("CSV出力")}
+</button>
           </div>
         </div>
 
         {visibleEntries.length === 0 ? (
           <p className="mt-3 rounded-xl bg-slate-50 px-3 py-4 text-center text-xs text-slate-500">
-            まだ記録がありません。上のフォームから最初の使い道を記録してください。
-          </p>
+{tx("まだ記録がありません。上のフォームから最初の使い道を記録してください。")}
+</p>
         ) : (
           <div className="mt-2 overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500">
-                  <th className="py-1.5 pr-2 font-bold">日付</th>
-                  <th className="py-1.5 pr-2 font-bold">使い道（目的）</th>
-                  <th className="py-1.5 pr-2 font-bold">カテゴリ</th>
-                  <th className="py-1.5 pr-2 font-bold">支払先</th>
-                  <th className="py-1.5 pr-2 text-right font-bold">金額</th>
-                  <th className="py-1.5 pr-2 font-bold">メモ</th>
-                  <th className="py-1.5 font-bold">操作</th>
+                  <th className="py-1.5 pr-2 font-bold">{tx("日付")}</th>
+                  <th className="py-1.5 pr-2 font-bold">{tx("使い道（目的）")}</th>
+                  <th className="py-1.5 pr-2 font-bold">{tx("カテゴリ")}</th>
+                  <th className="py-1.5 pr-2 font-bold">{tx("支払先")}</th>
+                  <th className="py-1.5 pr-2 text-right font-bold">{tx("金額")}</th>
+                  <th className="py-1.5 pr-2 font-bold">{tx("メモ")}</th>
+                  <th className="py-1.5 font-bold">{tx("操作")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -436,8 +438,8 @@ export const MoneyUsePanel: React.FC<MoneyUsePanelProps> = ({ workspaceId }) => 
                         className="mr-1 inline-flex items-center gap-1 rounded-md border border-slate-300 px-2 py-1 font-bold text-slate-700 hover:bg-slate-50"
                       >
                         <Pencil className="h-3 w-3" />
-                        修正
-                      </button>
+{tx("修正")}
+</button>
                       <button
                         type="button"
                         onClick={() => handleDelete(entry)}

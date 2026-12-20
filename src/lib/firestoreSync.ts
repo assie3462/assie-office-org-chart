@@ -47,6 +47,7 @@ import {
 } from '../utils/billing';
 import { appendDocumentHistory } from '../utils/documentApproval';
 import { sanitizeExpenseForFirestore } from '../utils/expense';
+import { roundCoordinate } from '../utils/attendance';
 import { sanitizeWebLeadForFirestore } from '../utils/leads';
 import {
   buildSupportTicketNumber,
@@ -296,7 +297,8 @@ export interface WorkspaceSnapshotCallbacks {
 export function subscribeWorkspaceState(
   workspaceId: string,
   isAdminViewer: boolean,
-  callbacks: WorkspaceSnapshotCallbacks
+  callbacks: WorkspaceSnapshotCallbacks,
+  canViewAuditLogs: boolean = isAdminViewer
 ): Unsubscribe {
   const unsubs: Unsubscribe[] = [];
 
@@ -439,12 +441,14 @@ export function subscribeWorkspaceState(
     )
   );
 
+  // 監査ログは編集者・管理者のみ購読（一般社員には出さない）
+  if (!canViewAuditLogs) callbacks.onAuditLogs([]);
   const logsQuery = query(
     collection(db, 'workspaces', workspaceId, 'auditLogs'),
     orderBy('createdAt', 'desc'),
     limit(30)
   );
-  unsubs.push(
+  if (canViewAuditLogs) unsubs.push(
     onSnapshot(
       logsQuery,
       (snap) => {
@@ -977,7 +981,7 @@ export async function createWorkspaceInvite(
   actorUid: string,
   actorName: string
 ): Promise<string> {
-  const code = `inv_${Math.random().toString(36).slice(2, 10)}`;
+  const code = `inv_${Array.from(crypto.getRandomValues(new Uint8Array(16))).map((b) => b.toString(16).padStart(2, '0')).join('')}`;
   const inviteRef = doc(db, 'workspaces', workspaceId, 'invites', code);
   const cleanEmail = email.trim().toLowerCase().slice(0, 200);
   try {
@@ -995,8 +999,8 @@ export async function createWorkspaceInvite(
       actorUid,
       actorName,
       '招待発行',
-      cleanEmail,
-      `ロール「${role}」の招待コード（${code}）を発行しました`
+      '招待先（非表示）',
+      `ロール「${role}」の招待を発行しました（コード・メールは監査ログに記録しません）`
     );
     return code;
   } catch (error) {
@@ -1147,13 +1151,14 @@ async function tryAppendAuditLogSafe(
 export function subscribeWorkspaceExpenses(
   workspaceId: string,
   onExpenses: (expenses: ExpenseRecord[]) => void,
-  onError?: (err: unknown) => void
+  onError?: (err: unknown) => void,
+  actorUid?: string,
+  canViewAllExpenses: boolean = true
 ): Unsubscribe {
-  const q = query(
-    collection(db, 'workspaces', workspaceId, 'expenses'),
-    orderBy('updatedAt', 'desc'),
-    limit(200)
-  );
+  // 一般社員（viewer）は本人の経費のみ購読（Rulesでも制限）
+  const q = canViewAllExpenses || !actorUid
+    ? query(collection(db, 'workspaces', workspaceId, 'expenses'), orderBy('updatedAt', 'desc'), limit(200))
+    : query(collection(db, 'workspaces', workspaceId, 'expenses'), where('applicantUid', '==', actorUid), limit(200));
   return onSnapshot(
     q,
     (snap) => {
@@ -1171,13 +1176,13 @@ export function subscribeWorkspaceExpenses(
 export function subscribeWorkspaceExpenseReports(
   workspaceId: string,
   onReports: (reports: ExpenseReport[]) => void,
-  onError?: (err: unknown) => void
+  onError?: (err: unknown) => void,
+  actorUid?: string,
+  canViewAllReports: boolean = true
 ): Unsubscribe {
-  const q = query(
-    collection(db, 'workspaces', workspaceId, 'expenseReports'),
-    orderBy('createdAt', 'desc'),
-    limit(50)
-  );
+  const q = canViewAllReports || !actorUid
+    ? query(collection(db, 'workspaces', workspaceId, 'expenseReports'), orderBy('createdAt', 'desc'), limit(50))
+    : query(collection(db, 'workspaces', workspaceId, 'expenseReports'), where('createdBy', '==', actorUid), limit(50));
   return onSnapshot(
     q,
     (snap) => {
@@ -1988,18 +1993,21 @@ export async function createAttendancePunchInCloud(
     workspaceId,
     userUid: actorUid,
     userName: (record.userName || actorName || '担当者').slice(0, 120),
-    userEmail: record.userEmail ? record.userEmail.slice(0, 200) : undefined,
+    // 個人情報最小化: メールアドレスは打刻レコードに保存しない
     punchType: record.punchType,
     punchTime: record.punchTime,
     punchDate: record.punchDate,
     authMethod: record.authMethod,
     note: record.note ? record.note.slice(0, 200) : undefined,
     locationConsent: Boolean(record.locationConsent),
-    latitude: record.locationConsent ? record.latitude : undefined,
-    longitude: record.locationConsent ? record.longitude : undefined,
+    latitude: record.locationConsent && typeof record.latitude === 'number' ? roundCoordinate(record.latitude) : undefined,
+    longitude: record.locationConsent && typeof record.longitude === 'number' ? roundCoordinate(record.longitude) : undefined,
     createdAt: serverTimestamp(),
   });
   try {
+    // 冪等再送: 同じIDが既にあれば二重登録せず成功扱い
+    const existing = await getDoc(ref);
+    if (existing.exists()) return;
     await setDoc(ref, cleanPayload);
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, `workspaces/${workspaceId}/attendanceRecords/${record.id}`);

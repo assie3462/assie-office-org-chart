@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useTx } from '../i18n';
 import {
   AlertTriangle,
   BookOpen,
@@ -78,6 +79,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
   onDeleteJournalEntry,
   onSaveFactoringRecord,
 }) => {
+  const tx = useTx();
   const [activeSubTab, setActiveSubTab] = useState<'journal' | 'trial_balance' | 'tax' | 'factoring'>('journal');
   const [entityKind, setEntityKind] = useState<AccountingEntityKind>('corporation');
   const [searchQuery, setSearchQuery] = useState('');
@@ -156,7 +158,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
         }
       }
     }
-    alert(`承認済みの書類・経費から ${count}件 の仕訳を自動生成しました。`);
+    alert(tx(`承認済みの書類・経費から ${count}件 の仕訳を自動生成しました。`));
   };
 
   const handleDownloadJournalCsv = () => {
@@ -184,11 +186,11 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
   const handleSaveManualEntry = async (e: React.FormEvent) => {
     e.preventDefault();
     if (debitAmount <= 0 || creditAmount <= 0) {
-      alert('金額を入力してください。');
+      alert(tx('金額を入力してください。'));
       return;
     }
     if (debitAmount !== creditAmount) {
-      alert('借方金額と貸方金額が一致していません（貸借一致が必要です）。');
+      alert(tx('借方金額と貸方金額が一致していません（貸借一致が必要です）。'));
       return;
     }
 
@@ -237,11 +239,11 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
     };
 
     await onSaveFactoringRecord(newRecord);
-    alert(`「${candidate.issuerOrRecipient}」の請求書を早期資金化の申請準備リストに追加しました。`);
+    alert(`「${candidate.issuerOrRecipient}${tx('」の請求書を早期資金化の申請準備リストに追加しました。')}`);
   };
 
   const handleMarkFactoringDeposited = async (record: FactoringRecord) => {
-    if (!confirm(`「${record.clientName}」のファクタリング入金（¥${record.estimatedDepositAmount.toLocaleString()}）を確認し、売掛金を消し込みますか？`)) {
+    if (!confirm(`「${record.clientName}${tx('」のファクタリング入金（¥')}${record.estimatedDepositAmount.toLocaleString()}${tx('）を確認し、売掛金を消し込みますか？')}`)) {
       return;
     }
 
@@ -260,23 +262,23 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
     // Auto generate offset journal entry
     const jrnl = generateFactoringDepositJournal(updated, actorUid, actorName);
     await onSaveJournalEntry(jrnl);
-    alert('入金済みに更新し、売掛金消込仕訳（普通預金・売上債権売却損 / 売掛金）を自動作成しました。');
+    alert(tx('入金済みに更新し、売掛金消込仕訳（普通預金・売上債権売却損 / 売掛金）を自動作成しました。'));
   };
 
   return (
     <div className="space-y-4">
       <PageHeader
-        eyebrow="会計・税務支援 & 早期資金化"
-        title="決算・確定申告作成支援"
-        description="複式簿記の仕訳帳、試算表、損益計算書、消費税集計、売掛債権の早期資金化試算を支援します。"
+        eyebrow={tx("会計・税務支援 & 早期資金化")}
+        title={tx("決算・確定申告作成支援")}
+        description={tx("複式簿記の仕訳帳、試算表、損益計算書、消費税集計、売掛債権の早期資金化試算を支援します。")}
         badges={
           <>
-            <StatusBadge tone="slate" label="無料・複式簿記" />
-            <StatusBadge tone="blue" label={entityKind === 'corporation' ? '法人向け' : '個人事業主向け'} />
+            <StatusBadge tone="slate" label={tx("無料・複式簿記")} />
+            <StatusBadge tone="blue" label={tx(entityKind === 'corporation' ? '法人向け' : '個人事業主向け')} />
             {trialBalance.isBalanced ? (
-              <StatusBadge tone="green" label="貸借一致 ✓" />
+              <StatusBadge tone="green" label={tx("貸借一致 ✓")} />
             ) : (
-              <StatusBadge tone="red" label={`貸借差額 ¥${trialBalance.balanceDiff.toLocaleString()}`} />
+              <StatusBadge tone="red" label={tx(`貸借差額 ¥${trialBalance.balanceDiff.toLocaleString()}`)} />
             )}
           </>
         }
@@ -287,8 +289,8 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
             className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <Calculator className="w-4 h-4 text-emerald-400" />
-            承認書類から仕訳自動生成
-          </button>
+{tx("承認書類から仕訳自動生成")}
+</button>
         }
       />
 
@@ -296,10 +298,10 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
       <div className="p-3 bg-amber-50/90 border border-amber-300 rounded-xl text-xs text-amber-950 flex items-start gap-2.5">
         <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
         <div className="space-y-0.5">
-          <p className="font-bold">安心・無料運用の厳守事項</p>
+          <p className="font-bold">{tx("安心・無料運用の厳守事項")}</p>
           <p className="text-amber-900 leading-relaxed">
-            ※ 本機能は決算・確定申告の<strong>下書き計算および書類作成支援専用</strong>です。e-Tax自動送信は行いません（マイナンバー・電子署名・税理士確認が必要なため）。有料会計ソフトへの課金やAPI契約は一切不要です。
-          </p>
+{tx("※ 本機能は決算・確定申告の")}<strong>{tx("下書き計算および書類作成支援専用")}</strong>{tx("です。e-Tax自動送信は行いません（マイナンバー・電子署名・税理士確認が必要なため）。有料会計ソフトへの課金やAPI契約は一切不要です。")}
+</p>
         </div>
       </div>
 
@@ -316,7 +318,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span>仕訳帳 ({journalEntries.length})</span>
+            <span>{tx(`仕訳帳 (${journalEntries.length})`)}</span>
           </button>
           <button
             type="button"
@@ -328,7 +330,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
             }`}
           >
             <TrendingUp className="w-3.5 h-3.5" />
-            <span>試算表・決算書</span>
+            <span>{tx("試算表・決算書")}</span>
           </button>
           <button
             type="button"
@@ -340,7 +342,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
             }`}
           >
             <Receipt className="w-3.5 h-3.5" />
-            <span>消費税集計 (8%/10%)</span>
+            <span>{tx("消費税集計 (8%/10%)")}</span>
           </button>
           <button
             type="button"
@@ -352,20 +354,20 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
             }`}
           >
             <CreditCard className="w-3.5 h-3.5 text-indigo-400" />
-            <span>早期資金化（試算・準備）</span>
+            <span>{tx("早期資金化（試算・準備）")}</span>
           </button>
         </div>
 
         {/* Entity Switcher */}
         <div className="flex items-center gap-1.5 self-end sm:self-auto">
-          <span className="text-[11px] font-semibold text-slate-600">事業形態:</span>
+          <span className="text-[11px] font-semibold text-slate-600">{tx("事業形態:")}</span>
           <select
             value={entityKind}
             onChange={(e) => setEntityKind(e.target.value as AccountingEntityKind)}
             className="min-h-[32px] px-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold"
           >
-            <option value="corporation">法人（決算書・貸借対照表）</option>
-            <option value="sole_proprietor">個人事業主（青色申告・収支内訳書）</option>
+            <option value="corporation">{tx("法人（決算書・貸借対照表）")}</option>
+            <option value="sole_proprietor">{tx("個人事業主（青色申告・収支内訳書）")}</option>
           </select>
         </div>
       </div>
@@ -380,7 +382,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="科目・摘要・取引先で検索"
+                placeholder={tx("科目・摘要・取引先で検索")}
                 className="w-full min-h-[36px] pl-8 pr-2.5 rounded-lg border border-slate-300 text-xs bg-white"
               />
             </div>
@@ -391,7 +393,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                 className="min-h-[36px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 flex items-center gap-1 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>手動仕訳入力</span>
+                <span>{tx("手動仕訳入力")}</span>
               </button>
               <button
                 type="button"
@@ -399,7 +401,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                 className="min-h-[36px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 flex items-center gap-1 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>仕訳CSV出力</span>
+                <span>{tx("仕訳CSV出力")}</span>
               </button>
             </div>
           </div>
@@ -408,19 +410,19 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
             {filteredEntries.length === 0 ? (
               <div className="p-8 text-center text-xs text-slate-500">
-                仕訳データはまだありません。「承認書類から仕訳自動生成」を押すか、手動入力してください。
-              </div>
+{tx("仕訳データはまだありません。「承認書類から仕訳自動生成」を押すか、手動入力してください。")}
+</div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
                     <tr>
-                      <th className="py-2.5 px-3 whitespace-nowrap">日付</th>
-                      <th className="py-2.5 px-3">借方科目 / 金額</th>
-                      <th className="py-2.5 px-3">貸方科目 / 金額</th>
-                      <th className="py-2.5 px-3">税区分</th>
-                      <th className="py-2.5 px-3">摘要 / 取引先</th>
-                      {canManage && <th className="py-2.5 px-3 text-right">操作</th>}
+                      <th className="py-2.5 px-3 whitespace-nowrap">{tx("日付")}</th>
+                      <th className="py-2.5 px-3">{tx("借方科目 / 金額")}</th>
+                      <th className="py-2.5 px-3">{tx("貸方科目 / 金額")}</th>
+                      <th className="py-2.5 px-3">{tx("税区分")}</th>
+                      <th className="py-2.5 px-3">{tx("摘要 / 取引先")}</th>
+                      {canManage && <th className="py-2.5 px-3 text-right">{tx("操作")}</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -437,26 +439,26 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                         </td>
                         <td className="py-2 px-3 whitespace-nowrap">
                           <span className="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-semibold text-slate-700">
-                            {e.taxCategory === 'standard_10' ? '課税10%' : e.taxCategory === 'reduced_8' ? '軽減8%' : '非課税/免税'}
+                            {tx(e.taxCategory === 'standard_10' ? '課税10%' : e.taxCategory === 'reduced_8' ? '軽減8%' : '非課税/免税')}
                           </span>
                         </td>
                         <td className="py-2 px-3">
                           <span className="block font-medium text-slate-900">{e.description}</span>
-                          {e.partnerName && <span className="text-[10px] text-slate-500">取引先: {e.partnerName}</span>}
+                          {e.partnerName && <span className="text-[10px] text-slate-500">{tx("取引先:")} {e.partnerName}</span>}
                         </td>
                         {canManage && (
                           <td className="py-2 px-3 text-right">
                             <button
                               type="button"
                               onClick={() => {
-                                if (confirm('この仕訳を削除しますか？')) {
+                                if (confirm(tx('この仕訳を削除しますか？'))) {
                                   void onDeleteJournalEntry(e.id);
                                 }
                               }}
                               className="text-[11px] text-rose-600 hover:underline cursor-pointer"
                             >
-                              削除
-                            </button>
+{tx("削除")}
+</button>
                           </td>
                         )}
                       </tr>
@@ -475,35 +477,35 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
           {/* KPI Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div className="bg-white p-3 rounded-xl border border-slate-200">
-              <span className="text-[11px] font-semibold text-slate-500 block">総売上高（収益）</span>
+              <span className="text-[11px] font-semibold text-slate-500 block">{tx("総売上高（収益）")}</span>
               <span className="text-lg font-bold font-mono text-emerald-700">
                 ¥{trialBalance.revenueTotal.toLocaleString()}
               </span>
             </div>
             <div className="bg-white p-3 rounded-xl border border-slate-200">
-              <span className="text-[11px] font-semibold text-slate-500 block">総費用（経費・仕入）</span>
+              <span className="text-[11px] font-semibold text-slate-500 block">{tx("総費用（経費・仕入）")}</span>
               <span className="text-lg font-bold font-mono text-rose-700">
                 ¥{trialBalance.expenseTotal.toLocaleString()}
               </span>
             </div>
             <div className="bg-white p-3 rounded-xl border border-slate-200">
-              <span className="text-[11px] font-semibold text-slate-500 block">当期純利益（損益）</span>
+              <span className="text-[11px] font-semibold text-slate-500 block">{tx("当期純利益（損益）")}</span>
               <span className={`text-lg font-bold font-mono ${trialBalance.netProfit >= 0 ? 'text-indigo-700' : 'text-rose-700'}`}>
                 ¥{trialBalance.netProfit.toLocaleString()}
               </span>
             </div>
             <div className="bg-white p-3 rounded-xl border border-slate-200">
-              <span className="text-[11px] font-semibold text-slate-500 block">貸借検証ステータス</span>
+              <span className="text-[11px] font-semibold text-slate-500 block">{tx("貸借検証ステータス")}</span>
               <span className="text-sm font-bold flex items-center gap-1 mt-1">
                 {trialBalance.isBalanced ? (
                   <>
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    <span className="text-emerald-700">貸借完全一致</span>
+                    <span className="text-emerald-700">{tx("貸借完全一致")}</span>
                   </>
                 ) : (
                   <>
                     <AlertTriangle className="w-4 h-4 text-rose-600" />
-                    <span className="text-rose-700">差額あり</span>
+                    <span className="text-rose-700">{tx("差額あり")}</span>
                   </>
                 )}
               </span>
@@ -513,22 +515,22 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
           {/* Trial Balance Table */}
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
             <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-              <h4 className="text-xs font-bold text-slate-900">合計残高試算表 (Trial Balance)</h4>
+              <h4 className="text-xs font-bold text-slate-900">{tx("合計残高試算表 (Trial Balance)")}</h4>
               <span className="text-[11px] text-slate-500 font-mono">
-                借方合計: ¥{trialBalance.totalDebit.toLocaleString()} / 貸方合計: ¥{trialBalance.totalCredit.toLocaleString()}
+                {tx(`借方合計: ¥${trialBalance.totalDebit.toLocaleString()} / 貸方合計: ¥${trialBalance.totalCredit.toLocaleString()}`)}
               </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead className="bg-slate-100/70 border-b border-slate-200 text-slate-600 font-bold">
                   <tr>
-                    <th className="py-2 px-3">コード</th>
-                    <th className="py-2 px-3">勘定科目名</th>
-                    <th className="py-2 px-3">分類</th>
-                    <th className="py-2 px-3 text-right">借方合計</th>
-                    <th className="py-2 px-3 text-right">貸方合計</th>
-                    <th className="py-2 px-3 text-right">借方残高</th>
-                    <th className="py-2 px-3 text-right">貸方残高</th>
+                    <th className="py-2 px-3">{tx("コード")}</th>
+                    <th className="py-2 px-3">{tx("勘定科目名")}</th>
+                    <th className="py-2 px-3">{tx("分類")}</th>
+                    <th className="py-2 px-3 text-right">{tx("借方合計")}</th>
+                    <th className="py-2 px-3 text-right">{tx("貸方合計")}</th>
+                    <th className="py-2 px-3 text-right">{tx("借方残高")}</th>
+                    <th className="py-2 px-3 text-right">{tx("貸方残高")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-mono">
@@ -561,27 +563,27 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
             <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
               <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                 <Receipt className="w-4 h-4 text-emerald-600" />
-                課税売上（預かり消費税）
-              </h4>
+{tx("課税売上（預かり消費税）")}
+</h4>
               <div className="space-y-1 font-mono text-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-600">標準10%対象額:</span>
+                  <span className="text-slate-600">{tx("標準10%対象額:")}</span>
                   <span className="font-bold">¥{taxSummary.standard10SalesTaxable.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-600">標準10%税額:</span>
+                  <span className="text-slate-600">{tx("標準10%税額:")}</span>
                   <span className="font-bold text-emerald-700">¥{taxSummary.standard10SalesTax.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-600">軽減8%対象額:</span>
+                  <span className="text-slate-600">{tx("軽減8%対象額:")}</span>
                   <span className="font-bold">¥{taxSummary.reduced8SalesTaxable.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-600">軽減8%税額:</span>
+                  <span className="text-slate-600">{tx("軽減8%税額:")}</span>
                   <span className="font-bold text-emerald-700">¥{taxSummary.reduced8SalesTax.toLocaleString()}</span>
                 </div>
                 <div className="pt-2 border-t border-slate-100 flex justify-between font-bold">
-                  <span>預かり税額計:</span>
+                  <span>{tx("預かり税額計:")}</span>
                   <span className="text-emerald-800">¥{taxSummary.totalSalesTax.toLocaleString()}</span>
                 </div>
               </div>
@@ -590,27 +592,27 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
             <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
               <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                 <Receipt className="w-4 h-4 text-rose-600" />
-                課税仕入・経費（支払消費税）
-              </h4>
+{tx("課税仕入・経費（支払消費税）")}
+</h4>
               <div className="space-y-1 font-mono text-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-600">標準10%仕入額:</span>
+                  <span className="text-slate-600">{tx("標準10%仕入額:")}</span>
                   <span className="font-bold">¥{taxSummary.standard10PurchaseTaxable.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-600">標準10%控除税額:</span>
+                  <span className="text-slate-600">{tx("標準10%控除税額:")}</span>
                   <span className="font-bold text-rose-700">¥{taxSummary.standard10PurchaseTax.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-600">軽減8%仕入額:</span>
+                  <span className="text-slate-600">{tx("軽減8%仕入額:")}</span>
                   <span className="font-bold">¥{taxSummary.reduced8PurchaseTaxable.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-600">軽減8%控除税額:</span>
+                  <span className="text-slate-600">{tx("軽減8%控除税額:")}</span>
                   <span className="font-bold text-rose-700">¥{taxSummary.reduced8PurchaseTax.toLocaleString()}</span>
                 </div>
                 <div className="pt-2 border-t border-slate-100 flex justify-between font-bold">
-                  <span>支払控除税額計:</span>
+                  <span>{tx("支払控除税額計:")}</span>
                   <span className="text-rose-800">¥{taxSummary.totalPurchaseTax.toLocaleString()}</span>
                 </div>
               </div>
@@ -620,17 +622,17 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
               <div>
                 <h4 className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
                   <Calculator className="w-4 h-4" />
-                  差引納付見込税額
-                </h4>
+{tx("差引納付見込税額")}
+</h4>
                 <p className="text-[11px] text-slate-300 mt-1">
-                  預かり税額から仕入控除税額を差し引いた、消費税の概算納付額です。
-                </p>
+{tx("預かり税額から仕入控除税額を差し引いた、消費税の概算納付額です。")}
+</p>
               </div>
               <div className="pt-3 border-t border-slate-800 text-right">
                 <span className="text-2xl font-bold font-mono text-white block">
                   ¥{taxSummary.estimatedTaxPayable.toLocaleString()}
                 </span>
-                <span className="text-[10px] text-slate-400">※本則課税での概算試算</span>
+                <span className="text-[10px] text-slate-400">{tx("※本則課税での概算試算")}</span>
               </div>
             </div>
           </div>
@@ -646,11 +648,11 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
               <div>
                 <div className="flex items-center gap-2">
                   <Landmark className="w-4 h-4 text-indigo-600" />
-                  <h4 className="text-sm font-bold text-slate-900">売掛債権 早期資金化シミュレーション・申請準備</h4>
+                  <h4 className="text-sm font-bold text-slate-900">{tx("売掛債権 早期資金化シミュレーション・申請準備")}</h4>
                 </div>
                 <p className="text-xs text-slate-600 mt-0.5">
-                  承認済みの売掛請求書をもとに手数料試算と申請用CSV整理を行い、入金後の消込仕訳を支援します。
-                </p>
+{tx("承認済みの売掛請求書をもとに手数料試算と申請用CSV整理を行い、入金後の消込仕訳を支援します。")}
+</p>
               </div>
               <a
                 href="https://paytner.co.jp/factoring"
@@ -658,7 +660,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                 rel="noopener noreferrer"
                 className="min-h-[36px] px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
               >
-                <span>外部サービス公式WEBを確認</span>
+                <span>{tx("外部サービス公式WEBを確認")}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
@@ -666,16 +668,16 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
             {/* Official route compliance banner */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
               <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="font-bold text-slate-900 block">① アプリ内試算＋本人申込</span>
-                <span className="text-[11px] text-slate-600">自動申込や代理ログインは行わず、本アプリでの試算・CSV整理後に本人が公式ページから手続きします。</span>
+                <span className="font-bold text-slate-900 block">{tx("① アプリ内試算＋本人申込")}</span>
+                <span className="text-[11px] text-slate-600">{tx("自動申込や代理ログインは行わず、本アプリでの試算・CSV整理後に本人が公式ページから手続きします。")}</span>
               </div>
               <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="font-bold text-slate-900 block">② アプリ利用料ゼロ</span>
-                <span className="text-[11px] text-slate-600">本アプリ内での課金・追加利用料は発生しません。</span>
+                <span className="font-bold text-slate-900 block">{tx("② アプリ利用料ゼロ")}</span>
+                <span className="text-[11px] text-slate-600">{tx("本アプリ内での課金・追加利用料は発生しません。")}</span>
               </div>
               <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="font-bold text-slate-900 block">③ 消込仕訳サポート</span>
-                <span className="text-[11px] text-slate-600">入金後は売掛金と売上債権売却損の消込仕訳をワンクリックで生成し、二重計上を防ぎます。</span>
+                <span className="font-bold text-slate-900 block">{tx("③ 消込仕訳サポート")}</span>
+                <span className="text-[11px] text-slate-600">{tx("入金後は売掛金と売上債権売却損の消込仕訳をワンクリックで生成し、二重計上を防ぎます。")}</span>
               </div>
             </div>
           </div>
@@ -684,11 +686,11 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
           <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
             <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
               <Calculator className="w-4 h-4 text-indigo-600" />
-              手取額・手数料シミュレーター
-            </h4>
+{tx("手取額・手数料シミュレーター")}
+</h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 block mb-1">請求書金額 (円)</label>
+                <label className="text-[11px] font-semibold text-slate-600 block mb-1">{tx("請求書金額 (円)")}</label>
                 <input
                   type="number"
                   value={simInvoiceAmount}
@@ -697,7 +699,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                 />
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 block mb-1">想定手数料率 (%)</label>
+                <label className="text-[11px] font-semibold text-slate-600 block mb-1">{tx("想定手数料率 (%)")}</label>
                 <input
                   type="number"
                   value={simFeeRate}
@@ -707,13 +709,13 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
               </div>
               <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200 text-xs font-mono flex flex-col justify-center">
                 <div className="flex justify-between">
-                  <span className="text-slate-600 font-sans">想定手数料:</span>
+                  <span className="text-slate-600 font-sans">{tx("想定手数料:")}</span>
                   <span className="text-rose-700 font-bold">
                     ¥{Math.round(simInvoiceAmount * (simFeeRate / 100)).toLocaleString()}
                   </span>
                 </div>
                 <div className="flex justify-between pt-1 font-bold text-indigo-900">
-                  <span className="font-sans">想定手取額:</span>
+                  <span className="font-sans">{tx("想定手取額:")}</span>
                   <span>¥{Math.max(0, simInvoiceAmount - Math.round(simInvoiceAmount * (simFeeRate / 100))).toLocaleString()}</span>
                 </div>
               </div>
@@ -725,7 +727,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
             <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <FileCheck2 className="w-4 h-4 text-emerald-600" />
-                <h4 className="text-xs font-bold text-slate-900">早期資金化の候補請求書（発行済み売掛金）</h4>
+                <h4 className="text-xs font-bold text-slate-900">{tx("早期資金化の候補請求書（発行済み売掛金）")}</h4>
               </div>
               <button
                 type="button"
@@ -733,26 +735,26 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                 className="min-h-[32px] px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-50 inline-flex items-center gap-1 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>申請用CSV出力</span>
+                <span>{tx("申請用CSV出力")}</span>
               </button>
             </div>
 
             {factoringCandidates.length === 0 ? (
               <div className="p-8 text-center text-xs text-slate-500">
-                発行済みの請求書（売掛債権）はまだありません。「書類添付・承認」タブから発行請求書を登録・承認してください。
-              </div>
+{tx("発行済みの請求書（売掛債権）はまだありません。「書類添付・承認」タブから発行請求書を登録・承認してください。")}
+</div>
             ) : (
               <div className="overflow-x-auto p-2">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
                     <tr>
-                      <th className="py-2 px-3">取引先（売掛先）</th>
-                      <th className="py-2 px-3">請求件名</th>
-                      <th className="py-2 px-3 text-right">請求金額</th>
-                      <th className="py-2 px-3">支払期日</th>
-                      <th className="py-2 px-3">期日までの日数</th>
-                      <th className="py-2 px-3">適格性判定</th>
-                      <th className="py-2 px-3 text-right">アクション</th>
+                      <th className="py-2 px-3">{tx("取引先（売掛先）")}</th>
+                      <th className="py-2 px-3">{tx("請求件名")}</th>
+                      <th className="py-2 px-3 text-right">{tx("請求金額")}</th>
+                      <th className="py-2 px-3">{tx("支払期日")}</th>
+                      <th className="py-2 px-3">{tx("期日までの日数")}</th>
+                      <th className="py-2 px-3">{tx("適格性判定")}</th>
+                      <th className="py-2 px-3 text-right">{tx("アクション")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -766,19 +768,19 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                         <td className="py-2 px-3 font-mono text-slate-600">{c.doc.dueDate || '—'}</td>
                         <td className="py-2 px-3 font-mono">
                           {c.daysUntilDue >= 0 ? (
-                            <span className="text-emerald-700 font-bold">あと{c.daysUntilDue}日</span>
+                            <span className="text-emerald-700 font-bold">{tx(`あと${c.daysUntilDue}日`)}</span>
                           ) : (
-                            <span className="text-rose-700 font-bold">超過</span>
+                            <span className="text-rose-700 font-bold">{tx("超過")}</span>
                           )}
                         </td>
                         <td className="py-2 px-3">
                           {c.isEligible ? (
                             <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                              申請準備可能
-                            </span>
+{tx("申請準備可能")}
+</span>
                           ) : (
-                            <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-medium" title={c.ineligibilityReason}>
-                              {c.ineligibilityReason}
+                            <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-medium" title={tx(c.ineligibilityReason)}>
+                              {tx(c.ineligibilityReason)}
                             </span>
                           )}
                         </td>
@@ -789,8 +791,8 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                               onClick={() => void handleCreateFactoringRecord(c.doc)}
                               className="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold cursor-pointer"
                             >
-                              申請準備へ
-                            </button>
+{tx("申請準備へ")}
+</button>
                           )}
                         </td>
                       </tr>
@@ -805,18 +807,18 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
           {factoringRecords.length > 0 && (
             <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs space-y-2">
               <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                <h4 className="text-xs font-bold text-slate-900">申請追跡・入金消込ステータス</h4>
+                <h4 className="text-xs font-bold text-slate-900">{tx("申請追跡・入金消込ステータス")}</h4>
               </div>
               <div className="overflow-x-auto p-2">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
                     <tr>
-                      <th className="py-2 px-3">取引先</th>
-                      <th className="py-2 px-3 text-right">請求額</th>
-                      <th className="py-2 px-3 text-right">想定手数料</th>
-                      <th className="py-2 px-3 text-right">想定手取額</th>
-                      <th className="py-2 px-3">ステータス</th>
-                      <th className="py-2 px-3 text-right">操作</th>
+                      <th className="py-2 px-3">{tx("取引先")}</th>
+                      <th className="py-2 px-3 text-right">{tx("請求額")}</th>
+                      <th className="py-2 px-3 text-right">{tx("想定手数料")}</th>
+                      <th className="py-2 px-3 text-right">{tx("想定手取額")}</th>
+                      <th className="py-2 px-3">{tx("ステータス")}</th>
+                      <th className="py-2 px-3 text-right">{tx("操作")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -838,7 +840,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                                   : 'bg-slate-100 text-slate-800'
                             }`}
                           >
-                            {r.status === 'deposited' ? '入金・消込済' : r.status === 'preparing' ? '準備中' : r.status}
+                            {r.status === 'deposited' ? tx('入金・消込済') : r.status === 'preparing' ? tx('準備中') : r.status}
                           </span>
                         </td>
                         <td className="py-2 px-3 text-right">
@@ -848,8 +850,8 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                               onClick={() => void handleMarkFactoringDeposited(r)}
                               className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer"
                             >
-                              入金済・仕訳消込
-                            </button>
+{tx("入金済・仕訳消込")}
+</button>
                           )}
                         </td>
                       </tr>
@@ -870,7 +872,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
             className="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-xl border border-slate-200"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-              <h4 className="text-sm font-bold text-slate-900">手動仕訳入力（複式簿記）</h4>
+              <h4 className="text-sm font-bold text-slate-900">{tx("手動仕訳入力（複式簿記）")}</h4>
               <button
                 type="button"
                 onClick={() => setIsEntryModalOpen(false)}
@@ -880,7 +882,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
               </button>
             </div>
             <div>
-              <label className="text-[11px] font-semibold text-slate-600 block mb-1">取引日付</label>
+              <label className="text-[11px] font-semibold text-slate-600 block mb-1">{tx("取引日付")}</label>
               <input
                 type="date"
                 value={entryDate}
@@ -891,7 +893,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 block mb-1">借方科目</label>
+                <label className="text-[11px] font-semibold text-slate-600 block mb-1">{tx("借方科目")}</label>
                 <select
                   value={debitAccount}
                   onChange={(e) => setDebitAccount(e.target.value)}
@@ -905,7 +907,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                 </select>
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 block mb-1">借方金額</label>
+                <label className="text-[11px] font-semibold text-slate-600 block mb-1">{tx("借方金額")}</label>
                 <input
                   type="number"
                   value={debitAmount || ''}
@@ -921,7 +923,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 block mb-1">貸方科目</label>
+                <label className="text-[11px] font-semibold text-slate-600 block mb-1">{tx("貸方科目")}</label>
                 <select
                   value={creditAccount}
                   onChange={(e) => setCreditAccount(e.target.value)}
@@ -935,7 +937,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                 </select>
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 block mb-1">貸方金額</label>
+                <label className="text-[11px] font-semibold text-slate-600 block mb-1">{tx("貸方金額")}</label>
                 <input
                   type="number"
                   value={creditAmount || ''}
@@ -946,36 +948,36 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
               </div>
             </div>
             <div>
-              <label className="text-[11px] font-semibold text-slate-600 block mb-1">税区分</label>
+              <label className="text-[11px] font-semibold text-slate-600 block mb-1">{tx("税区分")}</label>
               <select
                 value={taxCategory}
                 onChange={(e) => setTaxCategory(e.target.value as any)}
                 className="w-full min-h-[36px] px-2 rounded-lg border border-slate-300 text-xs"
               >
-                <option value="standard_10">標準税率 10%</option>
-                <option value="reduced_8">軽減税率 8%</option>
-                <option value="exempt">非課税 / 免税</option>
-                <option value="non_taxable">対象外</option>
+                <option value="standard_10">{tx("標準税率 10%")}</option>
+                <option value="reduced_8">{tx("軽減税率 8%")}</option>
+                <option value="exempt">{tx("非課税 / 免税")}</option>
+                <option value="non_taxable">{tx("対象外")}</option>
               </select>
             </div>
             <div>
-              <label className="text-[11px] font-semibold text-slate-600 block mb-1">摘要</label>
+              <label className="text-[11px] font-semibold text-slate-600 block mb-1">{tx("摘要")}</label>
               <input
                 type="text"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="取引内容・目的を入力"
+                placeholder={tx("取引内容・目的を入力")}
                 required
                 className="w-full min-h-[36px] px-2.5 rounded-lg border border-slate-300 text-xs"
               />
             </div>
             <div>
-              <label className="text-[11px] font-semibold text-slate-600 block mb-1">取引先名 (任意)</label>
+              <label className="text-[11px] font-semibold text-slate-600 block mb-1">{tx("取引先名 (任意)")}</label>
               <input
                 type="text"
                 value={partnerName}
                 onChange={(e) => setPartnerName(e.target.value)}
-                placeholder="取引先名"
+                placeholder={tx("取引先名")}
                 className="w-full min-h-[36px] px-2.5 rounded-lg border border-slate-300 text-xs"
               />
             </div>
@@ -985,14 +987,14 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                 onClick={() => setIsEntryModalOpen(false)}
                 className="min-h-[36px] px-3 rounded-lg border border-slate-300 text-xs text-slate-700 cursor-pointer"
               >
-                キャンセル
-              </button>
+{tx("キャンセル")}
+</button>
               <button
                 type="submit"
                 className="min-h-[36px] px-4 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer hover:bg-slate-800"
               >
-                仕訳を保存
-              </button>
+{tx("仕訳を保存")}
+</button>
             </div>
           </form>
         </div>

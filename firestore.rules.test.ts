@@ -105,7 +105,7 @@ test('expenseReports collection enforces workspace read/edit isolation and admin
   assert.match(rules, /function isValidExpenseReport\(data\)/);
   assert.match(
     rules,
-    /match \/expenseReports\/\{reportId\}[\s\S]*?allow get: if isValidId\(workspaceId\) && isValidId\(reportId\) && canReadWorkspace\(workspaceId\);/
+    /match \/expenseReports\/{reportId}[\s\S]*?resource\.data\.createdBy == request\.auth\.uid/
   );
   assert.match(
     rules,
@@ -156,3 +156,10 @@ test('custom ledgers, kintone metadata, and user tab preferences maintain strict
   assert.match(rules, /match \/ledgerRecords\/\{recordId\}/);
 });
 
+
+test('P0: expenses/audit/financial reads are role-separated and location needs consent', () => {
+  assert.match(rules, /match \/expenses\/\{expenseId\}[\s\S]*?resource\.data\.applicantUid == request\.auth\.uid/);
+  assert.match(rules, /match \/auditLogs\/\{logId\}[\s\S]*?allow list: if isValidId\(workspaceId\) && canEditWorkspace\(workspaceId\);/);
+  assert.match(rules, /match \/journalEntries\/\{entryId\}[\s\S]*?canEditWorkspace\(workspaceId\)/);
+  assert.match(rules, /data\.locationConsent == true \|\| \(!\('latitude' in data\)/);
+});

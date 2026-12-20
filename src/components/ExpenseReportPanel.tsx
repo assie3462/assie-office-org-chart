@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useTx } from '../i18n';
 import {
   Download,
   FileBarChart2,
@@ -51,21 +52,21 @@ const BreakdownTable: React.FC<{
   title: string;
   rows: ExpenseReportBreakdownRow[];
   totalInclTax: number;
-}> = ({ title, rows, totalInclTax }) => (
+}> = ({ title, rows, totalInclTax }) => { const tx = useTx(); return (
   <div className="rounded-xl border border-slate-200 bg-white p-4 print-break-inside-avoid">
     <h4 className="mb-2.5 text-sm font-bold text-slate-900">{title}</h4>
     {rows.length === 0 ? (
-      <p className="text-xs text-slate-400">該当データはありません。</p>
+      <p className="text-xs text-slate-400">{tx("該当データはありません。")}</p>
     ) : (
       <div className="overflow-x-auto">
         <table className="w-full min-w-[380px] text-left text-xs">
           <thead className="border-b border-slate-200 text-slate-500">
             <tr>
-              <th className="py-1.5 pr-2 font-semibold">項目</th>
-              <th className="py-1.5 px-2 text-right font-semibold">件数</th>
-              <th className="py-1.5 px-2 text-right font-semibold">税抜額</th>
-              <th className="py-1.5 px-2 text-right font-semibold">消費税</th>
-              <th className="py-1.5 pl-2 text-right font-semibold">税込合計</th>
+              <th className="py-1.5 pr-2 font-semibold">{tx("項目")}</th>
+              <th className="py-1.5 px-2 text-right font-semibold">{tx("件数")}</th>
+              <th className="py-1.5 px-2 text-right font-semibold">{tx("税抜額")}</th>
+              <th className="py-1.5 px-2 text-right font-semibold">{tx("消費税")}</th>
+              <th className="py-1.5 pl-2 text-right font-semibold">{tx("税込合計")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -106,7 +107,7 @@ const BreakdownTable: React.FC<{
       </div>
     )}
   </div>
-);
+); };
 
 export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
   expenses,
@@ -121,6 +122,7 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
   onUpdateReportNotes,
   onDeleteReport,
 }) => {
+  const tx = useTx();
   const defaultMonth = new Date().toISOString().slice(0, 7);
   const [periodStart, setPeriodStart] = useState(`${defaultMonth}-01`);
   const [periodEnd, setPeriodEnd] = useState(new Date().toISOString().slice(0, 10));
@@ -217,22 +219,22 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
           <div>
             <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
               <FileBarChart2 className="h-4 w-4 text-slate-700" />
-              実績報告書ジェネレーター（実データ集計のみ）
-            </h3>
+{tx("実績報告書ジェネレーター（実データ集計のみ）")}
+</h3>
             <p className="mt-0.5 text-xs text-slate-500">
-              登録済みの実精算データのみを集計して自動生成します。推測値や架空データは一切追加しません。
-            </p>
+{tx("登録済みの実精算データのみを集計して自動生成します。推測値や架空データは一切追加しません。")}
+</p>
           </div>
           {isLocalPreview && (
             <span className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
-              ローカル確認モード
-            </span>
+{tx("ローカル確認モード")}
+</span>
           )}
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">開始日</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">{tx("開始日")}</label>
             <input
               type="date"
               value={periodStart}
@@ -241,7 +243,7 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">終了日</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">{tx("終了日")}</label>
             <input
               type="date"
               value={periodEnd}
@@ -250,50 +252,50 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">報告書タイトル（任意）</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">{tx("報告書タイトル（任意）")}</label>
             <input
               type="text"
               maxLength={140}
               value={customTitle}
               onChange={(e) => setCustomTitle(e.target.value)}
-              placeholder="未入力時は期間から自動設定"
+              placeholder={tx("未入力時は期間から自動設定")}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">部門</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">{tx("部門")}</label>
             <select
               value={departmentFilter}
               onChange={(e) => setDepartmentFilter(e.target.value)}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
             >
-              <option value="all">全部門</option>
+              <option value="all">{tx("全部門")}</option>
               {EXPENSE_DEPARTMENTS.map((d) => (
                 <option key={d} value={d}>{d}</option>
               ))}
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">プロジェクト</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">{tx("プロジェクト")}</label>
             <select
               value={projectFilter}
               onChange={(e) => setProjectFilter(e.target.value)}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
             >
-              <option value="all">全プロジェクト</option>
+              <option value="all">{tx("全プロジェクト")}</option>
               {EXPENSE_PROJECTS.map((p) => (
                 <option key={p} value={p}>{p}</option>
               ))}
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">申請者</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">{tx("申請者")}</label>
             <select
               value={applicantFilter}
               onChange={(e) => setApplicantFilter(e.target.value)}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
             >
-              <option value="all">全申請者</option>
+              <option value="all">{tx("全申請者")}</option>
               {applicantOptions.map((a) => (
                 <option key={a} value={a}>{a}</option>
               ))}
@@ -308,11 +310,11 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
             className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
           >
             <FileBarChart2 className="h-3.5 w-3.5" />
-            実績報告書を自動生成
-          </button>
+{tx("実績報告書を自動生成")}
+</button>
           <span className="text-xs text-slate-500">
-            現在の精算データ総数: <strong className="font-mono-tabular">{expenses.length}</strong> 件
-          </span>
+{tx("現在の精算データ総数:")} <strong className="font-mono-tabular">{expenses.length}</strong> {tx("件")}
+</span>
         </div>
 
         {statusMessage && (
@@ -335,8 +337,8 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
           <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                Office Org Chart / 経費精算 実績報告書
-              </p>
+{tx("Office Org Chart / 経費精算 実績報告書")}
+</p>
               {canEdit ? (
                 <input
                   type="text"
@@ -349,7 +351,7 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
                 <h3 className="mt-1 text-lg font-bold text-slate-900">{activeReport.title}</h3>
               )}
               <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
-                <span>対象期間: <strong className="font-mono-tabular">{activeReport.periodStart} 〜 {activeReport.periodEnd}</strong></span>
+                <span>{tx("対象期間:")} <strong className="font-mono-tabular">{activeReport.periodStart} 〜 {activeReport.periodEnd}</strong></span>
                 <span>部門: {activeReport.departmentFilter === 'all' ? '全部門' : activeReport.departmentFilter}</span>
                 <span>PJ: {activeReport.projectFilter === 'all' ? '全プロジェクト' : activeReport.projectFilter}</span>
                 <span>申請者: {activeReport.applicantFilter === 'all' ? '全申請者' : activeReport.applicantFilter}</span>
@@ -375,36 +377,36 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
                 <Printer className="h-3.5 w-3.5" />
-                印刷 / PDF保存
-              </button>
+{tx("印刷 / PDF保存")}
+</button>
               <button
                 type="button"
                 onClick={handleExportCsv}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
                 <Download className="h-3.5 w-3.5" />
-                CSV出力
-              </button>
+{tx("CSV出力")}
+</button>
             </div>
           </div>
 
           {/* KPI Grid */}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 print-break-inside-avoid">
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-              <p className="text-[11px] font-semibold text-slate-500">有効精算件数</p>
+              <p className="text-[11px] font-semibold text-slate-500">{tx("有効精算件数")}</p>
               <p className="mt-1 font-mono-tabular text-2xl font-bold text-slate-900">
                 {activeReport.expenseCount}
-                <span className="ml-1 text-xs font-normal text-slate-500">件</span>
+                <span className="ml-1 text-xs font-normal text-slate-500">{tx("件")}</span>
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-              <p className="text-[11px] font-semibold text-slate-500">税込合計</p>
+              <p className="text-[11px] font-semibold text-slate-500">{tx("税込合計")}</p>
               <p className="mt-1 font-mono-tabular text-2xl font-bold text-slate-900">
                 ¥{activeReport.totalInclTax.toLocaleString()}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-              <p className="text-[11px] font-semibold text-slate-500">税抜 / 消費税</p>
+              <p className="text-[11px] font-semibold text-slate-500">{tx("税抜 / 消費税")}</p>
               <p className="mt-1 font-mono-tabular text-sm font-bold text-slate-900">
                 ¥{activeReport.subtotalExclTax.toLocaleString()}
               </p>
@@ -413,7 +415,7 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-              <p className="text-[11px] font-semibold text-slate-500">直前同期間比</p>
+              <p className="text-[11px] font-semibold text-slate-500">{tx("直前同期間比")}</p>
               {activeReport.prevPeriodDiffPct !== null ? (
                 <>
                   <p
@@ -432,8 +434,8 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
                 </>
               ) : (
                 <p className="mt-1.5 text-xs font-medium text-slate-500">
-                  比較対象データなし
-                </p>
+{tx("比較対象データなし")}
+</p>
               )}
             </div>
           </div>
@@ -441,7 +443,7 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
           {/* Status Summary & Highlights */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 print-break-inside-avoid">
             <div className="rounded-xl border border-slate-200 p-4">
-              <h4 className="mb-2.5 text-sm font-bold text-slate-900">承認・支払ステータス内訳</h4>
+              <h4 className="mb-2.5 text-sm font-bold text-slate-900">{tx("承認・支払ステータス内訳")}</h4>
               <div className="grid grid-cols-3 gap-2 text-center">
                 {(['draft', 'submitted', 'approved', 'rejected', 'paid', 'cancelled'] as const).map(
                   (st) => (
@@ -459,9 +461,9 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
             </div>
 
             <div className="rounded-xl border border-slate-200 p-4">
-              <h4 className="mb-2.5 text-sm font-bold text-slate-900">主な注目点・要確認項目</h4>
+              <h4 className="mb-2.5 text-sm font-bold text-slate-900">{tx("主な注目点・要確認項目")}</h4>
               {activeReport.highlights.length === 0 ? (
-                <p className="text-xs text-slate-400">特記事項はありません。</p>
+                <p className="text-xs text-slate-400">{tx("特記事項はありません。")}</p>
               ) : (
                 <ul className="list-disc space-y-1 pl-4 text-xs text-slate-700">
                   {activeReport.highlights.map((h, i) => (
@@ -475,22 +477,22 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
           {/* Breakdowns */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <BreakdownTable
-              title="勘定科目別 集計"
+              title={tx("勘定科目別 集計")}
               rows={activeReport.byCategory}
               totalInclTax={activeReport.totalInclTax}
             />
             <BreakdownTable
-              title="部門別 集計"
+              title={tx("部門別 集計")}
               rows={activeReport.byDepartment}
               totalInclTax={activeReport.totalInclTax}
             />
             <BreakdownTable
-              title="月別 推移"
+              title={tx("月別 推移")}
               rows={activeReport.byMonth}
               totalInclTax={activeReport.totalInclTax}
             />
             <BreakdownTable
-              title="主要支払先（上位10社）"
+              title={tx("主要支払先（上位10社）")}
               rows={activeReport.topVendors}
               totalInclTax={activeReport.totalInclTax}
             />
@@ -500,8 +502,8 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 print-break-inside-avoid">
             <div>
               <label className="mb-1.5 block text-xs font-bold text-slate-900">
-                自動要約文（編集可能）
-              </label>
+{tx("自動要約文（編集可能）")}
+</label>
               <textarea
                 rows={5}
                 maxLength={3000}
@@ -513,15 +515,15 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-bold text-slate-900">
-                所見・補足コメント（手動追記）
-              </label>
+{tx("所見・補足コメント（手動追記）")}
+</label>
               <textarea
                 rows={5}
                 maxLength={1500}
                 readOnly={!canEdit}
                 value={activeReport.manualNotes}
                 onChange={(e) => setActiveReport({ ...activeReport, manualNotes: e.target.value })}
-                placeholder="次月への改善事項や予算消化の見通しなどを記入できます。"
+                placeholder={tx("次月への改善事項や予算消化の見通しなどを記入できます。")}
                 className="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs leading-relaxed text-slate-800 focus:border-slate-500 focus:outline-none print:border-slate-200"
               />
             </div>
@@ -550,8 +552,8 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
         </h4>
         {savedReports.length === 0 ? (
           <p className="text-xs text-slate-400">
-            まだ保存済みの実績報告書はありません。上のフォームから生成・保存してください。
-          </p>
+{tx("まだ保存済みの実績報告書はありません。上のフォームから生成・保存してください。")}
+</p>
         ) : (
           <div className="divide-y divide-slate-100">
             {savedReports.map((rep) => (
@@ -579,14 +581,14 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
                     onClick={() => handleOpenSaved(rep)}
                     className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                   >
-                    表示・印刷
-                  </button>
+{tx("表示・印刷")}
+</button>
                   {canDelete && (
                     <button
                       type="button"
                       onClick={() => onDeleteReport(rep.id, rep.title)}
                       className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
-                      aria-label="報告書削除"
+                      aria-label={tx("報告書削除")}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

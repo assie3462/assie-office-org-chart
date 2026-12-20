@@ -455,10 +455,10 @@ function AppShell() {
       onInvites: (list) => setInvites(list),
       onAuditLogs: (list) => setAuditLogs(list),
       onError: (err) => setCloudError(err.message),
-    });
+    }, isWorkspaceAdmin || currentRole === 'editor');
 
     return unsub;
-  }, [authReady, user, activeWorkspaceId, isWorkspaceAdmin]);
+  }, [authReady, user, activeWorkspaceId, isWorkspaceAdmin, currentRole]);
 
   useEffect(() => {
     if (!authReady || !user || !user.emailVerified || !activeWorkspaceId) {
@@ -477,7 +477,9 @@ function AppShell() {
       (items) => setCloudExpenses(items),
       (err) => {
         if (err instanceof Error) setCloudError(err.message);
-      }
+      },
+      user.uid,
+      isWorkspaceAdmin || currentRole === 'editor'
     );
 
     const unsubReports = subscribeWorkspaceExpenseReports(
@@ -485,7 +487,9 @@ function AppShell() {
       (reports) => setCloudExpenseReports(reports),
       (err) => {
         if (err instanceof Error) setCloudError(err.message);
-      }
+      },
+      user.uid,
+      isWorkspaceAdmin || currentRole === 'editor'
     );
 
     const unsubDocs = subscribeWorkspaceApprovalDocuments(
@@ -518,21 +522,23 @@ function AppShell() {
       }
     );
 
-    const unsubJournals = subscribeWorkspaceJournals(
+    const canViewFinancials = isWorkspaceAdmin || currentRole === 'editor';
+    if (!canViewFinancials) { setCloudJournals([]); setCloudFactoringRecords([]); }
+    const unsubJournals = canViewFinancials ? subscribeWorkspaceJournals(
       activeWorkspaceId,
       (entries) => setCloudJournals(entries),
       (err) => {
         if (err instanceof Error) setCloudError(err.message);
       }
-    );
+    ) : () => undefined;
 
-    const unsubFactoring = subscribeWorkspaceFactoringRecords(
+    const unsubFactoring = canViewFinancials ? subscribeWorkspaceFactoringRecords(
       activeWorkspaceId,
       (recs) => setCloudFactoringRecords(recs),
       (err) => {
         if (err instanceof Error) setCloudError(err.message);
       }
-    );
+    ) : () => undefined;
 
     return () => {
       unsubExpenses();
@@ -543,7 +549,7 @@ function AppShell() {
       unsubJournals();
       unsubFactoring();
     };
-  }, [authReady, user, activeWorkspaceId, isWorkspaceAdmin]);
+  }, [authReady, user, activeWorkspaceId, isWorkspaceAdmin, currentRole]);
 
   const seatLimit = Math.max(INTERNAL_SEAT_LIMIT, workspace?.seatLimit || INTERNAL_SEAT_LIMIT);
   const canEdit = user

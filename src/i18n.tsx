@@ -1,4 +1,5 @@
 import React, { createContext, useContext, type ReactNode } from 'react';
+import { translateJaToEn } from './utils/domI18n';
 
 export type UiLanguage = 'ja' | 'en';
 const messages: Record<string, { ja: string; en: string }> = {
@@ -31,4 +32,15 @@ export function useLanguage() { return useContext(LanguageContext); }
 export function useTranslation() {
   const language = useLanguage();
   return (key: string, fallback?: string) => messages[key]?.[language] ?? fallback ?? key;
+}
+/**
+ * React直接レンダリング用: tx('日本語') は JAで原文、ENで辞書訳を返す。
+ * DOM翻訳(observeDomLanguage)の段階廃止のため、新規/移行済みコンポーネントはこれを使う。
+ */
+export function useTx() {
+  const language = useLanguage();
+  return (ja: string) => (language === 'en' ? translateJaToEn(ja) : ja);
+}
+export function txFor(language: UiLanguage, ja: string): string {
+  return language === 'en' ? translateJaToEn(ja) : ja;
 }

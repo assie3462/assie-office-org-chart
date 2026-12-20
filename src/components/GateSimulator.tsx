@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { useTx } from '../i18n';
 import { GATE_RULES } from '../data/orgChartData';
 import { ShieldCheck, Lock, Play, RefreshCw } from 'lucide-react';
 
 export const GateSimulator: React.FC = () => {
+  const tx = useTx();
   const [selectedScenario, setSelectedScenario] = useState<string>('gate-credit');
   const [step, setStep] = useState<'idle' | 'submitted' | 'commander-approved' | 'president-approved' | 'executed'>('idle');
   const [logMessages, setLogMessages] = useState<string[]>([]);
@@ -49,12 +51,12 @@ export const GateSimulator: React.FC = () => {
         <div className="space-y-0.5">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold tracking-wider">
             <Lock className="w-3.5 h-3.5" />
-            二段の鍵（安全承認ゲート）
-          </div>
-          <h3 className="text-lg sm:text-xl font-bold font-display text-slate-900">承認ゲート・シミュレーター</h3>
+{tx("二段の鍵（安全承認ゲート）")}
+</div>
+          <h3 className="text-lg sm:text-xl font-bold font-display text-slate-900">{tx("承認ゲート・シミュレーター")}</h3>
           <p className="text-slate-600 text-xs leading-snug">
-            クレジット解禁・実装反映（総司令Go）と外部メール送信（社長Go）の二段階承認フローを確認できます。
-          </p>
+{tx("クレジット解禁・実装反映（総司令Go）と外部メール送信（社長Go）の二段階承認フローを確認できます。")}
+</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -82,7 +84,7 @@ export const GateSimulator: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-slate-50 p-5 rounded-xl border border-slate-200/80 flex flex-col justify-between">
           <div>
-            <span className="text-xs font-bold tracking-wider text-slate-400">選択中の承認ゲート</span>
+            <span className="text-xs font-bold tracking-wider text-slate-400">{tx("選択中の承認ゲート")}</span>
             <h4 className="text-lg font-bold font-display text-slate-900 mt-1">{currentGate.gateName}</h4>
             <p className="text-xs text-slate-600 mt-2 leading-relaxed">{currentGate.description}</p>
           </div>
@@ -93,14 +95,14 @@ export const GateSimulator: React.FC = () => {
 
         <div className="bg-slate-50 p-5 rounded-xl border border-slate-200/80 flex flex-col justify-between">
           <div>
-            <span className="text-xs font-bold tracking-wider text-slate-400">必要な最終承認</span>
+            <span className="text-xs font-bold tracking-wider text-slate-400">{tx("必要な最終承認")}</span>
             <div className="flex items-center gap-2 mt-1">
               <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
               <h4 className="text-base font-bold font-display text-slate-900">{currentGate.requiredApproval}</h4>
             </div>
             <p className="text-xs text-slate-600 mt-2">
-              事故や誤課金・誤送信を防ぐため、本番実行前に必ず二段階の承認ゲートを通過させます。
-            </p>
+{tx("事故や誤課金・誤送信を防ぐため、本番実行前に必ず二段階の承認ゲートを通過させます。")}
+</p>
           </div>
           <div className="mt-4">
             {step === 'idle' ? (
@@ -110,8 +112,8 @@ export const GateSimulator: React.FC = () => {
                 className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors shadow-sm flex items-center justify-center gap-2"
               >
                 <Play className="w-4 h-4 fill-current" />
-                承認フローを実行テスト
-              </button>
+{tx("承認フローを実行テスト")}
+</button>
             ) : (
               <button
                 type="button"
@@ -119,8 +121,8 @@ export const GateSimulator: React.FC = () => {
                 className="w-full py-2.5 px-4 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold hover:bg-slate-300 transition-colors flex items-center justify-center gap-2"
               >
                 <RefreshCw className="w-4 h-4" />
-                シミュレーションをリセット
-              </button>
+{tx("シミュレーションをリセット")}
+</button>
             )}
           </div>
         </div>
@@ -129,7 +131,7 @@ export const GateSimulator: React.FC = () => {
         <div className="bg-slate-900 text-white p-5 rounded-xl flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold tracking-wider text-slate-400">進行ステータス</span>
+              <span className="text-xs font-bold tracking-wider text-slate-400">{tx("進行ステータス")}</span>
               <span
                 className={`w-2.5 h-2.5 rounded-full ${
                   step === 'executed'
@@ -155,7 +157,7 @@ export const GateSimulator: React.FC = () => {
           </div>
           <div className="mt-4 pt-3 border-t border-white/10 text-[11px] text-slate-400 flex justify-between items-center">
             <span>［ assie , Productions - Fukuoka . ］</span>
-            <span className="text-emerald-400 font-bold">保護有効</span>
+            <span className="text-emerald-400 font-bold">{tx("保護有効")}</span>
           </div>
         </div>
       </div>

@@ -9,6 +9,20 @@ dotenv.config();
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '10mb' }));
+  // P0: 簡易レート制限（無料枠保護・1IPあたり60回/分）
+  const rateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
+  app.use('/api', (req, res, next) => {
+    const now = Date.now();
+    const key = req.ip || 'unknown';
+    const bucket = rateLimitBuckets.get(key);
+    if (!bucket || bucket.resetAt <= now) {
+      rateLimitBuckets.set(key, { count: 1, resetAt: now + 60_000 });
+      return next();
+    }
+    bucket.count += 1;
+    if (bucket.count > 60) return res.status(429).json({ error: 'リクエストが多すぎます。少し待って再試行してください。', code: 'RATE_LIMITED' });
+    return next();
+  });
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', service: 'office-org-chart' });
@@ -670,7 +684,7 @@ async function startServer() {
 
   app.post('/api/chat', (req, res) => {
     const { message } = req.body ?? {};
-    if (typeof message !== 'string' || !message.trim()) {
+    if (typeof message !== 'string' || !message.trim() || message.length > 4000) {
       return res.status(400).json({ error: '質問メッセージを入力してください。', code: 'INVALID_MESSAGE' });
     }
     return res.json({

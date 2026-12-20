@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useTx } from '../i18n';
 import {
   AlertTriangle,
   Camera,
@@ -259,6 +260,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
   localPreviewActor,
   onSwitchLocalPreviewActor,
 }) => {
+  const tx = useTx();
   const isManager =
     isLocalPreview || globalRole === 'admin' || workspaceRole === 'admin';
 
@@ -918,14 +920,14 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
     <div className="space-y-3">
       {/* Compact Header */}
       <PageHeader
-        eyebrow="社内回覧・決裁（無料範囲）"
-        title="書類添付・承認"
-        description="請求書・申請書・領収書・見積書・契約書を撮影して添付し、承認・差戻しまで一括管理します。"
+        eyebrow={tx("社内回覧・決裁（無料範囲）")}
+        title={tx("書類添付・承認")}
+        description={tx("請求書・申請書・領収書・見積書・契約書を撮影して添付し、承認・差戻しまで一括管理します。")}
         badges={
           <>
-            <StatusBadge tone="slate" label="Spark無料・分割保存" />
+            <StatusBadge tone="slate" label={tx("Spark無料・分割保存")} />
             {pendingInboxCount > 0 && (
-              <StatusBadge tone="red" label={`承認待ち ${pendingInboxCount}件`} />
+              <StatusBadge tone="red" label={tx(`承認待ち ${pendingInboxCount}件`)} />
             )}
           </>
         }
@@ -936,15 +938,15 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
               onClick={() => void handleRunDemo('application')}
               className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition-colors"
             >
-              デモ申請書
-            </button>
+{tx("デモ申請書")}
+</button>
             <button
               type="button"
               onClick={() => void handleRunDemo('invoice')}
               className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition-colors"
             >
-              デモ請求書
-            </button>
+{tx("デモ請求書")}
+</button>
           </>
         }
         primaryAction={
@@ -954,13 +956,13 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
             className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors shadow-xs"
           >
             <Camera className="w-4 h-4 text-emerald-400" />
-            撮影して新規申請
-          </button>
+{tx("撮影して新規申請")}
+</button>
         }
       />
 
       {/* 4 Large Document Action Buttons */}
-      <section aria-label="書類種別から撮影・添付" className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
+      <section aria-label={tx("書類種別から撮影・添付")} className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
         <button
           type="button"
           onClick={() => openNewForm('invoice', true)}
@@ -969,8 +971,8 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
           <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center group-hover:scale-110 transition-transform">
             <FileText className="w-4 h-4" />
           </div>
-          <span className="text-xs sm:text-sm font-bold text-slate-900">「請求書」</span>
-          <span className="text-[10px] text-slate-500">受取／発行・カメラ撮影</span>
+          <span className="text-xs sm:text-sm font-bold text-slate-900">{tx("「請求書」")}</span>
+          <span className="text-[10px] text-slate-500">{tx("受取／発行・カメラ撮影")}</span>
         </button>
 
         <button
@@ -981,8 +983,8 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
           <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center group-hover:scale-110 transition-transform">
             <ReceiptJapaneseYen className="w-4 h-4" />
           </div>
-          <span className="text-xs sm:text-sm font-bold text-slate-900">「領収書」</span>
-          <span className="text-[10px] text-slate-500">支払済・自動OCR精算</span>
+          <span className="text-xs sm:text-sm font-bold text-slate-900">{tx("「領収書」")}</span>
+          <span className="text-[10px] text-slate-500">{tx("支払済・自動OCR精算")}</span>
         </button>
 
         <button
@@ -993,8 +995,8 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
           <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center group-hover:scale-110 transition-transform">
             <FileCheck2 className="w-4 h-4" />
           </div>
-          <span className="text-xs sm:text-sm font-bold text-slate-900">「申請書」</span>
-          <span className="text-[10px] text-slate-500">稟議・金額任意</span>
+          <span className="text-xs sm:text-sm font-bold text-slate-900">{tx("「申請書」")}</span>
+          <span className="text-[10px] text-slate-500">{tx("稟議・金額任意")}</span>
         </button>
 
         <button
@@ -1005,32 +1007,35 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
           <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center group-hover:scale-110 transition-transform">
             <FilePlus2 className="w-4 h-4" />
           </div>
-          <span className="text-xs sm:text-sm font-bold text-slate-900">「その他の書類」</span>
-          <span className="text-[10px] text-slate-500">見積書・契約書等</span>
+          <span className="text-xs sm:text-sm font-bold text-slate-900">{tx("「その他の書類」")}</span>
+          <span className="text-[10px] text-slate-500">{tx("見積書・契約書等")}</span>
         </button>
       </section>
 
 
       {/* Compact step strip + collapsible Spark-free storage info */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2">
-        <StepStrip steps={['撮影・添付', '内容確認', '申請', '承認']} />
+        <StepStrip steps={['撮影・添付', '内容確認', '申請', '承認'].map((step) => tx(step))} />
         <button
           type="button"
           onClick={() => setShowLimitHelp((v) => !v)}
           className="text-[11px] font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1 self-start sm:self-auto cursor-pointer min-h-[28px]"
         >
-          <span>無料保存の上限</span>
+          <span>{tx("無料保存の上限")}</span>
           {showLimitHelp ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
         </button>
       </div>
 
       {showLimitHelp && (
         <NoticeBanner type="info" onDismiss={() => setShowLimitHelp(false)}>
-          <span className="font-semibold">Firebase Spark無料範囲・分割保存方式：</span>
-          Firebase Storageや有料サービスは不使用です。画像は端末でJPEG圧縮し、1枚最大
-          {formatBytes(DOC_ATTACHMENT_LIMITS.MAX_COMPRESSED_BYTES_PER_FILE)}・1件最大
-          {DOC_ATTACHMENT_LIMITS.MAX_FILES_PER_DOC}枚（合計
-          {formatBytes(DOC_ATTACHMENT_LIMITS.MAX_TOTAL_COMPRESSED_BYTES)}）までをFirestoreのサブコレクションへ分割保存し、SHA-256で改ざん検証します。
+          <span className="font-semibold">{tx("Firebase Spark無料範囲・分割保存方式：")}</span>
+          {tx('Firebase Storageや有料サービスは不使用です。画像は端末でJPEG圧縮し、1枚最大')}
+          {formatBytes(DOC_ATTACHMENT_LIMITS.MAX_COMPRESSED_BYTES_PER_FILE)}
+          {tx('・1件最大')}
+          {DOC_ATTACHMENT_LIMITS.MAX_FILES_PER_DOC}
+          {tx('枚（合計')}
+          {formatBytes(DOC_ATTACHMENT_LIMITS.MAX_TOTAL_COMPRESSED_BYTES)}
+          {tx('）までをFirestoreのサブコレクションへ分割保存し、SHA-256で改ざん検証します。')}
         </NoticeBanner>
       )}
 
@@ -1038,8 +1043,8 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
       {isLocalPreview && onSwitchLocalPreviewActor && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50/80 px-3 py-2 text-xs">
           <span className="text-amber-950 font-semibold">
-            ローカル検証モード（実DBへ保存しません）
-          </span>
+{tx("ローカル検証モード（実DBへ保存しません）")}
+</span>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -1050,8 +1055,8 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                   : 'bg-white text-slate-700 border-amber-300 hover:bg-amber-100'
               }`}
             >
-              申請者視点
-            </button>
+{tx("申請者視点")}
+</button>
             <button
               type="button"
               onClick={() => onSwitchLocalPreviewActor('approver')}
@@ -1061,7 +1066,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                   : 'bg-white text-slate-700 border-amber-300 hover:bg-amber-100'
               }`}
             >
-              承認者視点
+              {tx('承認者視点')}
               {pendingInboxCount > 0 && localPreviewActor !== 'approver' ? `（${pendingInboxCount}）` : ''}
             </button>
           </div>
@@ -1070,7 +1075,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
 
       {notice && (
         <NoticeBanner type={notice.type} onDismiss={() => setNotice(null)}>
-          {notice.text}
+          {tx(notice.text)}
         </NoticeBanner>
       )}
 
@@ -1078,7 +1083,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
       <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         {/* View Tabs + Filter Toggle */}
         <div className="px-3 py-2.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist" aria-label="書類一覧の表示切替">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist" aria-label={tx("書類一覧の表示切替")}>
             <button
               type="button"
               role="tab"
@@ -1090,7 +1095,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              <span>承認待ち（自分宛）</span>
+              <span>{tx("承認待ち（自分宛）")}</span>
               <span
                 className={`px-1.5 py-0.5 rounded text-[10px] font-mono tabular-nums ${
                   listView === 'inbox'
@@ -1116,8 +1121,8 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              自分の申請
-            </button>
+{tx("自分の申請")}
+</button>
             {isManager && (
               <button
                 type="button"
@@ -1130,8 +1135,8 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
-                全件（管理者）
-              </button>
+{tx("全件（管理者）")}
+</button>
             )}
           </div>
 
@@ -1143,7 +1148,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="件名・発行元・番号で検索"
+                placeholder={tx("件名・発行元・番号で検索")}
                 className="w-full min-h-[40px] sm:min-h-[32px] pl-8 pr-2.5 rounded-lg border border-slate-300 text-base sm:text-xs bg-white"
               />
             </div>
@@ -1154,7 +1159,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
               aria-expanded={filtersOpenMobile}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>絞込{activeFilterCount > 0 ? `(${activeFilterCount})` : ''}</span>
+              <span>{tx('絞込')}{activeFilterCount > 0 ? `(${activeFilterCount})` : ''}</span>
             </button>
           </div>
         </div>
@@ -1166,13 +1171,13 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
           <select
             value={filterDocType}
             onChange={(e) => setFilterDocType(e.target.value as 'all' | ApprovalDocType)}
-            aria-label="書類種別で絞り込み"
+            aria-label={tx("書類種別で絞り込み")}
             className="min-h-[44px] md:min-h-[32px] px-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
           >
-            <option value="all">種別: すべて</option>
+            <option value="all">{tx("種別: すべて")}</option>
             {DOC_TYPES.map((t) => (
               <option key={t} value={t}>
-                {APPROVAL_DOC_TYPE_LABELS[t]}
+                {tx(APPROVAL_DOC_TYPE_LABELS[t])}
               </option>
             ))}
           </select>
@@ -1180,13 +1185,13 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value as 'all' | ApprovalDocStatus)}
-            aria-label="ステータスで絞り込み"
+            aria-label={tx("ステータスで絞り込み")}
             className="min-h-[44px] md:min-h-[32px] px-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
           >
-            <option value="all">状態: すべて</option>
+            <option value="all">{tx("状態: すべて")}</option>
             {DOC_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {APPROVAL_DOC_STATUS_LABELS[s]}
+                {tx(APPROVAL_DOC_STATUS_LABELS[s])}
               </option>
             ))}
           </select>
@@ -1194,13 +1199,13 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
           <select
             value={filterDept}
             onChange={(e) => setFilterDept(e.target.value)}
-            aria-label="部門で絞り込み"
+            aria-label={tx("部門で絞り込み")}
             className="min-h-[44px] md:min-h-[32px] px-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
           >
-            <option value="all">部門: すべて</option>
+            <option value="all">{tx("部門: すべて")}</option>
             {EXPENSE_DEPARTMENTS.map((d) => (
               <option key={d} value={d}>
-                {d}
+                {tx(d)}
               </option>
             ))}
           </select>
@@ -1209,7 +1214,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
             type="date"
             value={filterDateFrom}
             onChange={(e) => setFilterDateFrom(e.target.value)}
-            aria-label="発行日（開始）"
+            aria-label={tx("発行日（開始）")}
             className="min-h-[44px] md:min-h-[32px] px-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
           />
 
@@ -1217,7 +1222,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
             type="date"
             value={filterDateTo}
             onChange={(e) => setFilterDateTo(e.target.value)}
-            aria-label="発行日（終了）"
+            aria-label={tx("発行日（終了）")}
             className="min-h-[44px] md:min-h-[32px] px-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
           />
 
@@ -1228,7 +1233,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
               onChange={(e) => setOverdueOnly(e.target.checked)}
               className="w-4 h-4 accent-rose-600"
             />
-            <span>期限超過のみ</span>
+            <span>{tx("期限超過のみ")}</span>
           </label>
         </div>
 
@@ -1239,15 +1244,15 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
               icon={<FileCheck2 className="w-7 h-7" />}
               title={
                 listView === 'inbox'
-                  ? '承認待ちの書類はまだありません'
+                  ? tx('承認待ちの書類はまだありません')
                   : listView === 'mine'
-                    ? '申請した書類はまだありません'
-                    : '条件に合う書類はありません'
+                    ? tx('申請した書類はまだありません')
+                    : tx('条件に合う書類はありません')
               }
               description={
                 listView === 'inbox'
-                  ? '自分宛に申請された書類が届くと、ここに期限の近い順で表示されます。'
-                  : 'スマホ撮影やデモ見本から、すぐに申請・回覧の流れを試せます。'
+                  ? tx('自分宛に申請された書類が届くと、ここに期限の近い順で表示されます。')
+                  : tx('スマホ撮影やデモ見本から、すぐに申請・回覧の流れを試せます。')
               }
               action={
                 listView !== 'inbox' ? (
@@ -1256,8 +1261,8 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                     onClick={() => openNewForm()}
                     className="min-h-[44px] sm:min-h-[34px] px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
                   >
-                    書類を添付して申請
-                  </button>
+{tx("書類を添付して申請")}
+</button>
                 ) : (
                   <div className="flex flex-wrap justify-center gap-2">
                     <button
@@ -1265,15 +1270,15 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                       onClick={() => void handleRunDemo('application')}
                       className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer"
                     >
-                      デモ申請書で試す
-                    </button>
+{tx("デモ申請書で試す")}
+</button>
                     <button
                       type="button"
                       onClick={() => void handleRunDemo('invoice')}
                       className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer"
                     >
-                      デモ請求書で試す
-                    </button>
+{tx("デモ請求書で試す")}
+</button>
                   </div>
                 )
               }
@@ -1286,13 +1291,13 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                    <th className="py-2 px-3 font-semibold">件名・発行元</th>
-                    <th className="py-2 px-2.5 font-semibold whitespace-nowrap">種別</th>
-                    <th className="py-2 px-2.5 font-semibold text-right whitespace-nowrap">金額</th>
-                    <th className="py-2 px-2.5 font-semibold whitespace-nowrap">期限</th>
-                    <th className="py-2 px-2.5 font-semibold whitespace-nowrap">申請者 / 承認者</th>
-                    <th className="py-2 px-2.5 font-semibold whitespace-nowrap">状態</th>
-                    <th className="py-2 px-3 font-semibold text-right whitespace-nowrap">操作</th>
+                    <th className="py-2 px-3 font-semibold">{tx("件名・発行元")}</th>
+                    <th className="py-2 px-2.5 font-semibold whitespace-nowrap">{tx("種別")}</th>
+                    <th className="py-2 px-2.5 font-semibold text-right whitespace-nowrap">{tx("金額")}</th>
+                    <th className="py-2 px-2.5 font-semibold whitespace-nowrap">{tx("期限")}</th>
+                    <th className="py-2 px-2.5 font-semibold whitespace-nowrap">{tx("申請者 / 承認者")}</th>
+                    <th className="py-2 px-2.5 font-semibold whitespace-nowrap">{tx("状態")}</th>
+                    <th className="py-2 px-3 font-semibold text-right whitespace-nowrap">{tx("操作")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -1305,17 +1310,17 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                             <span className="font-bold text-slate-900 truncate max-w-[280px]">
                               {d.title}
                             </span>
-                            {d.priority === 'urgent' && <StatusBadge tone="red" label="至急" />}
-                            {d.priority === 'high' && <StatusBadge tone="amber" label="高" />}
+                            {d.priority === 'urgent' && <StatusBadge tone="red" label={tx("至急")} />}
+                            {d.priority === 'high' && <StatusBadge tone="amber" label={tx("高")} />}
                           </div>
                           <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
                             <span className="truncate max-w-[180px]">{d.issuerOrRecipient}</span>
                             <span className="font-mono text-[10px]">{formatDocumentReceiptNumber(d.id)}</span>
-                            <span>添付{d.attachments.length}枚</span>
+                            <span>{tx('添付')}{d.attachments.length}{tx('枚')}</span>
                           </div>
                         </td>
                         <td className="py-2 px-2.5 whitespace-nowrap text-slate-700 font-medium">
-                          {APPROVAL_DOC_TYPE_LABELS[d.docType]}
+                          {tx(APPROVAL_DOC_TYPE_LABELS[d.docType])}
                         </td>
                         <td className="py-2 px-2.5 text-right whitespace-nowrap font-mono font-bold text-slate-900 tabular-nums">
                           {formatYen(d.amountInclTax)}
@@ -1328,24 +1333,24 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                               }`}
                             >
                               {d.dueDate}
-                              {overdue ? ' 超過' : ''}
+                              {overdue ? tx(' 超過') : ''}
                             </span>
                           ) : (
                             <span className="text-slate-400">—</span>
                           )}
                         </td>
                         <td className="py-2 px-2.5 text-[11px] text-slate-600 whitespace-nowrap">
-                          <div>申: {d.applicantName}</div>
-                          <div>承: {d.approverName}</div>
+                          <div>{tx('申:')} {d.applicantName}</div>
+                          <div>{tx('承:')} {d.approverName}</div>
                         </td>
                         <td className="py-2 px-2.5 whitespace-nowrap">
                           <div className="flex flex-col items-start gap-1">
                             <StatusBadge
                               tone={DOC_STATUS_TONE[d.status]}
-                              label={APPROVAL_DOC_STATUS_LABELS[d.status]}
+                              label={tx(APPROVAL_DOC_STATUS_LABELS[d.status])}
                             />
                             {d.linkedExpenseId && (
-                              <StatusBadge tone="green" label="精算連携済" />
+                              <StatusBadge tone="green" label={tx("精算連携済")} />
                             )}
                           </div>
                         </td>
@@ -1355,8 +1360,8 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                             onClick={() => setSelectedDocId(d.id)}
                             className="min-h-[30px] px-2.5 rounded-md border border-slate-300 bg-white hover:bg-slate-900 hover:text-white hover:border-slate-900 text-[11px] font-bold text-slate-800 cursor-pointer transition-colors"
                           >
-                            詳細・確認
-                          </button>
+{tx("詳細・確認")}
+</button>
                         </td>
                       </tr>
                     );
@@ -1382,12 +1387,12 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                           {d.title}
                         </div>
                         <div className="text-xs text-slate-600 truncate">
-                          {APPROVAL_DOC_TYPE_LABELS[d.docType]} ・ {d.issuerOrRecipient}
+                          {tx(APPROVAL_DOC_TYPE_LABELS[d.docType])} ・ {d.issuerOrRecipient}
                         </div>
                       </div>
                       <StatusBadge
                         tone={DOC_STATUS_TONE[d.status]}
-                        label={APPROVAL_DOC_STATUS_LABELS[d.status]}
+                        label={tx(APPROVAL_DOC_STATUS_LABELS[d.status])}
                       />
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -1401,17 +1406,17 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                               overdue ? 'text-rose-700' : 'text-slate-600'
                             }`}
                           >
-                            期限: {d.dueDate}
-                            {overdue ? '（超過）' : ''}
+                            {tx('期限:')} {d.dueDate}
+                            {overdue ? tx('（超過）') : ''}
                           </span>
                         )}
-                        {d.priority === 'urgent' && <StatusBadge tone="red" label="至急" />}
-                        {d.linkedExpenseId && <StatusBadge tone="green" label="連携済" />}
+                        {d.priority === 'urgent' && <StatusBadge tone="red" label={tx("至急")} />}
+                        {d.linkedExpenseId && <StatusBadge tone="green" label={tx("連携済")} />}
                       </div>
                     </div>
                     <div className="flex items-center justify-between text-[11px] text-slate-500">
-                      <span className="truncate">承認者: {d.approverName}</span>
-                      <span className="font-mono shrink-0">添付{d.attachments.length}枚</span>
+                      <span className="truncate">{tx('承認者:')} {d.approverName}</span>
+                      <span className="font-mono shrink-0">{tx('添付')}{d.attachments.length}{tx('枚')}</span>
                     </div>
                   </button>
                 );
@@ -1451,17 +1456,17 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
           className="fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center sm:p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="書類添付・申請フォーム"
+          aria-label={tx("書類添付・申請フォーム")}
         >
           <div className="bg-white w-full h-full sm:h-auto sm:max-h-[92vh] sm:max-w-3xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl">
             {/* Modal Header */}
             <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
               <div className="min-w-0">
                 <h3 className="text-base font-bold text-slate-900">
-                  {form.isNew ? '書類を添付して申請' : '書類を修正・再申請'}
+                  {form.isNew ? tx('書類を添付して申請') : tx('書類を修正・再申請')}
                 </h3>
                 <p className="text-[11px] text-slate-500">
-                  受付番号: <span className="font-mono">{formatDocumentReceiptNumber(form.id)}</span>
+{tx("受付番号:")} <span className="font-mono">{formatDocumentReceiptNumber(form.id)}</span>
                 </p>
               </div>
               <button
@@ -1470,7 +1475,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                   setFormOpen(false);
                   setForm(null);
                 }}
-                aria-label="閉じる"
+                aria-label={tx("閉じる")}
                 className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -1483,10 +1488,10 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="text-xs font-bold text-slate-900">
-                    1. 添付画像（必須・最大{DOC_ATTACHMENT_LIMITS.MAX_FILES_PER_DOC}枚）
+                    {tx('1. 添付画像（必須・最大')}{DOC_ATTACHMENT_LIMITS.MAX_FILES_PER_DOC}{tx('枚）')}
                   </h4>
                   <span className="text-[11px] font-mono text-slate-600 tabular-nums">
-                    {formTotalCount}/{DOC_ATTACHMENT_LIMITS.MAX_FILES_PER_DOC}枚 ・ {formatBytes(formTotalBytes)}/{formatBytes(DOC_ATTACHMENT_LIMITS.MAX_TOTAL_COMPRESSED_BYTES)}
+                    {formTotalCount}/{DOC_ATTACHMENT_LIMITS.MAX_FILES_PER_DOC}{tx('枚')} ・ {formatBytes(formTotalBytes)}/{formatBytes(DOC_ATTACHMENT_LIMITS.MAX_TOTAL_COMPRESSED_BYTES)}
                   </span>
                 </div>
 
@@ -1512,31 +1517,31 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                       className="flex-1 min-h-[44px] px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Camera className="w-4 h-4" />
-                      カメラで撮影
-                    </button>
+{tx("カメラで撮影")}
+</button>
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       className="flex-1 min-h-[44px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Upload className="w-4 h-4" />
-                      画像を選択（複数可）
-                    </button>
+{tx("画像を選択（複数可）")}
+</button>
                   </div>
                   <p className="text-[11px] text-slate-500 text-center mt-1.5">
-                    PCではドラッグ＆ドロップも可。自動圧縮（1枚300KB以下）して無料OCRで項目を読み取ります。
-                  </p>
+{tx("PCではドラッグ＆ドロップも可。自動圧縮（1枚300KB以下）して無料OCRで項目を読み取ります。")}
+</p>
                 </div>
 
                 {formErrors.attachments && (
-                  <p className="text-xs font-semibold text-rose-700">{formErrors.attachments}</p>
+                  <p className="text-xs font-semibold text-rose-700">{tx(formErrors.attachments)}</p>
                 )}
 
                 {ocrBusy && (
                   <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900 flex items-center gap-2">
                     <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                     <div className="flex-1 min-w-0">
-                      <div className="font-semibold truncate">{ocrLabel}</div>
+                      <div className="font-semibold truncate">{tx(ocrLabel)}</div>
                       {ocrPct !== null && (
                         <div className="h-1.5 bg-sky-200 rounded-full mt-1 overflow-hidden">
                           <div className="h-full bg-sky-600 transition-all" style={{ width: `${ocrPct}%` }} />
@@ -1548,7 +1553,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
 
                 {ocrHint && (
                   <NoticeBanner type={ocrHint.startsWith('重複注意') ? 'warn' : 'info'}>
-                    {ocrHint}
+                    {tx(ocrHint)}
                   </NoticeBanner>
                 )}
 
@@ -1561,15 +1566,15 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                       >
                         <div className="font-semibold text-slate-800 truncate">{att.fileName}</div>
                         <div className="text-slate-500 font-mono">
-                          保存済 {formatBytes(att.compressedSizeBytes)}
+                          {tx('保存済')} {formatBytes(att.compressedSizeBytes)}
                         </div>
                         <button
                           type="button"
                           onClick={() => handleRemoveExistingAttachment(att.id)}
                           className="text-rose-700 font-semibold flex items-center gap-1 min-h-[32px] cursor-pointer"
                         >
-                          <Trash2 className="w-3.5 h-3.5" /> 削除
-                        </button>
+                          <Trash2 className="w-3.5 h-3.5" /> {tx("削除")}
+</button>
                       </div>
                     ))}
                     {form.newAttachments.map((att) => (
@@ -1591,11 +1596,11 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                           <button
                             type="button"
                             onClick={() => handleRemoveNewAttachment(att.id)}
-                            aria-label={`${att.fileName} を削除`}
+                            aria-label={tx(`${att.fileName} を削除`)}
                             className="text-rose-700 font-bold px-1.5 py-0.5 rounded hover:bg-rose-50 cursor-pointer min-h-[28px]"
                           >
-                            削除
-                          </button>
+{tx("削除")}
+</button>
                         </div>
                       </div>
                     ))}
@@ -1605,11 +1610,11 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
 
               {/* Section 2: Extracted Fields (PC 2-col, Mobile 1-col) */}
               <div className="space-y-2.5 border-t border-slate-200 pt-3">
-                <h4 className="text-xs font-bold text-slate-900">2. 書類の内容（確認・修正）</h4>
+                <h4 className="text-xs font-bold text-slate-900">{tx("2. 書類の内容（確認・修正）")}</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      書類種別 <span className="text-rose-600">*</span>
+{tx("書類種別")} <span className="text-rose-600">*</span>
                     </label>
                     <select
                       value={form.docType}
@@ -1618,7 +1623,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                     >
                       {DOC_TYPES.map((t) => (
                         <option key={t} value={t}>
-                          {APPROVAL_DOC_TYPE_LABELS[t]}
+                          {tx(APPROVAL_DOC_TYPE_LABELS[t])}
                         </option>
                       ))}
                     </select>
@@ -1626,34 +1631,34 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      件名 <span className="text-rose-600">*</span>
+{tx("件名")} <span className="text-rose-600">*</span>
                     </label>
                     <input
                       type="text"
                       value={form.title}
                       onChange={(e) => setForm({ ...form, title: e.target.value })}
-                      placeholder="例: 12月分デザイン制作費請求"
+                      placeholder={tx("例: 12月分デザイン制作費請求")}
                       className={`w-full min-h-[44px] sm:min-h-[36px] px-2.5 rounded-lg border text-base sm:text-sm ${
                         formErrors.title ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'
                       }`}
                     />
-                    {formErrors.title && <p className="text-[11px] text-rose-700 mt-0.5">{formErrors.title}</p>}
+                    {formErrors.title && <p className="text-[11px] text-rose-700 mt-0.5">{tx(formErrors.title)}</p>}
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      発行者・提出先 <span className="text-rose-600">*</span>
+{tx("発行者・提出先")} <span className="text-rose-600">*</span>
                       {form.confidenceFlags.issuerOrRecipient === 'low' && (
                         <span className="ml-1.5 text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">
-                          要確認
-                        </span>
+{tx("要確認")}
+</span>
                       )}
                     </label>
                     <input
                       type="text"
                       value={form.issuerOrRecipient}
                       onChange={(e) => setForm({ ...form, issuerOrRecipient: e.target.value })}
-                      placeholder="例: 九州デザイン制作合同会社 / 総務担当"
+                      placeholder={tx("例: 九州デザイン制作合同会社 / 総務担当")}
                       className={`w-full min-h-[44px] sm:min-h-[36px] px-2.5 rounded-lg border text-base sm:text-sm ${
                         formErrors.issuerOrRecipient
                           ? 'border-rose-500 bg-rose-50/40'
@@ -1663,26 +1668,26 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                       }`}
                     />
                     {formErrors.issuerOrRecipient && (
-                      <p className="text-[11px] text-rose-700 mt-0.5">{formErrors.issuerOrRecipient}</p>
+                      <p className="text-[11px] text-rose-700 mt-0.5">{tx(formErrors.issuerOrRecipient)}</p>
                     )}
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      登録番号（インボイス・任意）
-                    </label>
+{tx("登録番号（インボイス・任意）")}
+</label>
                     <input
                       type="text"
                       value={form.invoiceNumber}
                       onChange={(e) => setForm({ ...form, invoiceNumber: e.target.value })}
-                      placeholder="例: T1234567890123"
+                      placeholder={tx("例: T1234567890123")}
                       className="w-full min-h-[44px] sm:min-h-[36px] px-2.5 rounded-lg border border-slate-300 bg-white text-base sm:text-sm font-mono"
                     />
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      発行日 <span className="text-rose-600">*</span>
+{tx("発行日")} <span className="text-rose-600">*</span>
                     </label>
                     <input
                       type="date"
@@ -1691,14 +1696,14 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                       className="w-full min-h-[44px] sm:min-h-[36px] px-2.5 rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
                     />
                     {formErrors.issueDate && (
-                      <p className="text-[11px] text-rose-700 mt-0.5">{formErrors.issueDate}</p>
+                      <p className="text-[11px] text-rose-700 mt-0.5">{tx(formErrors.issueDate)}</p>
                     )}
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      支払・提出期限（任意）
-                    </label>
+{tx("支払・提出期限（任意）")}
+</label>
                     <input
                       type="date"
                       value={form.dueDate}
@@ -1709,46 +1714,46 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      税込金額（円・任意／申請書は空欄可）
-                    </label>
+{tx("税込金額（円・任意／申請書は空欄可）")}
+</label>
                     <input
                       type="number"
                       inputMode="numeric"
                       min={0}
                       value={form.amountInclTax}
                       onChange={(e) => setForm({ ...form, amountInclTax: e.target.value })}
-                      placeholder="金額なしの場合は空欄"
+                      placeholder={tx("金額なしの場合は空欄")}
                       className="w-full min-h-[44px] sm:min-h-[36px] px-2.5 rounded-lg border border-slate-300 bg-white text-base sm:text-sm font-mono tabular-nums"
                     />
                     {formErrors.amountInclTax && (
-                      <p className="text-[11px] text-rose-700 mt-0.5">{formErrors.amountInclTax}</p>
+                      <p className="text-[11px] text-rose-700 mt-0.5">{tx(formErrors.amountInclTax)}</p>
                     )}
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      消費税額（円・任意）
-                    </label>
+{tx("消費税額（円・任意）")}
+</label>
                     <input
                       type="number"
                       inputMode="numeric"
                       min={0}
                       value={form.taxAmount}
                       onChange={(e) => setForm({ ...form, taxAmount: e.target.value })}
-                      placeholder="例: 3000"
+                      placeholder={tx("例: 3000")}
                       className="w-full min-h-[44px] sm:min-h-[36px] px-2.5 rounded-lg border border-slate-300 bg-white text-base sm:text-sm font-mono tabular-nums"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      摘要・申請理由（任意）
-                    </label>
+{tx("摘要・申請理由（任意）")}
+</label>
                     <textarea
                       rows={2}
                       value={form.summary}
                       onChange={(e) => setForm({ ...form, summary: e.target.value })}
-                      placeholder="内容・目的・補足事項を入力"
+                      placeholder={tx("内容・目的・補足事項を入力")}
                       className="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-sm leading-snug"
                     />
                   </div>
@@ -1757,11 +1762,11 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
 
               {/* Section 3: Routing */}
               <div className="space-y-2.5 border-t border-slate-200 pt-3">
-                <h4 className="text-xs font-bold text-slate-900">3. 申請・承認ルート</h4>
+                <h4 className="text-xs font-bold text-slate-900">{tx("3. 申請・承認ルート")}</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      部門 <span className="text-rose-600">*</span>
+{tx("部門")} <span className="text-rose-600">*</span>
                     </label>
                     <select
                       value={form.department}
@@ -1770,7 +1775,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                     >
                       {EXPENSE_DEPARTMENTS.map((d) => (
                         <option key={d} value={d}>
-                          {d}
+                          {tx(d)}
                         </option>
                       ))}
                     </select>
@@ -1778,20 +1783,20 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      プロジェクト（任意）
-                    </label>
+{tx("プロジェクト（任意）")}
+</label>
                     <input
                       type="text"
                       value={form.project}
                       onChange={(e) => setForm({ ...form, project: e.target.value })}
-                      placeholder="例: 医療福祉Web案件"
+                      placeholder={tx("例: 医療福祉Web案件")}
                       className="w-full min-h-[44px] sm:min-h-[36px] px-2.5 rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
                     />
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      承認者 <span className="text-rose-600">*</span>
+{tx("承認者")} <span className="text-rose-600">*</span>
                     </label>
                     <select
                       value={form.approverUid}
@@ -1807,27 +1812,27 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                         formErrors.approverUid ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'
                       }`}
                     >
-                      <option value="">承認者を選択してください</option>
+                      <option value="">{tx("承認者を選択してください")}</option>
                       {approverOptions.map((o) => (
                         <option key={o.uid} value={o.uid}>
-                          {o.name}
+                          {tx(o.name)}
                         </option>
                       ))}
                     </select>
                     {formErrors.approverUid && (
-                      <p className="text-[11px] text-rose-700 mt-0.5">{formErrors.approverUid}</p>
+                      <p className="text-[11px] text-rose-700 mt-0.5">{tx(formErrors.approverUid)}</p>
                     )}
                     {approverOptions.length === 0 && (
                       <p className="text-[11px] text-amber-800 mt-0.5">
-                        他のワークスペースメンバーが未登録です。下書き保存は可能です。
-                      </p>
+{tx("他のワークスペースメンバーが未登録です。下書き保存は可能です。")}
+</p>
                     )}
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      優先度
-                    </label>
+{tx("優先度")}
+</label>
                     <select
                       value={form.priority}
                       onChange={(e) => setForm({ ...form, priority: e.target.value as ApprovalDocPriority })}
@@ -1835,7 +1840,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                     >
                       {(['low', 'normal', 'high', 'urgent'] as ApprovalDocPriority[]).map((p) => (
                         <option key={p} value={p}>
-                          {APPROVAL_DOC_PRIORITY_LABELS[p]}
+                          {tx(APPROVAL_DOC_PRIORITY_LABELS[p])}
                         </option>
                       ))}
                     </select>
@@ -1852,8 +1857,8 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                 onClick={() => void handleSubmitForm('draft')}
                 className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer disabled:opacity-50"
               >
-                下書き保存
-              </button>
+{tx("下書き保存")}
+</button>
               <button
                 type="button"
                 disabled={isSaving || ocrBusy}
@@ -1861,7 +1866,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                 className="min-h-[44px] sm:min-h-[36px] px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
-                申請する
+                {tx('申請する')}
               </button>
             </div>
           </div>
@@ -1886,7 +1891,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
             className="fixed inset-0 z-50 bg-slate-900/65 flex items-end sm:items-center justify-center sm:p-4"
             role="dialog"
             aria-modal="true"
-            aria-label="書類詳細・承認"
+            aria-label={tx("書類詳細・承認")}
           >
             <div className="bg-white w-full h-full sm:h-auto sm:max-h-[92vh] sm:max-w-4xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl">
               {/* Header */}
@@ -1895,16 +1900,16 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                   <div className="flex flex-wrap items-center gap-1.5">
                     <StatusBadge
                       tone={DOC_STATUS_TONE[selectedDoc.status]}
-                      label={APPROVAL_DOC_STATUS_LABELS[selectedDoc.status]}
+                      label={tx(APPROVAL_DOC_STATUS_LABELS[selectedDoc.status])}
                     />
-                    <StatusBadge tone="slate" label={APPROVAL_DOC_TYPE_LABELS[selectedDoc.docType]} />
+                    <StatusBadge tone="slate" label={tx(APPROVAL_DOC_TYPE_LABELS[selectedDoc.docType])} />
                     <StatusBadge
                       tone={DOC_PRIORITY_TONE[selectedDoc.priority]}
-                      label={`優先: ${APPROVAL_DOC_PRIORITY_LABELS[selectedDoc.priority]}`}
+                      label={tx(`優先: ${APPROVAL_DOC_PRIORITY_LABELS[selectedDoc.priority]}`)}
                     />
-                    {overdue && <StatusBadge tone="red" label="期限超過" />}
+                    {overdue && <StatusBadge tone="red" label={tx("期限超過")} />}
                     {selectedDoc.linkedExpenseId && (
-                      <StatusBadge tone="green" label="精算連携済" />
+                      <StatusBadge tone="green" label={tx("精算連携済")} />
                     )}
                   </div>
                   <h3 className="text-base font-bold text-slate-900 break-anywhere">
@@ -1917,7 +1922,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedDocId(null)}
-                  aria-label="閉じる"
+                  aria-label={tx("閉じる")}
                   className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600 cursor-pointer shrink-0"
                 >
                   <X className="w-5 h-5" />
@@ -1930,13 +1935,13 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                 <div className="space-y-2 min-w-0">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold text-slate-900">
-                      添付画像（{selectedDoc.attachments.length}枚）
+                      {tx('添付画像（')}{selectedDoc.attachments.length}{tx('枚）')}
                     </span>
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => setZoomLevel((z) => (z === 2 ? 1.5 : z === 1.5 ? 1 : 1))}
-                        aria-label="縮小"
+                        aria-label={tx("縮小")}
                         className="min-w-[36px] min-h-[36px] sm:min-w-[28px] sm:min-h-[28px] rounded border border-slate-300 bg-white flex items-center justify-center cursor-pointer"
                       >
                         <ZoomOut className="w-3.5 h-3.5" />
@@ -1945,7 +1950,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                       <button
                         type="button"
                         onClick={() => setZoomLevel((z) => (z === 1 ? 1.5 : z === 1.5 ? 2 : 2))}
-                        aria-label="拡大"
+                        aria-label={tx("拡大")}
                         className="min-w-[36px] min-h-[36px] sm:min-w-[28px] sm:min-h-[28px] rounded border border-slate-300 bg-white flex items-center justify-center cursor-pointer"
                       >
                         <ZoomIn className="w-3.5 h-3.5" />
@@ -1957,7 +1962,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                     {detailLoadingChunks ? (
                       <div className="flex flex-col items-center gap-1.5 text-xs text-slate-600">
                         <Loader2 className="w-5 h-5 animate-spin" />
-                        <span>分割画像を復元中...</span>
+                        <span>{tx("分割画像を復元中...")}</span>
                       </div>
                     ) : activeImg?.dataUrl ? (
                       <img
@@ -1971,7 +1976,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                       />
                     ) : (
                       <span className="text-xs text-slate-500 px-3 text-center">
-                        {activeImg?.error || '添付画像はありません'}
+                        {tx(activeImg?.error || '添付画像はありません')}
                       </span>
                     )}
                   </div>
@@ -1987,17 +1992,17 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                         {activeImg.hashOk ? (
                           <>
                             <ShieldCheck className="w-3.5 h-3.5" />
-                            SHA-256改ざん検証済
-                          </>
+{tx("SHA-256改ざん検証済")}
+</>
                         ) : (
                           <>
                             <ShieldAlert className="w-3.5 h-3.5" />
-                            ハッシュ不一致・要確認
-                          </>
+{tx("ハッシュ不一致・要確認")}
+</>
                         )}
                       </span>
                       <span className="font-mono text-slate-500 truncate max-w-[180px]">
-                        {formatBytes(activeImg.meta.compressedSizeBytes)} / {activeImg.meta.chunkCount}分割
+                        {formatBytes(activeImg.meta.compressedSizeBytes)} / {activeImg.meta.chunkCount}{tx('分割')}
                       </span>
                     </div>
                   )}
@@ -2018,7 +2023,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                               : 'bg-white text-slate-700 border-slate-300'
                           }`}
                         >
-                          {idx + 1}枚目
+                          {idx + 1}{tx('枚目')}
                         </button>
                       ))}
                     </div>
@@ -2029,49 +2034,49 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                 <div className="space-y-3 min-w-0">
                   <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
                     <div>
-                      <dt className="text-[11px] text-slate-500">発行者・提出先</dt>
+                      <dt className="text-[11px] text-slate-500">{tx("発行者・提出先")}</dt>
                       <dd className="font-semibold text-slate-900 break-anywhere">{selectedDoc.issuerOrRecipient}</dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] text-slate-500">金額（税込）</dt>
+                      <dt className="text-[11px] text-slate-500">{tx("金額（税込）")}</dt>
                       <dd className="font-mono font-bold text-slate-900 text-sm tabular-nums">
                         {formatYen(selectedDoc.amountInclTax)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] text-slate-500">発行日</dt>
+                      <dt className="text-[11px] text-slate-500">{tx("発行日")}</dt>
                       <dd className="font-mono text-slate-800">{selectedDoc.issueDate}</dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] text-slate-500">支払・提出期限</dt>
+                      <dt className="text-[11px] text-slate-500">{tx("支払・提出期限")}</dt>
                       <dd className={`font-mono font-semibold ${overdue ? 'text-rose-700' : 'text-slate-800'}`}>
                         {selectedDoc.dueDate || '—'}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] text-slate-500">申請者</dt>
+                      <dt className="text-[11px] text-slate-500">{tx("申請者")}</dt>
                       <dd className="font-medium text-slate-800 break-anywhere">{selectedDoc.applicantName}</dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] text-slate-500">承認者</dt>
+                      <dt className="text-[11px] text-slate-500">{tx("承認者")}</dt>
                       <dd className="font-medium text-slate-800 break-anywhere">{selectedDoc.approverName}</dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] text-slate-500">部門 / 案件</dt>
+                      <dt className="text-[11px] text-slate-500">{tx("部門 / 案件")}</dt>
                       <dd className="text-slate-800 break-anywhere">
-                        {selectedDoc.department}
+                        {tx(selectedDoc.department)}
                         {selectedDoc.project ? ` / ${selectedDoc.project}` : ''}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] text-slate-500">登録番号</dt>
+                      <dt className="text-[11px] text-slate-500">{tx("登録番号")}</dt>
                       <dd className="font-mono text-slate-800 break-anywhere">
                         {selectedDoc.invoiceNumber || '—'}
                       </dd>
                     </div>
                     {selectedDoc.summary && (
                       <div className="col-span-2 pt-1 border-t border-slate-200">
-                        <dt className="text-[11px] text-slate-500">摘要・申請理由</dt>
+                        <dt className="text-[11px] text-slate-500">{tx("摘要・申請理由")}</dt>
                         <dd className="text-slate-800 whitespace-pre-wrap break-anywhere mt-0.5">
                           {selectedDoc.summary}
                         </dd>
@@ -2081,7 +2086,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
 
                   {selectedDoc.decisionReason && (
                     <NoticeBanner type={selectedDoc.status === 'approved' ? 'ok' : 'err'}>
-                      <span className="font-bold">決裁コメント：</span>
+                      <span className="font-bold">{tx("決裁コメント：")}</span>
                       {selectedDoc.decisionReason}
                     </NoticeBanner>
                   )}
@@ -2089,9 +2094,9 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                   {/* Duplicate expense warning */}
                   {dupExpense && !selectedDoc.linkedExpenseId && (
                     <NoticeBanner type="warn">
-                      <span className="font-bold">二重計上注意：</span>
-                      経費精算に類似データ（{dupExpense.vendorName} / ¥
-                      {dupExpense.totalInclTax.toLocaleString()} / {dupExpense.issueDate}）が存在します。
+                      <span className="font-bold">{tx("二重計上注意：")}</span>
+                      {tx('経費精算に類似データ（')}{dupExpense.vendorName} / ¥
+                      {dupExpense.totalInclTax.toLocaleString()} / {dupExpense.issueDate}{tx('）が存在します。')}
                     </NoticeBanner>
                   )}
 
@@ -2106,15 +2111,15 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                       className="w-full min-h-[44px] px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <ReceiptJapaneseYen className="w-4 h-4" />
-                      経費精算申請へ引き継ぐ
-                    </button>
+{tx("経費精算申請へ引き継ぐ")}
+</button>
                   )}
 
                   {selectedDoc.linkedExpenseId && (
                     <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900 flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 shrink-0" />
                       <span>
-                        経費精算に連携済み（ID: <span className="font-mono">{selectedDoc.linkedExpenseId}</span>）
+{tx("経費精算に連携済み（ID:")} <span className="font-mono">{selectedDoc.linkedExpenseId}</span>）
                       </span>
                     </div>
                   )}
@@ -2122,16 +2127,16 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                   {/* Self-approval ban notice */}
                   {perms.isSelfApprovalBlocked && (
                     <NoticeBanner type="warn">
-                      自分の申請書類は承認・差戻しできません（管理者を含む自己承認禁止）。
-                    </NoticeBanner>
+{tx("自分の申請書類は承認・差戻しできません（管理者を含む自己承認禁止）。")}
+</NoticeBanner>
                   )}
 
                   {/* Approver controls */}
                   {(perms.canApprove || perms.canReturnOrReject) && (
                     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
                       <label className="block text-xs font-bold text-slate-900">
-                        承認・差戻し・却下（差戻し／却下は理由必須）
-                      </label>
+{tx("承認・差戻し・却下（差戻し／却下は理由必須）")}
+</label>
                       <textarea
                         rows={2}
                         value={decisionReason}
@@ -2139,11 +2144,11 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                           setDecisionReason(e.target.value);
                           setDecisionError('');
                         }}
-                        placeholder="承認コメント、または差戻し・却下の理由を入力"
+                        placeholder={tx("承認コメント、または差戻し・却下の理由を入力")}
                         className="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
                       />
                       {decisionError && (
-                        <p className="text-xs font-semibold text-rose-700">{decisionError}</p>
+                        <p className="text-xs font-semibold text-rose-700">{tx(decisionError)}</p>
                       )}
                       <div className="grid grid-cols-3 gap-2">
                         <button
@@ -2152,24 +2157,24 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                           onClick={() => void handleDecision('approved')}
                           className="min-h-[44px] sm:min-h-[36px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
                         >
-                          <CheckCircle2 className="w-3.5 h-3.5" /> 承認する
-                        </button>
+                          <CheckCircle2 className="w-3.5 h-3.5" /> {tx("承認する")}
+</button>
                         <button
                           type="button"
                           disabled={decisionBusy}
                           onClick={() => void handleDecision('returned')}
                           className="min-h-[44px] sm:min-h-[36px] rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
                         >
-                          <RotateCcw className="w-3.5 h-3.5" /> 差戻す
-                        </button>
+                          <RotateCcw className="w-3.5 h-3.5" /> {tx("差戻す")}
+</button>
                         <button
                           type="button"
                           disabled={decisionBusy}
                           onClick={() => void handleDecision('rejected')}
                           className="min-h-[44px] sm:min-h-[36px] rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
                         >
-                          <XCircle className="w-3.5 h-3.5" /> 却下する
-                        </button>
+                          <XCircle className="w-3.5 h-3.5" /> {tx("却下する")}
+</button>
                       </div>
                     </div>
                   )}
@@ -2177,8 +2182,8 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                   {/* History Timeline */}
                   <div className="space-y-1.5">
                     <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1">
-                      <History className="w-3.5 h-3.5" /> 操作履歴
-                    </h4>
+                      <History className="w-3.5 h-3.5" /> {tx("操作履歴")}
+</h4>
                     <ol className="space-y-1 border-l-2 border-slate-200 pl-2.5 text-[11px]">
                       {(selectedDoc.history || []).map((h, i) => (
                         <li key={`${h.at}_${i}`}>
@@ -2192,7 +2197,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                             <div className="flex flex-wrap items-center justify-between gap-1.5">
                               <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                                 <span className="font-bold text-slate-900">
-                                  {APPROVAL_DOC_HISTORY_LABELS[h.action]}
+                                  {tx(APPROVAL_DOC_HISTORY_LABELS[h.action])}
                                 </span>
                                 <span className="text-slate-600">{h.actorName}</span>
                                 <span className="font-mono text-[10px] text-slate-400">
@@ -2200,8 +2205,8 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                                 </span>
                               </div>
                               <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-indigo-600 shrink-0">
-                                詳細
-                                <ChevronRight className="w-3 h-3" />
+{tx("詳細")}
+<ChevronRight className="w-3 h-3" />
                               </span>
                             </div>
                             {h.reason && (
@@ -2224,8 +2229,8 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                       onClick={() => openEditForm(selectedDoc)}
                       className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
                     >
-                      <Edit3 className="w-3.5 h-3.5" /> 修正・再申請
-                    </button>
+                      <Edit3 className="w-3.5 h-3.5" /> {tx("修正・再申請")}
+</button>
                   )}
                   {perms.canCancel && (
                     <button
@@ -2234,8 +2239,8 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                       onClick={() => void handleCancel(selectedDoc)}
                       className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 text-xs font-bold cursor-pointer disabled:opacity-50"
                     >
-                      申請を取り消す
-                    </button>
+{tx("申請を取り消す")}
+</button>
                   )}
                 </div>
                 <button
@@ -2243,8 +2248,8 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                   onClick={() => setSelectedDocId(null)}
                   className="min-h-[44px] sm:min-h-[34px] px-4 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer ml-auto"
                 >
-                  閉じる
-                </button>
+{tx("閉じる")}
+</button>
               </div>
             </div>
           </div>
@@ -2256,10 +2261,10 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
           selectedHistoryEntry
             ? {
                 id: `${selectedHistoryEntry.doc.id}_hist_${selectedHistoryEntry.index}`,
-                sourceLabel: '書類操作履歴',
+                sourceLabel: tx('書類操作履歴'),
                 occurredAt: selectedHistoryEntry.entry.at.replace('T', ' ').slice(0, 19),
-                eventType: APPROVAL_DOC_HISTORY_LABELS[selectedHistoryEntry.entry.action],
-                status: APPROVAL_DOC_STATUS_LABELS[selectedHistoryEntry.doc.status],
+                eventType: tx(APPROVAL_DOC_HISTORY_LABELS[selectedHistoryEntry.entry.action]),
+                status: tx(APPROVAL_DOC_STATUS_LABELS[selectedHistoryEntry.doc.status]),
                 statusTone:
                   selectedHistoryEntry.entry.action === 'approved'
                     ? 'success'
@@ -2272,29 +2277,29 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                 actor: selectedHistoryEntry.entry.actorName,
                 actorId: selectedHistoryEntry.entry.actorUid,
                 workspace: workspaceId || undefined,
-                targetLabel: `${APPROVAL_DOC_TYPE_LABELS[selectedHistoryEntry.doc.docType]}：${selectedHistoryEntry.doc.title}`,
+                targetLabel: tx(`${APPROVAL_DOC_TYPE_LABELS[selectedHistoryEntry.doc.docType]}：${selectedHistoryEntry.doc.title}`),
                 targetId: selectedHistoryEntry.doc.id,
                 summary:
                   selectedHistoryEntry.entry.reason ||
-                  `${selectedHistoryEntry.doc.title} に対して「${APPROVAL_DOC_HISTORY_LABELS[selectedHistoryEntry.entry.action]}」を実行しました。`,
+                  tx(`${selectedHistoryEntry.doc.title} に対して「${APPROVAL_DOC_HISTORY_LABELS[selectedHistoryEntry.entry.action]}」を実行しました。`),
                 relatedIds: [
                   {
-                    label: '受付番号',
+                    label: tx('受付番号'),
                     value: formatDocumentReceiptNumber(selectedHistoryEntry.doc.id),
                   },
                   ...(selectedHistoryEntry.doc.linkedExpenseId
                     ? [
                         {
-                          label: '経費ID',
+                          label: tx('経費ID'),
                           value: selectedHistoryEntry.doc.linkedExpenseId,
                         },
                       ]
                     : []),
                 ],
                 metadata: {
-                  docType: APPROVAL_DOC_TYPE_LABELS[selectedHistoryEntry.doc.docType],
+                  docType: tx(APPROVAL_DOC_TYPE_LABELS[selectedHistoryEntry.doc.docType]),
                   action: selectedHistoryEntry.entry.action,
-                  department: selectedHistoryEntry.doc.department,
+                  department: tx(selectedHistoryEntry.doc.department),
                   amountInclTax: selectedHistoryEntry.doc.amountInclTax ?? null,
                   attachmentsCount: selectedHistoryEntry.doc.attachments?.length || 0,
                 },
@@ -2329,7 +2334,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
         onCapture={(file) => {
           void handleAttachFiles([file], true);
         }}
-        title={`${form ? APPROVAL_DOC_TYPE_LABELS[form.docType] : '書類'}のカメラ撮影`}
+        title={tx(`${form ? APPROVAL_DOC_TYPE_LABELS[form.docType] : '書類'}のカメラ撮影`)}
       />
     </div>
   );

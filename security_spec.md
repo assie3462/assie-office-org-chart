@@ -31,3 +31,10 @@
 11. **Proxy punch on `/attendanceRecords/a1` (`userUid != auth.uid`) or uploading `faceImage` / `faceTemplate`, or saving an `apiToken` in `/settings/kintoneSync`**: DENIED.
 12. **General user modifies `/supportTickets/t1` status or injects shadow fields / tampers with `/auditLogs` or `/ledgerHistory`**: DENIED.
 
+
+## 3. P0運用（2026-12-20）
+- 権限分離: 社長=全体admin＋ワークスペース所有者、管理者=WS admin、編集者=editor、一般社員=viewer。一般社員は本人の経費・勤怠のみ閲覧でき、監査ログ・仕訳・資金化・他者経費は編集者/管理者のみ（Firestore Rules）。
+- バックアップ: 管理者が月1回「クラウド・権限」タブからJSONバックアップ＋監査CSV、各タブの経費/勤務表/仕訳CSVを保管する。Spark無料枠のため自動バックアップは使わない。
+- 復旧: 自動上書きしない。管理者がJSON/CSVを確認し、組織図は再登録、経費・勤怠はCSVから手入力または修正申請で戻す。復旧前に現状もバックアップする。
+- 勤怠: 打刻は本人限定・改変不可、サーバー受信時刻（createdAt）を保存。通信エラー時は端末内に保留し同一IDで再送（冪等）。位置情報は同意時のみ約100m単位で保存し、メール・顔画像・生体テンプレートは保存しない。
+- 注意: firestore.rules の変更はコードpushだけでは反映されない。Firebaseコンソール等でのRulesデプロイ後に実機で権限確認すること。

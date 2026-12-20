@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useTx } from '../i18n';
 import {
   AlertTriangle,
   Camera,
@@ -122,6 +123,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
   onUpdateReportNotes,
   onDeleteReport,
 }) => {
+  const tx = useTx();
   const [subTab, setSubTab] = useState<SubTab>('capture');
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -484,16 +486,16 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
   return (
     <div className="space-y-4">
       <PageHeader
-        eyebrow="社内経費精算 & 実績報告（無料範囲）"
-        title="経費精算・実績報告書"
-        description="領収書を無料OCRまたは手入力で精算し、承認後に実績報告書・CSVを作成します（原本画像はクラウド非保存）。"
+        eyebrow={tx("社内経費精算 & 実績報告（無料範囲）")}
+        title={tx("経費精算・実績報告書")}
+        description={tx("領収書を無料OCRまたは手入力で精算し、承認後に実績報告書・CSVを作成します（原本画像はクラウド非保存）。")}
         badges={
           <>
-            <StatusBadge tone="slate" label="Spark無料枠・OCR併用" />
-            {isLocalPreview && <StatusBadge tone="amber" label="ローカル検証保存中" />}
+            <StatusBadge tone="slate" label={tx("Spark無料枠・OCR併用")} />
+            {isLocalPreview && <StatusBadge tone="amber" label={tx("ローカル検証保存中")} />}
             <StatusBadge
               tone="blue"
-              label={`権限: ${globalRole || 'guest'} / ${workspaceRole || (isLocalPreview ? 'local' : 'viewer')}`}
+              label={tx(`権限: ${globalRole || 'guest'} / ${workspaceRole || (isLocalPreview ? 'local' : 'viewer')}`)}
             />
           </>
         }
@@ -504,8 +506,8 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
             className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <Camera className="w-4 h-4 text-emerald-400" />
-            領収書を撮影・精算入力
-          </button>
+{tx("領収書を撮影・精算入力")}
+</button>
         }
       />
 
@@ -521,8 +523,8 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
           }`}
         >
           <Camera className="h-3.5 w-3.5" />
-          撮影・自動精算
-        </button>
+{tx("撮影・自動精算")}
+</button>
         <button
           type="button"
           onClick={() => setSubTab('list')}
@@ -533,7 +535,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
           }`}
         >
           <ReceiptJapaneseYen className="h-3.5 w-3.5" />
-          申請一覧・承認 ({expenses.length})
+          {tx("申請一覧・承認")} ({expenses.length})
         </button>
         <button
           type="button"
@@ -545,7 +547,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
           }`}
         >
           <FileBarChart2 className="h-3.5 w-3.5" />
-          実績報告書 ({savedReports.length})
+          {tx("実績報告書")} ({savedReports.length})
         </button>
         <button
           type="button"
@@ -557,8 +559,8 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
           }`}
         >
           <Coins className="h-3.5 w-3.5" />
-          お金の使い道（0.01円単位）
-        </button>
+{tx("お金の使い道（0.01円単位）")}
+</button>
       </div>
 
       {globalNotice && (
@@ -576,7 +578,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
           ) : (
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           )}
-          <span>{globalNotice.text}</span>
+          <span>{tx(globalNotice.text)}</span>
         </div>
       )}
 
@@ -628,7 +630,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
             {isProcessing ? (
               <div className="mx-auto flex max-w-md flex-col items-center justify-center py-6 space-y-3">
                 <Loader2 className="h-9 w-9 animate-spin text-slate-800" />
-                <p className="text-sm font-bold text-slate-900">{processingLabel}</p>
+                <p className="text-sm font-bold text-slate-900">{tx(processingLabel)}</p>
                 {processingPct !== null && (
                   <div className="w-full space-y-1">
                     <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
@@ -638,13 +640,13 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                       />
                     </div>
                     <p className="font-mono-tabular text-[11px] font-semibold text-slate-600">
-                      進捗: {processingPct}%
+                      {tx("進捗:")} {processingPct}%
                     </p>
                   </div>
                 )}
                 <p className="text-xs text-slate-500">
-                  書類種別・発行日・支払先・金額・税率（8%/10%混在）・インボイス登録番号を自動抽出しています。
-                </p>
+{tx("書類種別・発行日・支払先・金額・税率（8%/10%混在）・インボイス登録番号を自動抽出しています。")}
+</p>
               </div>
             ) : (
               <div className="mx-auto max-w-xl space-y-4">
@@ -653,12 +655,11 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-slate-900">
-                    請求書・領収書・レシートを撮影して自動精算
-                  </h3>
+{tx("請求書・領収書・レシートを撮影して自動精算")}
+</h3>
                   <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                    スマホのカメラ撮影または画像ドロップだけで、金額・税率・発行者・インボイス番号・勘定科目を自動抽出。
-                    信頼度が低い項目だけを強調表示し、確認後ワンタップで申請できます。
-                  </p>
+{tx("スマホのカメラ撮影または画像ドロップだけで、金額・税率・発行者・インボイス番号・勘定科目を自動抽出。信頼度が低い項目だけを強調表示し、確認後ワンタップで申請できます。")}
+</p>
                 </div>
 
                 <div className="flex flex-col justify-center gap-2.5 sm:flex-row">
@@ -668,16 +669,16 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                     className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-slate-800 cursor-pointer"
                   >
                     <Camera className="h-4 w-4" />
-                    カメラで撮影する
-                  </button>
+{tx("カメラで撮影する")}
+</button>
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 hover:bg-slate-50"
                   >
                     <Upload className="h-4 w-4" />
-                    画像ファイルを選択
-                  </button>
+{tx("画像ファイルを選択")}
+</button>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-center gap-2 pt-2 border-t border-slate-100">
@@ -687,22 +688,22 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
                   >
                     <FilePlus2 className="h-3.5 w-3.5" />
-                    手入力で新規作成
-                  </button>
+{tx("手入力で新規作成")}
+</button>
                   <button
                     type="button"
                     onClick={() => handleDemoSample('receipt')}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100"
                   >
-                    デモ見本レシートで試す（合成画像）
-                  </button>
+{tx("デモ見本レシートで試す（合成画像）")}
+</button>
                   <button
                     type="button"
                     onClick={() => handleDemoSample('invoice')}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100"
                   >
-                    デモ見本請求書で試す（合成画像）
-                  </button>
+{tx("デモ見本請求書で試す（合成画像）")}
+</button>
                 </div>
               </div>
             )}
@@ -732,9 +733,9 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white">
                     {c.step}
                   </span>
-                  <h4 className="text-sm font-bold text-slate-900">{c.title}</h4>
+                  <h4 className="text-sm font-bold text-slate-900">{tx(c.title)}</h4>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-slate-600">{c.desc}</p>
+                <p className="mt-2 text-xs leading-relaxed text-slate-600">{tx(c.desc)}</p>
               </div>
             ))}
           </div>
@@ -747,32 +748,32 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
           {/* Totals KPI bar */}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 print-break-inside-avoid">
             <div className="rounded-xl border border-slate-200 bg-white p-3">
-              <p className="text-[11px] font-semibold text-slate-500">有効件数</p>
-              <p className="font-mono-tabular text-xl font-bold text-slate-900">{totals.count}件</p>
+              <p className="text-[11px] font-semibold text-slate-500">{tx("有効件数")}</p>
+              <p className="font-mono-tabular text-xl font-bold text-slate-900">{totals.count}{tx("件")}</p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white p-3">
-              <p className="text-[11px] font-semibold text-slate-500">税込合計</p>
+              <p className="text-[11px] font-semibold text-slate-500">{tx("税込合計")}</p>
               <p className="font-mono-tabular text-xl font-bold text-slate-900">
                 ¥{totals.totalInclTax.toLocaleString()}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white p-3">
-              <p className="text-[11px] font-semibold text-slate-500">税抜 / 税額</p>
+              <p className="text-[11px] font-semibold text-slate-500">{tx("税抜 / 税額")}</p>
               <p className="font-mono-tabular text-xs font-bold text-slate-900">
                 ¥{totals.subtotalExclTax.toLocaleString()}
               </p>
               <p className="font-mono-tabular text-[11px] text-slate-500">
-                税 ¥{totals.taxAmount.toLocaleString()}
+                {tx("税")} ¥{totals.taxAmount.toLocaleString()}
               </p>
             </div>
             <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3">
-              <p className="text-[11px] font-semibold text-amber-800">未払・精算予定</p>
+              <p className="text-[11px] font-semibold text-amber-800">{tx("未払・精算予定")}</p>
               <p className="font-mono-tabular text-lg font-bold text-amber-900">
                 ¥{totals.unpaidTotal.toLocaleString()}
               </p>
             </div>
             <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3">
-              <p className="text-[11px] font-semibold text-emerald-800">支払済</p>
+              <p className="text-[11px] font-semibold text-emerald-800">{tx("支払済")}</p>
               <p className="font-mono-tabular text-lg font-bold text-emerald-900">
                 ¥{totals.paidTotal.toLocaleString()}
               </p>
@@ -788,7 +789,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="支払先・受付番号・摘要・登録番号..."
+                  placeholder={tx("支払先・受付番号・摘要・登録番号...")}
                   className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-8 pr-3 text-xs text-slate-900"
                 />
               </div>
@@ -796,14 +797,14 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                 type="date"
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
-                aria-label="開始日"
+                aria-label={tx("開始日")}
                 className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
               />
               <input
                 type="date"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
-                aria-label="終了日"
+                aria-label={tx("終了日")}
                 className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
               />
               <select
@@ -811,9 +812,9 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                 onChange={(e) => setFilterDept(e.target.value)}
                 className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
               >
-                <option value="all">全部門</option>
+                <option value="all">{tx("全部門")}</option>
                 {EXPENSE_DEPARTMENTS.map((d) => (
-                  <option key={d} value={d}>{d}</option>
+                  <option key={d} value={d}>{tx(d)}</option>
                 ))}
               </select>
               <select
@@ -821,9 +822,9 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                 onChange={(e) => setFilterStatus(e.target.value as 'all' | ExpenseStatus)}
                 className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
               >
-                <option value="all">全ステータス</option>
+                <option value="all">{tx("全ステータス")}</option>
                 {(Object.keys(EXPENSE_STATUS_LABELS) as ExpenseStatus[]).map((s) => (
-                  <option key={s} value={s}>{EXPENSE_STATUS_LABELS[s]}</option>
+                  <option key={s} value={s}>{tx(EXPENSE_STATUS_LABELS[s])}</option>
                 ))}
               </select>
             </div>
@@ -835,9 +836,9 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                   onChange={(e) => setFilterCat(e.target.value)}
                   className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
                 >
-                  <option value="all">全勘定科目</option>
+                  <option value="all">{tx("全勘定科目")}</option>
                   {EXPENSE_ACCOUNT_CATEGORIES.map((c) => (
-                    <option key={c} value={c}>{c}</option>
+                    <option key={c} value={c}>{tx(c)}</option>
                   ))}
                 </select>
                 <button
@@ -846,8 +847,8 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                   className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
                 >
                   <FilePlus2 className="h-3.5 w-3.5" />
-                  新規追加
-                </button>
+{tx("新規追加")}
+</button>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -857,8 +858,8 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                   className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                 >
                   <Printer className="h-3.5 w-3.5" />
-                  印刷用表示
-                </button>
+{tx("印刷用表示")}
+</button>
                 <button
                   type="button"
                   onClick={handleExportListCsv}
@@ -866,8 +867,8 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                   className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  CSV出力
-                </button>
+{tx("CSV出力")}
+</button>
               </div>
             </div>
           </div>
@@ -875,16 +876,16 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
           {/* List Items */}
           <div className="print-sheet space-y-3">
             <div className="print-only mb-3 border-b border-slate-300 pb-2">
-              <h3 className="text-base font-bold text-slate-900">Office Org Chart 経費精算一覧</h3>
+              <h3 className="text-base font-bold text-slate-900">{tx("Office Org Chart 経費精算一覧")}</h3>
               <p className="text-xs text-slate-600">
-                出力件数: {filteredExpenses.length}件 / 税込合計: ¥{totals.totalInclTax.toLocaleString()}
+                {tx("出力件数:")} {filteredExpenses.length}{tx("件")} / {tx("税込合計:")} ¥{totals.totalInclTax.toLocaleString()}
               </p>
             </div>
 
             {filteredExpenses.length === 0 ? (
               <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-xs text-slate-500">
-                該当する精算申請はありません。「撮影・自動精算」タブからレシート・請求書を登録してください。
-              </div>
+{tx("該当する精算申請はありません。「撮影・自動精算」タブからレシート・請求書を登録してください。")}
+</div>
             ) : (
               filteredExpenses.map((item) => {
                 const perms = getExpensePermissions(item, actorUid, globalRole, workspaceRole);
@@ -902,7 +903,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                         {thumb && (
                           <img
                             src={thumb}
-                            alt="サムネイル"
+                            alt={tx("サムネイル")}
                             className="no-print h-16 w-14 shrink-0 rounded-lg border border-slate-200 object-cover"
                           />
                         )}
@@ -914,19 +915,19 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                             <span
                               className={`inline-flex items-center rounded border px-2 py-0.5 text-[10px] font-bold ${STATUS_BADGE_CLASSES[item.status]}`}
                             >
-                              {EXPENSE_STATUS_LABELS[item.status]}
+                              {tx(EXPENSE_STATUS_LABELS[item.status])}
                             </span>
                             <span className="inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
-                              {EXPENSE_DOC_TYPE_LABELS[item.docType]}
+                              {tx(EXPENSE_DOC_TYPE_LABELS[item.docType])}
                             </span>
                             <span className="inline-flex items-center rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
-                              {EXPENSE_PAYMENT_STATUS_LABELS[item.paymentStatus]}
+                              {tx(EXPENSE_PAYMENT_STATUS_LABELS[item.paymentStatus])}
                             </span>
                             {item.duplicateOfId && (
                               <span className="inline-flex items-center gap-0.5 rounded border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">
                                 <AlertTriangle className="h-2.5 w-2.5" />
-                                重複疑い
-                              </span>
+{tx("重複疑い")}
+</span>
                             )}
                           </div>
 
@@ -935,16 +936,16 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                           </h4>
 
                           <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-600">
-                            <span className="font-mono-tabular">発行日: {item.issueDate}</span>
+                            <span className="font-mono-tabular">{tx("発行日:")} {item.issueDate}</span>
                             {item.dueDate && (
                               <span className="font-mono-tabular text-amber-700">
-                                期限: {item.dueDate}
+                                {tx("期限:")} {item.dueDate}
                               </span>
                             )}
                             <span>{item.accountCategory}</span>
                             <span>{item.department}</span>
                             <span>{item.project}</span>
-                            <span>申請者: {item.applicantName}</span>
+                            <span>{tx("申請者:")} {item.applicantName}</span>
                           </div>
 
                           {item.summary && (
@@ -953,19 +954,19 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
 
                           {item.rejectionReason && (
                             <p className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs text-rose-800">
-                              <strong>差戻し理由:</strong> {item.rejectionReason}
+                              <strong>{tx("差戻し理由:")}</strong> {item.rejectionReason}
                             </p>
                           )}
 
                           {Boolean(item.approvedAt) && item.approvedByName && (
                             <p className="text-[11px] text-slate-500">
-                              確認者: {item.approvedByName}
+                              {tx("確認者:")} {item.approvedByName}
                             </p>
                           )}
                           {Boolean(item.paidAt) && (
                             <p className="text-[11px] text-emerald-700 font-medium">
-                              支払完了記録済
-                            </p>
+{tx("支払完了記録済")}
+</p>
                           )}
                         </div>
                       </div>
@@ -976,7 +977,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                             ¥{item.totalInclTax.toLocaleString()}
                           </p>
                           <p className="font-mono-tabular text-[11px] text-slate-500">
-                            税抜 ¥{item.subtotalExclTax.toLocaleString()} / 税 ¥{item.taxAmount.toLocaleString()}
+                            {tx("税抜")} ¥{item.subtotalExclTax.toLocaleString()} / {tx("税")} ¥{item.taxAmount.toLocaleString()}
                           </p>
                         </div>
 
@@ -989,8 +990,8 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                               className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                             >
                               <Edit3 className="h-3 w-3" />
-                              編集・再提出
-                            </button>
+{tx("編集・再提出")}
+</button>
                           )}
                           {perms.canCancel && (
                             <button
@@ -1000,8 +1001,8 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                               className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100"
                             >
                               <XCircle className="h-3 w-3" />
-                              取消
-                            </button>
+{tx("取消")}
+</button>
                           )}
                           {perms.canApproveOrReject && (
                             <>
@@ -1012,8 +1013,8 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                                 className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
                               >
                                 <CheckCircle2 className="h-3 w-3" />
-                                承認
-                              </button>
+{tx("承認")}
+</button>
                               <button
                                 type="button"
                                 onClick={() => {
@@ -1023,8 +1024,8 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                                 disabled={isBusy}
                                 className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
                               >
-                                差戻し
-                              </button>
+{tx("差戻し")}
+</button>
                             </>
                           )}
                           {perms.canMarkPaid && (
@@ -1034,8 +1035,8 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                               disabled={isBusy}
                               className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                             >
-                              支払済にする
-                            </button>
+{tx("支払済にする")}
+</button>
                           )}
                         </div>
                       </div>
@@ -1044,21 +1045,21 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                     {perms.selfApprovalBlockedReason && (
                       <div className="no-print mt-2.5 flex items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-900">
                         <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
-                        <span>{perms.selfApprovalBlockedReason}</span>
+                        <span>{tx(perms.selfApprovalBlockedReason)}</span>
                       </div>
                     )}
 
                     {showRejectForm && (
                       <div className="no-print mt-3 rounded-xl border border-rose-200 bg-rose-50/70 p-3 space-y-2">
                         <label className="block text-xs font-bold text-rose-900">
-                          差戻し理由（必須）
-                        </label>
+{tx("差戻し理由（必須）")}
+</label>
                         <input
                           type="text"
                           maxLength={300}
                           value={rejectionReason}
                           onChange={(e) => setRejectionReason(e.target.value)}
-                          placeholder="例: インボイス番号が確認できないため鮮明な再撮影をお願いします"
+                          placeholder={tx("例: インボイス番号が確認できないため鮮明な再撮影をお願いします")}
                           className="w-full rounded-lg border border-rose-300 bg-white px-3 py-2 text-xs text-slate-900"
                         />
                         <div className="flex justify-end gap-2">
@@ -1070,16 +1071,16 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                             }}
                             className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"
                           >
-                            キャンセル
-                          </button>
+{tx("キャンセル")}
+</button>
                           <button
                             type="button"
                             onClick={() => handleConfirmReject(item)}
                             disabled={isBusy || !rejectionReason.trim()}
                             className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
                           >
-                            差戻しを実行
-                          </button>
+{tx("差戻しを実行")}
+</button>
                         </div>
                       </div>
                     )}
@@ -1115,8 +1116,8 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
         <ExpenseReviewModal
           draft={reviewDraft}
           existingExpenses={expenses}
-          ocrNotice={reviewOcrNotice}
-          ocrEngineLabel={reviewOcrEngineLabel}
+          ocrNotice={reviewOcrNotice ? tx(reviewOcrNotice) : reviewOcrNotice}
+          ocrEngineLabel={reviewOcrEngineLabel ? tx(reviewOcrEngineLabel) : reviewOcrEngineLabel}
           previewDataUrl={reviewPreviewUrl}
           isSubmitting={isSavingDraft}
           isLocalPreview={isLocalPreview}
@@ -1137,7 +1138,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
         onCapture={(file) => {
           void handleImageFile(file);
         }}
-        title="請求書・領収書・レシートのカメラ撮影"
+        title={tx("請求書・領収書・レシートのカメラ撮影")}
       />
     </div>
   );

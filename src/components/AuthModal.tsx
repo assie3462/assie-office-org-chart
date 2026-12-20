@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTx } from '../i18n';
 import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
@@ -16,6 +17,7 @@ interface AuthModalProps {
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
+  const tx = useTx();
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -107,16 +109,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         <div className="px-4 py-3.5 sm:px-5 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
           <div className="min-w-0">
             <h2 id="auth-modal-title" className="text-base sm:text-lg font-bold font-display leading-tight">
-              社内メンバー認証
-            </h2>
+{tx("社内メンバー認証")}
+</h2>
             <p className="text-[11px] sm:text-xs text-slate-300 mt-0.5 leading-snug">
-              社内専用・初回は「閲覧者」で開始（招待コード制）
-            </p>
+{tx("社内専用・初回は「閲覧者」で開始（招待コード制）")}
+</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="認証モーダルを閉じる"
+            aria-label={tx("認証モーダルを閉じる")}
             className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
@@ -131,14 +133,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             className="w-full min-h-[44px] flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 text-sm font-semibold transition-colors disabled:opacity-50"
           >
             <LogIn className="w-4 h-4 text-indigo-600" />
-            Googleアカウントでログイン
-          </button>
+{tx("Googleアカウントでログイン")}
+</button>
 
           <div className="relative flex items-center justify-center">
             <div className="w-full h-px bg-slate-200" />
             <span className="bg-white px-2.5 text-[11px] text-slate-400 whitespace-nowrap">
-              または メールアドレスで続行
-            </span>
+{tx("または メールアドレスで続行")}
+</span>
             <div className="w-full h-px bg-slate-200" />
           </div>
 
@@ -153,8 +155,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 mode === 'login' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              ログイン
-            </button>
+{tx("ログイン")}
+</button>
             <button
               type="button"
               onClick={() => {
@@ -165,8 +167,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 mode === 'signup' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              新規登録
-            </button>
+{tx("新規登録")}
+</button>
           </div>
 
           {error && (
@@ -187,8 +189,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             {mode === 'signup' && (
               <div>
                 <label htmlFor="auth-display-name" className="block text-xs font-semibold text-slate-700 mb-1">
-                  表示名
-                </label>
+{tx("表示名")}
+</label>
                 <div className="relative">
                   <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
@@ -196,7 +198,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                     type="text"
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder="例: 山田 太郎"
+                    placeholder={tx("例: 山田 太郎")}
                     className="w-full min-h-[44px] sm:min-h-[38px] pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
                   />
                 </div>
@@ -205,8 +207,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
             <div>
               <label htmlFor="auth-email" className="block text-xs font-semibold text-slate-700 mb-1">
-                メールアドレス
-              </label>
+{tx("メールアドレス")}
+</label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
@@ -223,8 +225,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
             <div>
               <label htmlFor="auth-password" className="block text-xs font-semibold text-slate-700 mb-1">
-                パスワード（6文字以上）
-              </label>
+{tx("パスワード（6文字以上）")}
+</label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
