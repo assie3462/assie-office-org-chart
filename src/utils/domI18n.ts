@@ -37,6 +37,12 @@ const JA_TO_EN: Record<string, string> = {
   '未設定': 'Not set', '未承認': 'Pending approval', '承認済み': 'Approved',
   '処理中': 'Processing', '完了': 'Completed', 'エラー': 'Error',
   '社内業務専用': 'For internal business use only', '社内利用専用': 'For internal use only',
+  '統括センター [福岡拠点］ Office Org Chart': 'Operations Center [Fukuoka Office] Office Org Chart',
+  'こんにちは！［ assie , Productions - Fukuoka . ］の司令塔・企画担当「Jennifer」です。組織図の役割分担、fukuoka.website を核とした医療・福祉Web案件の獲得フロー、または二段の鍵（総司令Go / 社長Go）についてなど、何でも尋ねくださいね.': 'Hello! I am Jennifer, Strategy and Planning Lead at [ assie , Productions - Fukuoka . ]. Ask me about organizational roles, healthcare and welfare web project workflows centered on fukuoka.website, or the two-key approval process (Commander Go / President Go).',
+  'こんにちは！［ assie , Productions - Fukuoka . ］の司令塔・企画担当「Jennifer」です。組織図の役割分担、fukuoka.website を核とした医療・福祉Web案件の獲得フロー、または二段の鍵（総司令Go / 社長Go）についてなど、何でも尋ねくださいね。': 'Hello! I am Jennifer, Strategy and Planning Lead at [ assie , Productions - Fukuoka . ]. Ask me about organizational roles, healthcare and welfare web project workflows centered on fukuoka.website, or the two-key approval process (Commander Go / President Go).',
+  '組織・業務・用語解説・日常の相談 など': 'Organization, operations, terminology, everyday questions, and more',
+  '司令塔・企画担当': 'Strategy & Planning Lead',
+  'こんにちは！': 'Hello!', 'についてなど、何でも尋ねくださいね。': ' Feel free to ask about these topics.',
 };
 const EN_TO_JA = Object.fromEntries(Object.entries(JA_TO_EN).map(([ja, en]) => [en, ja]));
 const ATTRS = ['placeholder', 'title', 'aria-label', 'aria-description'];
