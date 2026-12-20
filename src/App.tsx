@@ -549,7 +549,7 @@ function AppShell() {
     ? Boolean(user.emailVerified && canRolePerform(currentRole, 'edit_org'))
     : allowLocalVerify;
 
-  const actorName = user?.displayName || user?.email || 'あっしぃ ,';
+  const actorName = (user?.displayName || user?.email || 'あっしぃ ,').replace(/\s*[（(]_+[）)]/g, '');
 
   const handleSaveMember = async (updatedMember: OrgMember, isNew: boolean) => {
     setCloudError(null);
