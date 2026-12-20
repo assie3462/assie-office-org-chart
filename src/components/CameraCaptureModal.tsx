@@ -32,6 +32,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isInitializing, setIsInitializing] = useState(false);
   const [hasCameraSupport, setHasCameraSupport] = useState<boolean>(true);
+  const [showGuide, setShowGuide] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -98,7 +99,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
 
       if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
         setErrorMessage(
-          'カメラへのアクセスが拒否されました。ブラウザのアドレスバー横の設定でカメラを「許可」するか、下のボタンから端末カメラまたは写真ファイルをご選択ください。'
+          'カメラはまだ許可されていません。もう一度試すときは、英語の画面で「Allow Camera access（カメラを許可する）」を押してください。「Disallow」は「許可しない」です。写真ファイルから選ぶこともできます。'
         );
       } else if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
         setErrorMessage('カメラが見つかりません。カメラが接続されているか確認するか、画像ファイル選択をご利用ください。');
@@ -118,12 +119,27 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
     if (isOpen) {
       setCapturedBlob(null);
       setCapturedDataUrl(null);
-      void startCamera(facingMode);
+      setErrorMessage(null);
+      // 許可済みならすぐ起動。まだなら、英語の許可画面の前に日本語で案内する。
+      void (async () => {
+        try {
+          const status = await navigator.permissions?.query({ name: 'camera' as PermissionName });
+          if (status?.state === 'granted') {
+            setShowGuide(false);
+            void startCamera(facingMode);
+            return;
+          }
+        } catch {
+          // 判定できない環境では案内を出す
+        }
+        setShowGuide(true);
+      })();
     } else {
       stopCurrentStream();
       setCapturedBlob(null);
       setCapturedDataUrl(null);
       setErrorMessage(null);
+      setShowGuide(false);
     }
     return () => {
       stopCurrentStream();
@@ -224,7 +240,40 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
 
         {/* Viewfinder / Preview Body */}
         <div className="relative bg-black flex-1 min-h-[300px] max-h-[60vh] flex items-center justify-center overflow-hidden">
-          {capturedDataUrl ? (
+          {showGuide ? (
+            <div className="p-5 text-center text-slate-200 max-w-sm space-y-3">
+              <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center">
+                <Camera className="w-6 h-6" />
+              </div>
+              <h4 className="text-base font-bold text-white">カメラを使いますか？</h4>
+              <p className="text-sm text-slate-200 leading-relaxed">
+                次に、英語の画面が出ます。
+                <br />
+                <strong className="text-white">「Allow Camera access」</strong>を押すと、カメラを使えます（許可）。
+                <br />
+                <strong className="text-white">「Disallow」</strong>は「許可しない」です。押すとカメラは使えません。
+              </p>
+              <p className="text-xs text-slate-400 leading-relaxed">カメラを使いたくないときは、下の「写真ファイルから選ぶ」でも大丈夫です。</p>
+              <div className="pt-2 flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => { setShowGuide(false); void startCamera(facingMode); }}
+                  className="min-h-[48px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                >
+                  <Camera className="w-4 h-4" />
+                  カメラを使う
+                </button>
+                <button
+                  type="button"
+                  onClick={() => galleryInputRef.current?.click()}
+                  className="min-h-[44px] px-4 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Upload className="w-4 h-4" />
+                  写真ファイルから選ぶ
+                </button>
+              </div>
+            </div>
+          ) : capturedDataUrl ? (
             // Captured Snapshot Preview
             <div className="relative w-full h-full flex items-center justify-center">
               <img
@@ -294,7 +343,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
             </div>
           )}
 
-          {isInitializing && !capturedDataUrl && !errorMessage && (
+          {isInitializing && !showGuide && !capturedDataUrl && !errorMessage && (
             <div className="absolute inset-0 bg-black/70 flex items-center justify-center text-white text-xs font-semibold">
               カメラを起動しています...
             </div>
@@ -336,7 +385,9 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 <span>ファイル選択</span>
               </button>
 
-              {hasCameraSupport && !errorMessage ? (
+              {showGuide ? (
+                <span className="flex-1 text-center text-xs text-slate-400">上の案内を読んで、ボタンを押してください</span>
+              ) : hasCameraSupport && !errorMessage ? (
                 <button
                   type="button"
                   onClick={handleShutter}
