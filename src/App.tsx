@@ -23,7 +23,7 @@ import { AuthModal } from './components/AuthModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ORG_METADATA, ORG_MEMBERS, type OrgMember } from './data/orgChartData';
 import { normalizeBrandText, normalizeOrgMembersForDisplay } from './utils/brand';
-import { observeDomLanguage } from './utils/domI18n';
+import { LanguageProvider } from './i18n';
 import { auth } from './lib/firebase';
 import {
   adminUpdateSupportTicket,
@@ -181,9 +181,6 @@ function AppShell() {
   const toggleUiLanguage = () => setUiLanguage((current) => { const next = current === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('assie_ui_language', next); } catch { /* ignore */ } document.documentElement.lang = next; return next; });
   useEffect(() => {
     document.documentElement.lang = uiLanguage;
-    const root = document.getElementById('root');
-    if (!root) return;
-    return observeDomLanguage(root, uiLanguage);
   }, [uiLanguage]);
   const [isDocModalOpen, setIsDocModalOpen] = useState(false);
   const [isShareQrOpen, setIsShareQrOpen] = useState(false);
@@ -819,6 +816,7 @@ function AppShell() {
   const isAppUnlocked = Boolean(user || allowLocalVerify);
 
   return (
+    <LanguageProvider language={uiLanguage}>
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans overflow-x-clip">
       {!user && allowLocalVerify && (
         <div className="no-print bg-amber-100 border-b border-amber-300 text-amber-950 px-3 py-1.5 text-[11px] font-semibold flex flex-wrap items-center justify-center gap-2">
@@ -1810,6 +1808,7 @@ function AppShell() {
         onOpenAuth={() => setIsAuthModalOpen(true)}
       />
     </div>
+    </LanguageProvider>
   );
 }
 
