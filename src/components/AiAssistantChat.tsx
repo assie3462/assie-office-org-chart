@@ -66,9 +66,9 @@ export const AiAssistantChat: React.FC = () => {
   ];
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-[600px]">
+    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-[min(600px,calc(100dvh-170px))] min-h-[420px]">
       {/* Header */}
-      <div className="bg-slate-900 text-white p-4 sm:p-5 flex items-center justify-between">
+      <div className="bg-slate-900 text-white p-3 sm:p-4 flex items-center justify-between gap-2">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center text-white shadow-md shrink-0 overflow-hidden">
             <Bot className="w-5 h-5" />
@@ -87,7 +87,7 @@ export const AiAssistantChat: React.FC = () => {
       </div>
 
       {/* Suggested Prompts */}
-      <div className="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center gap-2 overflow-x-auto">
+      <div className="bg-slate-50 px-3 py-2 border-b border-slate-200 flex items-center gap-2 overflow-x-auto">
         <span className="text-xs font-semibold text-slate-400 shrink-0 flex items-center gap-1">
           <HelpCircle className="w-3.5 h-3.5" /> よくある質問:
         </span>
@@ -104,7 +104,7 @@ export const AiAssistantChat: React.FC = () => {
       </div>
 
       {/* Message List */}
-      <div className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4 bg-slate-50/50">
+      <div className="flex-1 p-3 sm:p-5 overflow-y-auto space-y-3 bg-slate-50/50">
         {messages.map((msg, index) => (
           <div
             key={index}
@@ -142,18 +142,18 @@ export const AiAssistantChat: React.FC = () => {
       </div>
 
       {/* Input Form */}
-      <form onSubmit={handleSend} className="p-4 bg-white border-t border-slate-200 flex items-center gap-3">
+      <form onSubmit={handleSend} className="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2 sm:gap-3">
         <input
           type="text"
           placeholder="仕事の質問、用語解説、ちょっとした相談もどうぞ..."
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          className="flex-1 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition-all"
+          className="min-w-0 flex-1 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition-all"
         />
         <button
           type="submit"
           disabled={loading || !input.trim()}
-          className="px-5 py-3 rounded-xl bg-slate-900 text-white font-medium text-sm hover:bg-slate-800 disabled:opacity-50 transition-colors flex items-center gap-2 shadow-sm shrink-0"
+          className="px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-slate-900 text-white font-medium text-sm hover:bg-slate-800 disabled:opacity-50 transition-colors flex items-center gap-2 shadow-sm shrink-0"
         >
           <span>送信</span>
           <Send className="w-4 h-4" />
