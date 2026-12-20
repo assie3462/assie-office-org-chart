@@ -770,7 +770,7 @@ function AppShell() {
     video: { id: 'video', label: uiLanguage === 'en' ? 'Video & Guides' : '動画・操作説明', shortLabel: uiLanguage === 'en' ? 'Video' : '動画', icon: Clapperboard },
     delegate: { id: 'delegate', label: uiLanguage === 'en' ? 'AI Task Delegation' : 'AIタスク指示', shortLabel: uiLanguage === 'en' ? 'Tasks' : '指示', icon: Send },
     gates: { id: 'gates', label: uiLanguage === 'en' ? 'Two-Key Approval' : '二段の鍵', shortLabel: uiLanguage === 'en' ? 'Approval' : '鍵', icon: ShieldCheck },
-    assistant: { id: 'assistant', label: uiLanguage === 'en' ? 'Jennifer AI Desk' : 'Jennifer相談室', shortLabel: uiLanguage === 'en' ? 'AI Desk' : '相談室', icon: Bot },
+    assistant: { id: 'assistant', label: uiLanguage === 'en' ? 'Jennifer AI Desk' : 'Jennifer ，AI 相談室', shortLabel: uiLanguage === 'en' ? 'AI Desk' : '相談室', icon: Bot },
     cloud: { id: 'cloud', label: uiLanguage === 'en' ? 'Cloud & Access' : 'クラウド・権限', shortLabel: uiLanguage === 'en' ? 'Access' : '権限', icon: Cloud },
   };
 
