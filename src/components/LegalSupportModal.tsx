@@ -190,7 +190,7 @@ export const LegalSupportModal: React.FC<LegalSupportModalProps> = ({
               <div className="space-y-2.5">
                 <p>
                   <strong>第1条（目的・対象範囲）</strong>
-                  本規程は、［ assie , Productions - Fukuoka . ］の社内メンバーおよび招待・承認済み関係者が業務管理アプリ「Office Org Chart」（以下「本システム」）を安全に利用するためのルールを定めるものです。本システムは<strong>社内利用専用</strong>であり、外部向け販売・有料プラン提供・課金・決済機能は設けておりません。
+                  本規程は、［ assie ，Productions - Fukuoka ．］の社内メンバーおよび招待・承認済み関係者が業務管理アプリ「Office Org Chart」（以下「本システム」）を安全に利用するためのルールを定めるものです。本システムは<strong>社内利用専用</strong>であり、外部向け販売・有料プラン提供・課金・決済機能は設けておりません。
                 </p>
                 <p>
                   <strong>第2条（アカウント・権限管理）</strong>
