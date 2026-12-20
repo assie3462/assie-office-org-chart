@@ -24,6 +24,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { ORG_METADATA, ORG_MEMBERS, type OrgMember } from './data/orgChartData';
 import { normalizeBrandText, normalizeOrgMembersForDisplay } from './utils/brand';
 import { LanguageProvider } from './i18n';
+import { observeDomLanguage } from './utils/domI18n';
 import { auth } from './lib/firebase';
 import {
   adminUpdateSupportTicket,
@@ -181,6 +182,9 @@ function AppShell() {
   const toggleUiLanguage = () => setUiLanguage((current) => { const next = current === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('assie_ui_language', next); } catch { /* ignore */ } document.documentElement.lang = next; return next; });
   useEffect(() => {
     document.documentElement.lang = uiLanguage;
+    const root = document.getElementById('root');
+    if (!root) return;
+    return observeDomLanguage(root, uiLanguage);
   }, [uiLanguage]);
   const [isDocModalOpen, setIsDocModalOpen] = useState(false);
   const [isShareQrOpen, setIsShareQrOpen] = useState(false);
