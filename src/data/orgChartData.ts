@@ -26,7 +26,7 @@ export interface OrgMetadata {
 export const ORG_METADATA: OrgMetadata = {
   orgName: 'assie , Productions',
   location: 'Fukuoka',
-  systemName: '［ assie , Productions - Fukuoka . ］',
+  systemName: '［ assie ，Productions - Fukuoka ．］',
   projectName: 'PROJECT UNIVERSAL JENNIFER',
   date: '2026-12-03 現在',
   pdfPath: '/public/assets/aistudio/org-chart-2026-12-03_58caf781.pdf',
