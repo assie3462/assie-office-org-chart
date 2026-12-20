@@ -13,8 +13,23 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Create build-only Firebase config when AI Studio config is absent
+        run: |
+          if [ ! -f firebase-applet-config.json ]; then
+            cat > firebase-applet-config.json <<'JSON'
+            {
+              "apiKey": "build-only-placeholder",
+              "authDomain": "build-only.invalid",
+              "projectId": "build-only-placeholder",
+              "storageBucket": "build-only-placeholder.invalid",
+              "messagingSenderId": "0",
+              "appId": "1:0:web:build-only",
+              "firestoreDatabaseId": "(default)"
+            }
+            JSON
+          fi
       - name: Build production app
         run: npm run build
