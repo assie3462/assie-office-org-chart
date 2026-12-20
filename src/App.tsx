@@ -138,6 +138,7 @@ import {
   X,
   Clock,
   Calculator,
+  Share2,
 } from 'lucide-react';
 
 const LOCAL_LEADS_STORAGE_KEY = 'assie_web_leads_v1';
@@ -810,11 +811,6 @@ function AppShell() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans overflow-x-clip">
-      {/* Compact Internal-Use Notice Bar */}
-      <div className="no-print bg-emerald-800 text-white px-3 py-1 text-[11px] font-semibold text-center flex items-center justify-center gap-1.5">
-        <Sparkles className="w-3 h-3 text-amber-300 shrink-0" />
-        <span className="truncate">{INTERNAL_MODE_LABEL} ・ Spark無料枠運用中（課金機能なし）</span>
-      </div>
       {!user && allowLocalVerify && (
         <div className="no-print bg-amber-100 border-b border-amber-300 text-amber-950 px-3 py-1.5 text-[11px] font-semibold flex flex-wrap items-center justify-center gap-2">
           <span>ローカル検証モード（実データ非接続）</span>
@@ -844,7 +840,7 @@ function AppShell() {
                 ［ assie ，Productions - Fukuoka ．］
               </span>
               <span className="block text-[10.5px] min-[390px]:text-[11px] sm:text-xs font-medium text-slate-600 leading-snug whitespace-nowrap mt-0.5">
-                統括センター 福岡拠点 Office Org Chart{' '}
+                統括センター [福岡拠点］ Office Org Chart{' '}
                 <a
                   href={ORG_METADATA.officialWebsite}
                   target="_blank"
@@ -882,6 +878,7 @@ function AppShell() {
               <span>{uiLanguage === 'en' ? 'Specification' : '仕様書'}</span>
             </button>
             <button type="button" onClick={toggleUiLanguage} aria-label="Switch language" className="min-h-[36px] sm:min-h-[32px] px-2.5 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-800 font-bold text-[11px] hover:bg-indigo-100 whitespace-nowrap cursor-pointer">{uiLanguage === 'ja' ? 'JA / EN' : 'EN / JA'}</button>
+            <a href="https://qr.paps.jp/" target="_blank" rel="noopener noreferrer" aria-label="Share Office Org Chart" className="min-h-[36px] sm:min-h-[32px] flex items-center gap-1 px-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold text-[11px] hover:bg-slate-50 whitespace-nowrap cursor-pointer"><Share2 className="w-3.5 h-3.5" /><span>{uiLanguage === 'en' ? 'Share' : 'シェア'}</span></a>
           </div>
         </div>
       </header>
@@ -912,7 +909,7 @@ function AppShell() {
             <div className="space-y-1.5">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>{INTERNAL_MODE_LABEL}（有料プラン廃止済）</span>
+                <span>［ assie ，Productions - Fukuoka ．］（社内業務専用）</span>
               </div>
               <h2 className="text-lg sm:text-xl font-bold font-display text-slate-900">
                 社内メンバー専用ログインゲート
@@ -1595,7 +1592,7 @@ function AppShell() {
           <div className="flex flex-wrap items-center justify-center gap-1.5">
             <Building2 className="w-3.5 h-3.5 text-slate-400" />
             <span className="font-semibold text-slate-700">{ORG_METADATA.systemName}</span>
-            <span>（Spark無料）</span>
+            <span>（社内業務専用）</span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             <a
