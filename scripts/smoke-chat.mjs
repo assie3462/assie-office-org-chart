@@ -22,7 +22,7 @@ const cases = [
   { question: '昨日の退勤打刻を忘れました', expected: ['代理打刻', '修正申請'] },
   { question: 'fukuoka.websiteを使ったWeb案件の進め方は？', expected: ['中核Web拠点', '社長Go'] },
   { question: 'APIとは何？', expected: ['接続口', '外部API'] },
-  { question: 'こんにちは', expected: ['Jenniferです', '一緒に整理'] },
+  { question: 'こんにちは', expected: ['司令塔・企画担当「Jennifer」', '何でも尋ねくださいね', 'I can also assist you in English.'] },
   { question: '今日は疲れた', expected: ['負荷', '作業量'] },
   { question: '自宅の観葉植物の葉が黄色くなっています。何を確認すればいい？', expected: ['観葉植物', 'ゴール'] },
 ];
