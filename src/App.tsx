@@ -839,7 +839,7 @@ function AppShell() {
           <div className="min-w-0">
             <h1 className="font-bold font-display tracking-tight text-slate-900">
               <span className="block text-[13px] min-[390px]:text-[14px] sm:text-[15px] leading-snug whitespace-nowrap">
-                ［ assie, Productions - Fukuoka . ］
+                ［ assie ，Productions - Fukuoka ．］
               </span>
               <span className="block text-[10.5px] min-[390px]:text-[11px] sm:text-xs font-medium text-slate-600 leading-snug whitespace-nowrap mt-0.5">
                 統括センター 福岡拠点 Office Org Chart{' '}
