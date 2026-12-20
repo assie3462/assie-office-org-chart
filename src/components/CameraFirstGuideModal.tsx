@@ -90,7 +90,7 @@ export const CameraFirstGuideModal: React.FC = () => {
           </li>
           <li className="flex items-start gap-2 rounded-xl bg-white border border-slate-200 px-3 py-2.5">
             <X className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" />
-            <span><strong className="text-[15px] text-slate-800">Disallow</strong>
+            <span><strong className="inline-block rounded-full bg-black px-2.5 py-0.5 text-[15px] font-normal text-white">Disallow</strong>
             <span className="text-slate-600"> ＝ 許可しない（カメラは使えません）</span></span>
           </li>
         </ul>
