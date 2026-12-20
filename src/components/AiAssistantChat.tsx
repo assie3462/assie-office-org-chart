@@ -74,7 +74,7 @@ export const AiAssistantChat: React.FC = () => {
                 司令塔・企画
               </span>
             </div>
-            <p className="text-xs text-slate-300">課金なしローカル回答：組織・業務・用語解説・日常の相談</p>
+            <p className="text-xs text-slate-300">組織・業務・用語解説・日常の相談 など</p>
           </div>
         </div>
         <Sparkles className="w-5 h-5 text-indigo-400 hidden sm:block" />
