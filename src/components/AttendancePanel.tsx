@@ -176,7 +176,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
             await navigator.credentials.create({
               publicKey: {
                 challenge,
-                rp: { name: 'ASSIE Fukuoka Office' },
+                rp: { name: '［ assie ，Productions - Fukuoka ．］' },
                 user: { id: userBytes, name: actorEmail || actorUid, displayName: actorName },
                 pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
                 authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
