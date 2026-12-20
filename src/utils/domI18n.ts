@@ -327,9 +327,9 @@ const ATTRS = ['placeholder', 'title', 'aria-label', 'aria-description'];
 function translateValue(value: string, language: 'ja' | 'en') {
   const trimmed = value.trim();
   if (language === 'en') {
-    const correctionTab = trimmed.match(/^修正申請\\s*\\((\\d+)\\)$/);
+    const correctionTab = trimmed.match(/^修正申請\s*\((\d+)\)$/);
     if (correctionTab) return value.replace(trimmed, `Correction Requests (${correctionTab[1]})`);
-    const todayPunches = trimmed.match(/^本日の打刻履歴\\s*\\((\\d+)件\\)$/);
+    const todayPunches = trimmed.match(/^本日の打刻履歴\s*\((\d+)件\)$/);
     if (todayPunches) return value.replace(trimmed, `Today's punch history (${todayPunches[1]})`);
   }
   const dictionary = language === 'en' ? JA_TO_EN : EN_TO_JA;
