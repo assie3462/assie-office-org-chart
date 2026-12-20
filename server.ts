@@ -210,6 +210,7 @@ async function startServer() {
     const q = text.toLowerCase();
     if (/\b(hola|buenos|gracias|quién|quien|qué|que|cómo|como|equipo|organigrama|apoyo|trabajo)\b/.test(q) || /¿|¡/.test(q)) return 'es';
     if (/\b(bonjour|bonsoir|merci|qui|quoi|comment|équipe|organigramme|soutien|travail|salut)\b/.test(q) || /[àâçéèêëîïôùûüÿœ]/.test(q)) return 'fr';
+    if (q === 'olá') return 'pt';
     if (/\b(olá|obrigado|obrigada|quem|equipe|organograma|apoio|trabalho|como)\b/.test(q) || /[ãõ]/.test(q)) return 'pt';
     if (/\b(ciao|grazie|chi|cosa|come|squadra|organigramma|supporto|lavoro)\b/.test(q)) return 'it';
     if (/\b(hallo|guten|danke|wer|was|wie|team|organigramm|unterstützung|arbeit)\b/.test(q) || /[äöüß]/.test(q)) return 'de';
