@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Send, Bot, User, Sparkles, Loader2, HelpCircle } from 'lucide-react';
+import { Send, Bot, User, Loader2, HelpCircle, MessageSquareDashed } from 'lucide-react';
 
 interface Message {
   sender: 'user' | 'assistant';
@@ -15,6 +15,12 @@ export const AiAssistantChat: React.FC = () => {
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [temporaryChat, setTemporaryChat] = useState(false);
+  const resetChat = () => setMessages([{ sender: 'assistant', text: "こんにちは！［ assie , Productions - Fukuoka . ］の司令塔・企画担当「Jennifer」です。組織図の役割分担、fukuoka.website を核とした医療・福祉Web案件の獲得フロー、または二段の鍵（総司令Go / 社長Go）についてなど、何でも尋ねくださいね。[ I can also assist you in English. ]" }]);
+  const handleTemporaryChat = () => {
+    if (temporaryChat) resetChat();
+    setTemporaryChat((current) => !current);
+  };
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,12 +70,12 @@ export const AiAssistantChat: React.FC = () => {
       {/* Header */}
       <div className="bg-slate-900 text-white p-4 sm:p-5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md shrink-0">
+          <div className="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center text-white shadow-md shrink-0 overflow-hidden">
             <Bot className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-base sm:text-lg font-bold font-display">Jennifer AI 相談室</h3>
+              <h3 className="text-base sm:text-lg font-bold font-display">Jennifer ，AI 相談室</h3>
               <span className="px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-300 text-[10px] font-semibold tracking-wider">
                 司令塔・企画
               </span>
@@ -77,7 +83,7 @@ export const AiAssistantChat: React.FC = () => {
             <p className="text-xs text-slate-300">組織・業務・用語解説・日常の相談 など</p>
           </div>
         </div>
-        <Sparkles className="w-5 h-5 text-indigo-400 hidden sm:block" />
+        <button type="button" onClick={handleTemporaryChat} aria-label="一時チャット。再度押すと履歴を全削除" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-600 px-2.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"><MessageSquareDashed className="w-4 h-4" />{temporaryChat ? "履歴を削除" : "一時チャット"}</button>
       </div>
 
       {/* Suggested Prompts */}
@@ -105,7 +111,7 @@ export const AiAssistantChat: React.FC = () => {
             className={`flex items-start gap-3 ${msg.sender === 'user' ? 'flex-row-reverse' : 'flex-row'}`}
           >
             <div
-              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+              className={`w-9 h-9 rounded-full overflow-hidden flex items-center justify-center shrink-0 ${
                 msg.sender === 'user' ? 'bg-slate-900 text-white' : 'bg-indigo-600 text-white'
               }`}
             >
@@ -118,7 +124,7 @@ export const AiAssistantChat: React.FC = () => {
                   : 'bg-white text-slate-800 border border-slate-200 shadow-sm rounded-tl-none'
               }`}
             >
-              {msg.text}
+              {msg.text.split("[ I can also assist you in English. ]").map((part, partIndex, all) => <React.Fragment key={partIndex}>{part}{partIndex < all.length - 1 && <strong>[ I can also assist you in English. ]</strong>}</React.Fragment>)}
             </div>
           </div>
         ))}
