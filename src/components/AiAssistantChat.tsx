@@ -55,6 +55,8 @@ export const AiAssistantChat: React.FC = () => {
     '医療・福祉向けWebデザイン案件の業務運用フローを教えて',
     '営業メール（/sales-mail）と Reed_Mow, の役割は？',
     'Jenny と さかなクン、Neon の担当業務の違いは？',
+    'fukuoka.website を使ったWeb案件の進め方は？',
+    'APIとは何？初心者向けに説明して',
   ];
 
   return (
@@ -72,7 +74,7 @@ export const AiAssistantChat: React.FC = () => {
                 司令塔・企画
               </span>
             </div>
-            <p className="text-xs text-slate-300">課金なしローカル無料モード：組織図・業務フロー・承認・経費精算の案内</p>
+            <p className="text-xs text-slate-300">課金なしローカル回答：組織・業務・用語解説・日常の相談</p>
           </div>
         </div>
         <Sparkles className="w-5 h-5 text-indigo-400 hidden sm:block" />
@@ -137,7 +139,7 @@ export const AiAssistantChat: React.FC = () => {
       <form onSubmit={handleSend} className="p-4 bg-white border-t border-slate-200 flex items-center gap-3">
         <input
           type="text"
-          placeholder="メンバーの役割、営業手順、承認ゲートなどについて質問してください..."
+          placeholder="仕事の質問、用語解説、ちょっとした相談もどうぞ..."
           value={input}
           onChange={(e) => setInput(e.target.value)}
           className="flex-1 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition-all"
