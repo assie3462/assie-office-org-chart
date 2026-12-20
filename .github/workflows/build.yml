@@ -21,3 +21,9 @@ jobs:
           node -e 'const fs = require("node:fs"); if (!fs.existsSync("firebase-applet-config.json")) fs.writeFileSync("firebase-applet-config.json", JSON.stringify({ apiKey: "build-only-placeholder", authDomain: "build-only.invalid", projectId: "build-only-placeholder", storageBucket: "build-only-placeholder.invalid", messagingSenderId: "0", appId: "1:0:web:build-only", firestoreDatabaseId: "(default)" }));'
       - name: Build production app
         run: npm run build
+      - name: Smoke-test local Jennifer chat
+        run: |
+          NODE_ENV=production npm start > /tmp/assie-office-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          node scripts/smoke-chat.mjs
