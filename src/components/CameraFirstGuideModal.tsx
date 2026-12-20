@@ -80,7 +80,7 @@ export const CameraFirstGuideModal: React.FC = () => {
         </div>
 
         <p className="text-sm text-slate-700 leading-relaxed">
-          英語で「Camera access request」と出たら、カメラを使ってよいか聞いています。
+          英語で「<strong>Camera access request</strong>」と出たら、カメラを使ってよいか聞いています。
         </p>
         <ul className="text-sm leading-relaxed space-y-1.5">
           <li className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2">
