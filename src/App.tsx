@@ -17,6 +17,7 @@ import { DocumentApprovalPanel } from './components/DocumentApprovalPanel';
 import { ReorderableTabBar, type TabItemDefinition } from './components/ReorderableTabBar';
 import { AttendancePanel } from './components/AttendancePanel';
 import { ShareQrModal } from './components/ShareQrModal';
+import { CameraFirstGuideModal } from './components/CameraFirstGuideModal';
 import { TaxAccountingPanel } from './components/TaxAccountingPanel';
 import { LegalSupportModal, type LegalTab } from './components/LegalSupportModal';
 import { AuthModal } from './components/AuthModal';
@@ -1777,6 +1778,8 @@ function AppShell() {
           </div>
         </div>
       )}
+
+      <CameraFirstGuideModal />
 
       {isShareQrOpen && <ShareQrModal onClose={() => setIsShareQrOpen(false)} language={uiLanguage} />}
 

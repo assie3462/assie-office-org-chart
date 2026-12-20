@@ -7,6 +7,12 @@
  * leaves no fixed Japanese display text behind.
  */
 export const JA_TO_EN: Record<string, string> = {
+  "カメラの許可について": "About camera permission",
+  "英語で「Camera access request」と出たら、カメラを使ってよいか聞いています。": "If you see \"Camera access request\" in English, it is asking whether the camera may be used.",
+  "＝ カメラ許可（使うならこちら）": "= Allow the camera (choose this to use it)",
+  "＝ 許可しない（カメラは使えません）": "= Do not allow (the camera cannot be used)",
+  "カメラを使うときは「Allow Camera access」を押してください。一度許可すると、次からは自動で使えます。": "To use the camera, press \"Allow Camera access\". Once you allow it, it will work automatically from next time.",
+  "次回から表示しない": "Do not show this again",
   "カメラを使いますか？": "Would you like to use the camera?",
   "次に、英語の画面が出ます。": "Next, a screen in English will appear.",
   "を押すと、カメラを使えます（許可）。": " lets you use the camera (allow).",
