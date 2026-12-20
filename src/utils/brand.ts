@@ -6,7 +6,11 @@
  */
 export function normalizeBrandText(value: string): string {
   if (!value) return value;
-  return value.replace(/(?<![A-Za-z0-9@._/-])assie(?:[ \t]*,)?(?![A-Za-z0-9@._/-])/gi, 'assie ,');
+  return value
+    .replace(/ASSIE\s+OFFICE/gi, '［ assie ，Productions - Fukuoka ．］')
+    .replace(/ASSIE\s+Productions\s*-\s*Fukuoka/gi, '［ assie ，Productions - Fukuoka ．］')
+    .replace(/［\s*assie\s*,\s*Productions\s*-\s*Fukuoka\s*\.\s*］/gi, '［ assie ，Productions - Fukuoka ．］')
+    .replace(/(?<![A-Za-z0-9@._/-])assie(?:[ \t]*,)?(?![A-Za-z0-9@._/-])/gi, 'assie ,');
 }
 
 export function normalizeAssigneeText(value: string): string {
