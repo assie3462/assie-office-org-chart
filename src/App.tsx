@@ -19,6 +19,8 @@ import { AttendancePanel } from './components/AttendancePanel';
 import { ShareQrModal } from './components/ShareQrModal';
 import { CameraFirstGuideModal } from './components/CameraFirstGuideModal';
 import { TaxAccountingPanel } from './components/TaxAccountingPanel';
+import { DashboardPanel } from './components/DashboardPanel';
+import { buildNotifications, jstDateKey } from './utils/dashboard';
 import { LegalSupportModal, type LegalTab } from './components/LegalSupportModal';
 import { AuthModal } from './components/AuthModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -143,6 +145,8 @@ import {
   Clock,
   Calculator,
   Share2,
+  Bell,
+  LayoutDashboard,
 } from 'lucide-react';
 
 const LOCAL_LEADS_STORAGE_KEY = 'assie_web_leads_v1';
@@ -777,7 +781,18 @@ function AppShell() {
     isExpenseCloudConnected ? isWorkspaceAdmin : true
   );
 
+  const notificationCount = buildNotifications({
+    docs: displayedApprovalDocs,
+    expenses: displayedExpenses,
+    corrections: displayedCorrections,
+    leads,
+    attendance: displayedAttendance,
+    today: jstDateKey(),
+    myUid: user?.uid,
+  }).length;
+
   const navTabDefinitions: Record<ActiveTab, TabItemDefinition> = {
+    dashboard: { id: 'dashboard', label: uiLanguage === 'en' ? 'Dashboard' : 'ダッシュボード', shortLabel: uiLanguage === 'en' ? 'Home' : 'ホーム', icon: LayoutDashboard, badge: notificationCount },
     documents: { id: 'documents', label: uiLanguage === 'en' ? 'Documents & Approval' : '書類添付・承認', shortLabel: uiLanguage === 'en' ? 'Approval' : '書類承認', icon: FileCheck2, badge: pendingDocCount },
     monitor: { id: 'monitor', label: uiLanguage === 'en' ? 'Operations Monitor' : '稼働モニター', shortLabel: uiLanguage === 'en' ? 'Monitor' : '稼働', icon: Eye },
     attendance: { id: 'attendance', label: uiLanguage === 'en' ? 'Attendance' : '出退勤', shortLabel: uiLanguage === 'en' ? 'Attendance' : '出退勤', icon: Clock },
@@ -898,6 +913,14 @@ function AppShell() {
               <span>{uiLanguage === 'en' ? 'Specification' : '仕様書'}</span>
             </button>
             <button type="button" onClick={toggleUiLanguage} aria-label="Switch language" className="min-h-[36px] sm:min-h-[32px] px-2.5 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-800 font-bold text-[11px] hover:bg-indigo-100 whitespace-nowrap cursor-pointer">{uiLanguage === 'ja' ? 'JA / EN' : 'EN / JA'}</button>
+            {isAppUnlocked && (
+              <button type="button" onClick={() => setActiveTab('dashboard')} aria-label={uiLanguage === 'en' ? 'Notifications' : 'お知らせ'} className="relative min-h-[36px] sm:min-h-[32px] min-w-[36px] flex items-center justify-center px-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 shrink-0 cursor-pointer">
+                <Bell className="w-4 h-4" />
+                {notificationCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-mono flex items-center justify-center leading-none">{notificationCount}</span>
+                )}
+              </button>
+            )}
             <button type="button" onClick={() => setIsShareQrOpen(true)} aria-label={uiLanguage === 'en' ? 'Show share QR code' : '共有QRコードを表示' } className="min-h-[36px] sm:min-h-[32px] flex items-center gap-1 px-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold text-[11px] hover:bg-slate-50 whitespace-nowrap cursor-pointer"><Share2 className="w-3.5 h-3.5" /><span>{uiLanguage === 'en' ? 'Share' : 'シェア'}</span></button>
           </div>
         </div>
@@ -964,6 +987,18 @@ function AppShell() {
           </section>
         ) : (
         <>
+        {activeTab === 'dashboard' && (
+          <DashboardPanel
+            attendance={displayedAttendance}
+            corrections={displayedCorrections}
+            docs={displayedApprovalDocs}
+            expenses={displayedExpenses}
+            leads={leads}
+            members={members}
+            myUid={user?.uid}
+            onNavigateTab={(tab) => setActiveTab(tab)}
+          />
+        )}
         {activeTab === 'documents' && (
           <DocumentApprovalPanel
             documents={displayedApprovalDocs}

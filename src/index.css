@@ -259,3 +259,12 @@ input[type="range"].ledger-slider:focus-visible {
   }
 }
 
+
+/* Mobile polish: safe-area padding (used by bottom nav / sheet), no
+   horizontal scroll, comfortable one-hand targets. */
+.safe-pb { padding-bottom: env(safe-area-inset-bottom); }
+html, body { overflow-x: clip; }
+img, video, canvas, svg { max-width: 100%; }
+@media (max-width: 640px) {
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
