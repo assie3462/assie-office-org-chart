@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Camera, X } from 'lucide-react';
+import { Camera, Check, X } from 'lucide-react';
 
 const HIDE_KEY = 'assie_camera_first_guide_hidden_v1';
 
@@ -63,10 +63,10 @@ export const CameraFirstGuideModal: React.FC = () => {
       aria-modal="true"
       aria-label="カメラの許可について"
     >
-      <div className="w-full max-w-sm rounded-2xl bg-white shadow-2xl p-4 space-y-3">
+      <div className="w-full max-w-sm rounded-2xl bg-white shadow-2xl p-4 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-            <Camera className="w-4 h-4 text-emerald-600" />
+          <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100"><Camera className="w-4.5 h-4.5 text-emerald-700" /></span>
             カメラの許可について
           </h3>
           <button
@@ -79,20 +79,22 @@ export const CameraFirstGuideModal: React.FC = () => {
           </button>
         </div>
 
-        <p className="text-sm text-slate-700 leading-relaxed">
-          英語で「<strong>Camera access request</strong>」と出たら、カメラを使ってよいか聞いています。
+        <p className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-[15px] text-slate-800 leading-relaxed">
+          英語で「<strong className="text-slate-900">Camera access request</strong>」と出たら、カメラを使ってよいか聞いています。
         </p>
         <ul className="text-sm leading-relaxed space-y-1.5">
-          <li className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2">
-            <strong className="text-emerald-800">Allow Camera access</strong>
-            <span className="text-slate-700"> ＝ カメラ許可（使うならこちら）</span>
+          <li className="flex items-start gap-2 rounded-xl bg-emerald-50 border-2 border-emerald-300 px-3 py-2.5">
+            <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+            <span><strong className="text-[15px] text-emerald-800">Allow Camera access</strong>
+            <span className="text-slate-700"> ＝ カメラ許可（使うならこちら）</span></span>
           </li>
-          <li className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
-            <strong className="text-slate-800">Disallow</strong>
-            <span className="text-slate-700"> ＝ 許可しない（カメラは使えません）</span>
+          <li className="flex items-start gap-2 rounded-xl bg-white border border-slate-200 px-3 py-2.5">
+            <X className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" />
+            <span><strong className="text-[15px] text-slate-800">Disallow</strong>
+            <span className="text-slate-600"> ＝ 許可しない（カメラは使えません）</span></span>
           </li>
         </ul>
-        <p className="text-sm text-slate-700 leading-relaxed">
+        <p className="rounded-xl bg-emerald-600 px-3 py-2.5 text-[15px] font-medium text-white leading-relaxed">
           カメラを使うときは「<strong>Allow Camera access</strong>」を押してください。一度許可すると、次からは自動で使えます。
         </p>
 
