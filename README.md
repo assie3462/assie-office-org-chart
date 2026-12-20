@@ -1,4 +1,4 @@
-# ［ assie, Productions - Fukuoka . ］統括センター
+# ［ assie ，Productions - Fukuoka ．］統括センター
 
 社内専用の統合業務・経営統括ダッシュボードです。Firebase Spark（完全無料枠）とブラウザ標準機能のみで動作し、外部の有料課金プランに依存しない構成で設計されています。
 
