@@ -75,6 +75,98 @@ function buildAutomaton(dict: Record<string, string>): AcNode[] {
 
 const AUTOMATON = buildAutomaton(JA_TO_EN);
 
+/* ------------------------------------------------------------------ */
+/* Normalized matching                                                 */
+/*                                                                     */
+/* Stored member data (Firestore / localStorage) often differs from   */
+/* the source literals only in whitespace or punctuation width        */
+/* (e.g. "Ashi-ne，と" vs "Ashi-ne, と", "支援:ジェニー" vs           */
+/* "支援：ジェニー", a trailing "。" dropped, or an HTML entity such  */
+/* as "&#10;" where the DOM holds a real newline). Exact whole-string */
+/* matching then misses and short fragments leave Japanese behind     */
+/* (observed: org-chart card summaries / Overview summaries, Manus    */
+/* title variants, Add Member placeholders). Normalizing both the     */
+/* dictionary keys and the input before matching makes those variants */
+/* hit reliably.                                                       */
+/* ------------------------------------------------------------------ */
+
+function decodeEntities(s: string): string {
+  return s
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'");
+}
+
+export function normalizeForMatch(s: string): string {
+  return decodeEntities(s)
+    .replace(/[\s\u3000]+/g, '')
+    .replace(/[：:]/g, ':')
+    .replace(/[，、,]/g, ',')
+    .replace(/[（(]/g, '(')
+    .replace(/[）)]/g, ')')
+    .replace(/[。．.]/g, '.')
+    .replace(/[／/・･]/g, '/')
+    .replace(/[「『]/g, '"')
+    .replace(/[」』]/g, '"')
+    .replace(/[〜～~]/g, '~')
+    .replace(/[！!]/g, '!')
+    .replace(/[？?]/g, '?')
+    .replace(/[［[]/g, '[')
+    .replace(/[］\]]/g, ']')
+    .toLowerCase();
+}
+
+const NORMALIZED_EXACT = new Map<string, string>();
+const NORMALIZED_DICT: Record<string, string> = {};
+for (const [key, value] of Object.entries(JA_TO_EN)) {
+  const nk = normalizeForMatch(key);
+  if (!nk || !JP_CHAR.test(nk)) continue;
+  if (!NORMALIZED_EXACT.has(nk)) NORMALIZED_EXACT.set(nk, value);
+  // For substring fallback keep the longest original key per normalized
+  // form so specific phrases win over generic ones.
+  if (!(nk in NORMALIZED_DICT)) NORMALIZED_DICT[nk] = value;
+}
+const NORMALIZED_AUTOMATON = buildAutomaton(NORMALIZED_DICT);
+
+function jpCount(s: string): number {
+  return (s.match(/[\u3040-\u30ff\u3400-\u9fff]/g) ?? []).length;
+}
+
+/** AC longest-match over normalized text with normalized keys. */
+function translateNormalized(text: string): string {
+  const norm = normalizeForMatch(text);
+  interface Match { start: number; end: number; value: string }
+  const all: Match[] = [];
+  let state = 0;
+  for (let i = 0; i < norm.length; i++) {
+    const ch = norm[i];
+    while (state !== 0 && !NORMALIZED_AUTOMATON[state].next.has(ch)) state = NORMALIZED_AUTOMATON[state].fail;
+    state = NORMALIZED_AUTOMATON[state].next.get(ch) ?? 0;
+    for (let s = state; s !== -1; s = NORMALIZED_AUTOMATON[s].dictLink) {
+      const node = NORMALIZED_AUTOMATON[s];
+      if (node.outKey && node.outValue !== null && node.outKey.length >= 2) {
+        all.push({ start: i - node.outKey.length + 1, end: i + 1, value: node.outValue });
+      }
+      if (s === 0) break;
+    }
+  }
+  if (!all.length) return text;
+  all.sort((a, b) => a.start - b.start || b.end - a.end);
+  let result = '';
+  let pos = 0;
+  for (const m of all) {
+    if (m.start < pos) continue;
+    result += norm.slice(pos, m.start) + m.value;
+    pos = m.end;
+  }
+  result += norm.slice(pos);
+  return result;
+}
+
 /**
  * Short keys (1-2 Japanese characters, e.g. 件 / 名 / 分) must not fire
  * inside a longer Japanese word that has no dictionary entry of its own;
@@ -113,6 +205,26 @@ function translateJaToEnUncached(text: string): string {
     }
   }
 
+  // Normalized whole-string match: whitespace / punctuation-width /
+  // entity variants of a dictionary key (stored-data summaries etc.).
+  const normalizedExact = NORMALIZED_EXACT.get(normalizeForMatch(trimmed));
+  if (normalizedExact !== undefined) {
+    const at = text.indexOf(trimmed);
+    return text.slice(0, at) + normalizedExact.trim() + text.slice(at + trimmed.length);
+  }
+
+  // Sentence-by-sentence: a multi-sentence summary whose one sentence
+  // differs in punctuation still translates sentence by sentence.
+  if (/[。！？\n]/.test(trimmed)) {
+    const parts = text.split(/(?<=[。！？\n])/);
+    if (parts.length > 1) {
+      const joined = parts.map((p) => (JP_CHAR.test(p) ? translateJaToEnUncached(p) : p)).join('');
+      if (jpCount(joined) < jpCount(text)) {
+        return JP_CHAR.test(joined) ? pickBetter(joined, translateNormalized(text)) : joined;
+      }
+    }
+  }
+
   // Collect every dictionary match, then select greedily by earliest
   // start and longest length so a long phrase always wins over shorter
   // keys contained inside it.
@@ -134,7 +246,7 @@ function translateJaToEnUncached(text: string): string {
       if (s === 0) break;
     }
   }
-  if (!all.length) return text;
+  if (!all.length) return pickBetter(text, translateNormalized(text));
   all.sort((a, b) => a.start - b.start || b.end - a.end);
   const matches: Match[] = [];
   let coveredUntil = 0;
@@ -151,7 +263,15 @@ function translateJaToEnUncached(text: string): string {
     pos = m.end;
   }
   result += text.slice(pos);
+  // Fragments left Japanese behind (variant punctuation inside a long
+  // summary): the normalized pass usually clears it.
+  if (JP_CHAR.test(result)) result = pickBetter(result, translateNormalized(text));
   return result;
+}
+
+/** Prefer whichever candidate leaves less Japanese; ties keep the first. */
+function pickBetter(a: string, b: string): string {
+  return jpCount(b) < jpCount(a) ? b : a;
 }
 
 /* ------------------------------------------------------------------ */
@@ -207,8 +327,12 @@ export function applyDomLanguage(root: Node, language: 'ja' | 'en') {
       return;
     }
     if (!(node instanceof Element)) return;
-    if (SKIP_TAGS.has(node.tagName) || node.closest('[data-no-auto-translate]')) return;
+    if (node.closest('[data-no-auto-translate]')) return;
+    // Attributes (placeholder etc.) translate even on TEXTAREA; only its
+    // text/value is user content and must stay untouched. Skipping the
+    // element entirely left Add Member summary/details placeholders JA.
     applyAttributes(node, language);
+    if (SKIP_TAGS.has(node.tagName)) return;
     for (const child of Array.from(node.childNodes)) {
       // One malformed node must not abort translation of its siblings
       // (e.g. the rest of a freshly mounted tab).

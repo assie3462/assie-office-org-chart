@@ -111,3 +111,27 @@ test('tab-switch dynamic mount is translated in EN and restored in JA', () => {
     Object.assign(g, saved);
   }
 });
+
+test('stored-data variants (whitespace/punctuation/entity) translate fully', () => {
+  for (const sample of [
+    // Org-chart card / Overview summaries with punctuation variants
+    'クレジット解禁・外部送信・実装段階の最終判断と、組織全体の統治を司る最高責任者です',
+    'システム設計・承認・プロジェクト統括に加え、Ashi-ne，と共同で経理管理を担当します。',
+    'デジタル資産の保管、Gitによる版管理、およびオフィス自動化の技術実行層を担います。',
+    '一般事務・業務記録・証憑整理を担当し、Jenniferと共同で経理処理を行います（支援:ジェニー）。',
+    'ソフトウェア実装とコード作成を担当します。本番反映は必ず二段ゲート承認後に行います',
+    // normalizeOrgMembersForDisplay appended-clause variants
+    '組織全体の内部監査とコンプライアンス点検に加え、事前承認された運用範囲内で日々の定型実務タスクとオペレーションを実行します。',
+    '一般事務・業務記録・証憑整理を担当し、Jennifer と共同で経理処理を行います（Ashi-ne ，の支援：ジェニー）。',
+    'あっしぃ , と一緒に営業メール送信代行を担当（/sales-mail 公開済み）。送信は必ず社長Go制です（Reed_Mow ，の支援：さかなクン）。',
+    // Manus title variants
+    '自律タスク・調査実行担当',
+    '実務実行担当',
+    // Add Member placeholders (incl. entity/newline variant)
+    '例：佐藤　健一',
+    '例: 週次レポートの自動集計\n部門間タスクの進行管理',
+    '担当業務・責任範囲を簡潔に入力してください',
+  ]) {
+    assert.equal(JP.test(translateJaToEn(sample)), false, `${sample} => ${translateJaToEn(sample)}`);
+  }
+});
