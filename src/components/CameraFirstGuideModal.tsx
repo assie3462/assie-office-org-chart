@@ -85,7 +85,7 @@ export const CameraFirstGuideModal: React.FC = () => {
         <ul className="text-sm leading-relaxed space-y-1.5">
           <li className="flex items-start gap-2 rounded-xl bg-emerald-50 border-2 border-emerald-300 px-3 py-2.5">
             <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
-            <span><strong className="text-[15px] text-emerald-800">Allow Camera access</strong>
+            <span><strong className="inline-block rounded-full bg-neutral-800 px-2.5 py-0.5 text-[15px] font-bold text-white">Allow Camera access</strong>
             <span className="text-slate-700"> ＝ カメラ許可（使うならこちら）</span></span>
           </li>
           <li className="flex items-start gap-2 rounded-xl bg-white border border-slate-200 px-3 py-2.5">
@@ -95,7 +95,7 @@ export const CameraFirstGuideModal: React.FC = () => {
           </li>
         </ul>
         <p className="text-[15px] text-slate-800 leading-relaxed">
-          ※ カメラを使うときは「<strong className="text-[15px] text-emerald-800">Allow Camera access</strong>」を押してください。一度許可すると、次からは自動で使えます。
+          ※ カメラを使うときは「<strong className="inline-block rounded-full bg-neutral-800 px-2.5 py-0.5 text-[15px] font-bold text-white">Allow Camera access</strong>」を押してください。一度許可すると、次からは自動で使えます。
         </p>
 
         <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
