@@ -5,9 +5,9 @@ import './index.css';
 // Jenniferの挨拶文: 旧文面が表示された場合は新文面へ置き換える
 // （AiAssistantChat.tsx側の挨拶文を更新したら、この処理は削除してよい）
 const JENNIFER_GREETING_OLD =
-  'こんにちは！［ assie , Productions - Fukuoka . ］の司令塔・企画担当「Jennifer」です。組織図の役割、fukuoka.website の医療・福祉Web案件、承認・経費・出退勤フローについて質問できます。入力欄左の「＋」ボタンから画像（カメラ撮影・ファイル取込）を添付した相談も可能です。';
+  'こんにちは！［ assie ，Productions - Fukuoka ．］の司令塔・企画担当「Jennifer」です。組織図の役割、fukuoka.website の医療・福祉Web案件、承認・経費・出退勤フローについて質問できます。入力欄左の「＋」ボタンから画像（カメラ撮影・ファイル取込）を添付した相談も可能です。';
   const JENNIFER_GREETING_NEW =
-    'こんにちは！［ assie , Productions - Fukuoka . ］の司令塔・企画担当「Jennifer」です。組織図の役割、fukuoka.website の Web案件、承認・経費・出退勤フローについて質問できます。入力欄左の「＋」ボタンから画像（カメラ撮影・ファイル取込）を添付した相談も可能です。分からない用語の検索にも活用ください。';
+    'こんにちは！［ assie ，Productions - Fukuoka ．］の司令塔・企画担当「Jennifer」です。組織図の役割、fukuoka.website の Web案件、承認・経費・出退勤フローについて質問できます。入力欄左の「＋」ボタンから画像（カメラ撮影・ファイル取込）を添付した相談も可能です。分からない用語の検索にも活用ください。';
 
     const replaceJenniferGreetingIn = (root: Node) => {
       if (root.nodeType === Node.TEXT_NODE) {
