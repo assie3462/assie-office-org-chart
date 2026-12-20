@@ -356,7 +356,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
             <div className="text-center space-y-1">
               <span className="text-xs font-mono text-slate-500">{todayIso}</span>
               <h3 className="text-xl sm:text-2xl font-bold font-display text-slate-900">
-                こんにちは、{actorName} さん
+                こんにちは、あっしぃ , 社長
               </h3>
               <p className="text-xs text-slate-600">
                 現在のステータス:
