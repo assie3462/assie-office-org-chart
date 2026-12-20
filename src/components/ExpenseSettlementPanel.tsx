@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Camera,
+  Coins,
   CheckCircle2,
   Download,
   Edit3,
@@ -39,6 +40,7 @@ import { runLocalBrowserOcr } from '../utils/localOcr';
 import { parseExpenseFromOcrText } from '../utils/ocrTextParser';
 import { ExpenseReviewModal } from './ExpenseReviewModal';
 import { ExpenseReportPanel } from './ExpenseReportPanel';
+import { MoneyUsePanel } from './MoneyUsePanel';
 import { CameraCaptureModal } from './CameraCaptureModal';
 import { PageHeader, StatusBadge } from './ui/AppPrimitives';
 
@@ -78,7 +80,7 @@ interface ExpenseSettlementPanelProps {
   onDeleteReport: (reportId: string, title: string) => Promise<void> | void;
 }
 
-type SubTab = 'capture' | 'list' | 'reports';
+type SubTab = 'capture' | 'list' | 'reports' | 'money-use';
 
 const STATUS_BADGE_CLASSES: Record<ExpenseStatus, string> = {
   draft: 'bg-slate-100 text-slate-700 border-slate-200',
@@ -544,6 +546,18 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
         >
           <FileBarChart2 className="h-3.5 w-3.5" />
           実績報告書 ({savedReports.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('money-use')}
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+            subTab === 'money-use'
+              ? 'bg-slate-900 text-white'
+              : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+          }`}
+        >
+          <Coins className="h-3.5 w-3.5" />
+          お金の使い道（0.01円単位）
         </button>
       </div>
 
@@ -1078,6 +1092,8 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
       )}
 
       {/* TAB 3: Achievement Reports */}
+      {subTab === 'money-use' && <MoneyUsePanel workspaceId={workspaceId} />}
+
       {subTab === 'reports' && (
         <ExpenseReportPanel
           expenses={expenses}
