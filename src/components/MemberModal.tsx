@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { X, ShieldCheck, Cpu, CheckCircle2, Pencil, Trash2, Save, Lock } from 'lucide-react';
 import type { OrgMember } from '../data/orgChartData';
+import { useLanguage } from '../i18n';
+import { memberDisplayModelOrTool, memberDisplaySummary, memberDisplayTitle } from '../utils/memberI18n';
 
 interface MemberModalProps {
   member: OrgMember | null;
@@ -32,6 +34,7 @@ export const MemberModal: React.FC<MemberModalProps> = ({
   onSaveMember,
   onDeleteMember,
 }) => {
+  const language = useLanguage();
   const [isEditing, setIsEditing] = useState(isCreating);
   const [name, setName] = useState('');
   const [title, setTitle] = useState('');
@@ -166,7 +169,7 @@ export const MemberModal: React.FC<MemberModalProps> = ({
               <div className="flex flex-wrap items-center gap-1.5 mb-1">
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-semibold uppercase tracking-wider">
                   <Cpu className="w-3.5 h-3.5" />
-                  {isEditing ? modelOrTool || 'Role Setup' : activeMember.modelOrTool}
+                  {isEditing ? modelOrTool || 'Role Setup' : memberDisplayModelOrTool(activeMember, language)}
                 </div>
                 {!isEditing && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
@@ -179,7 +182,7 @@ export const MemberModal: React.FC<MemberModalProps> = ({
                 {isCreating ? '新規メンバー追加' : isEditing ? name || activeMember.name : activeMember.name}
               </h2>
               <p className="text-white/90 text-sm font-medium">
-                {isEditing ? title : activeMember.title}
+                {isEditing ? title : memberDisplayTitle(activeMember, language)}
               </p>
             </div>
           </div>
@@ -200,7 +203,7 @@ export const MemberModal: React.FC<MemberModalProps> = ({
               <div>
                 <h3 className="text-xs font-semibold tracking-wider text-slate-400 mb-2">概要・役割説明</h3>
                 <p className="text-slate-700 text-base leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-100">
-                  {activeMember.summary}
+                  {memberDisplaySummary(activeMember, language)}
                 </p>
               </div>
 
@@ -304,7 +307,7 @@ export const MemberModal: React.FC<MemberModalProps> = ({
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="例: 佐藤 健一"
+                    placeholder={language === 'en' ? 'e.g. Kenichi Sato' : '例: 佐藤 健一'}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
                   />
                 </div>
@@ -318,7 +321,7 @@ export const MemberModal: React.FC<MemberModalProps> = ({
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="例: 業務改善リード"
+                    placeholder={language === 'en' ? 'e.g. Operations Improvement Lead' : '例: 業務改善リード'}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
                   />
                 </div>
@@ -371,7 +374,7 @@ export const MemberModal: React.FC<MemberModalProps> = ({
                     type="text"
                     value={modelOrTool}
                     onChange={(e) => setModelOrTool(e.target.value)}
-                    placeholder="例: Gemini / 業務運用サポート"
+                    placeholder={language === 'en' ? 'e.g. Gemini / Operations Support' : '例: Gemini / 業務運用サポート'}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
                   />
                 </div>
@@ -407,7 +410,7 @@ export const MemberModal: React.FC<MemberModalProps> = ({
                   required
                   value={summary}
                   onChange={(e) => setSummary(e.target.value)}
-                  placeholder="担当業務・責任範囲を簡潔に入力してください"
+                  placeholder={language === 'en' ? 'Briefly enter the assigned duties and scope of responsibility' : '担当業務・責任範囲を簡潔に入力してください'}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
                 />
               </div>
@@ -421,7 +424,7 @@ export const MemberModal: React.FC<MemberModalProps> = ({
                   rows={3}
                   value={detailsText}
                   onChange={(e) => setDetailsText(e.target.value)}
-                  placeholder="例: 週次レポートの自動集計&#10;部門間タスクの進行管理"
+                  placeholder={language === 'en' ? 'e.g. Automate weekly report aggregation\nManage cross-department task progress' : '例: 週次レポートの自動集計\n部門間タスクの進行管理'}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
                 />
               </div>

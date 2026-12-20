@@ -13,6 +13,8 @@ import {
   Download,
 } from 'lucide-react';
 import { INTERNAL_MODE_LABEL, INTERNAL_SEAT_LIMIT } from '../utils/billing';
+import { useLanguage } from '../i18n';
+import { memberDisplayModelOrTool, memberDisplaySummary, memberDisplayTitle } from '../utils/memberI18n';
 
 interface OrgChartGridProps {
   members: OrgMember[];
@@ -45,6 +47,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
   onRequestAddMember,
   onSaveToCloud,
 }) => {
+  const language = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'tree' | 'table'>('tree');
@@ -181,7 +184,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type="text"
-            placeholder="メンバー名・役職・使用ツール（GPT, Gemini, Claude, Copilot等）で検索..."
+            placeholder={language === 'en' ? 'Search by member name, title, or tool (GPT, Gemini, Claude, Copilot, etc.)...' : 'メンバー名・役職・使用ツール（GPT, Gemini, Claude, Copilot等）で検索...'}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition-all"
@@ -239,9 +242,9 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
                         稼働中
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-slate-700">{m.title}</td>
+                    <td className="py-3 px-4 text-slate-700">{memberDisplayTitle(m, language)}</td>
                     <td className="py-3 px-4 text-slate-600">{CATEGORY_LABELS[m.category] || m.category}</td>
-                    <td className="py-3 px-4 text-slate-600">{m.modelOrTool}</td>
+                    <td className="py-3 px-4 text-slate-600">{memberDisplayModelOrTool(m, language)}</td>
                     <td className="py-3 px-4 text-slate-500 font-mono">{m.reportsTo || '—'}</td>
                     <td className="py-3 px-4 text-right whitespace-nowrap">
                       <button
@@ -278,12 +281,12 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <span className="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold tracking-wider mb-2">
-                      {president.title}
+                      {memberDisplayTitle(president, language)}
                     </span>
                     <h3 className="text-2xl font-bold font-display group-hover:text-emerald-300 transition-colors">
                       {president.name}
                     </h3>
-                    <p className="text-slate-300 text-sm mt-1">{president.summary}</p>
+                    <p className="text-slate-300 text-sm mt-1">{memberDisplaySummary(president, language)}</p>
                   </div>
                   <div className="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-300 font-bold font-display text-xl shrink-0">
                     👑
@@ -317,7 +320,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <span className="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold tracking-wider">
-                      GPT · {commander.title}
+                      GPT · {memberDisplayTitle(commander, language)}
                     </span>
                     <div className="flex items-center gap-1.5">
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
@@ -330,7 +333,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
                   <h4 className="text-xl font-bold font-display text-slate-900 group-hover:text-indigo-600 transition-colors">
                     {commander.name}
                   </h4>
-                  <p className="text-slate-600 text-sm mt-2">{commander.summary}</p>
+                  <p className="text-slate-600 text-sm mt-2">{memberDisplaySummary(commander, language)}</p>
                 </div>
                 <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
                   <span>経理を Ashi-ne, と共同担当</span>
@@ -349,7 +352,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold tracking-wider">
-                      {vpTech.title}
+                      {memberDisplayTitle(vpTech, language)}
                     </span>
                     <div className="flex items-center gap-1.5">
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
@@ -362,7 +365,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
                   <h4 className="text-xl font-bold font-display text-slate-900 group-hover:text-blue-600 transition-colors">
                     {vpTech.name}
                   </h4>
-                  <p className="text-slate-600 text-sm mt-2">{vpTech.summary}</p>
+                  <p className="text-slate-600 text-sm mt-2">{memberDisplaySummary(vpTech, language)}</p>
                 </div>
                 <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
                   <span>保管・版管理・自動化実行層</span>
@@ -390,7 +393,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold tracking-wide truncate max-w-[170px]">
-                      {member.modelOrTool}
+                      {memberDisplayModelOrTool(member, language)}
                     </span>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
@@ -405,8 +408,8 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
                   <h4 className="text-lg font-bold font-display text-slate-900 group-hover:text-indigo-600 transition-colors">
                     {member.name}
                   </h4>
-                  <p className="text-xs font-medium text-slate-500 mb-2">{member.title}</p>
-                  <p className="text-slate-600 text-xs leading-relaxed line-clamp-2">{member.summary}</p>
+                  <p className="text-xs font-medium text-slate-500 mb-2">{memberDisplayTitle(member, language)}</p>
+                  <p className="text-slate-600 text-xs leading-relaxed line-clamp-2">{memberDisplaySummary(member, language)}</p>
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
