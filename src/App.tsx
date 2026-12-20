@@ -174,6 +174,8 @@ function AppShell() {
   const [selectedMember, setSelectedMember] = useState<OrgMember | null>(null);
   const [isCreatingMember, setIsCreatingMember] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>('documents');
+  const [uiLanguage, setUiLanguage] = useState<'ja' | 'en'>(() => { try { return localStorage.getItem('assie_ui_language') === 'en' ? 'en' : 'ja'; } catch { return 'ja'; } });
+  const toggleUiLanguage = () => setUiLanguage((current) => { const next = current === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('assie_ui_language', next); } catch { /* ignore */ } document.documentElement.lang = next; return next; });
   const [isDocModalOpen, setIsDocModalOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -756,19 +758,19 @@ function AppShell() {
   );
 
   const navTabDefinitions: Record<ActiveTab, TabItemDefinition> = {
-    documents: { id: 'documents', label: '書類添付・承認', shortLabel: '書類承認', icon: FileCheck2, badge: pendingDocCount },
-    monitor: { id: 'monitor', label: '稼働モニター', shortLabel: '稼働', icon: Eye },
-    attendance: { id: 'attendance', label: '出退勤', shortLabel: '出退勤', icon: Clock },
-    accounting: { id: 'accounting', label: '決算・申告・資金', shortLabel: '決算', icon: Calculator },
-    'org-chart': { id: 'org-chart', label: '組織図', shortLabel: '組織図', icon: Users },
-    leads: { id: 'leads', label: 'Web案件・医療福祉', shortLabel: 'Web案件', icon: BriefcaseBusiness },
-    expenses: { id: 'expenses', label: '経費精算・実績報告', shortLabel: '経費精算', icon: ReceiptJapaneseYen },
-    automation: { id: 'automation', label: '運用ロードマップ', shortLabel: '運用', icon: Workflow },
-    video: { id: 'video', label: '動画・操作説明', shortLabel: '動画', icon: Clapperboard },
-    delegate: { id: 'delegate', label: 'AIタスク指示', shortLabel: '指示', icon: Send },
-    gates: { id: 'gates', label: '二段の鍵', shortLabel: '鍵', icon: ShieldCheck },
-    assistant: { id: 'assistant', label: 'Jennifer相談室', shortLabel: '相談室', icon: Bot },
-    cloud: { id: 'cloud', label: 'クラウド・権限', shortLabel: '権限', icon: Cloud },
+    documents: { id: 'documents', label: uiLanguage === 'en' ? 'Documents & Approval' : '書類添付・承認', shortLabel: uiLanguage === 'en' ? 'Approval' : '書類承認', icon: FileCheck2, badge: pendingDocCount },
+    monitor: { id: 'monitor', label: uiLanguage === 'en' ? 'Operations Monitor' : '稼働モニター', shortLabel: uiLanguage === 'en' ? 'Monitor' : '稼働', icon: Eye },
+    attendance: { id: 'attendance', label: uiLanguage === 'en' ? 'Attendance' : '出退勤', shortLabel: uiLanguage === 'en' ? 'Attendance' : '出退勤', icon: Clock },
+    accounting: { id: 'accounting', label: uiLanguage === 'en' ? 'Accounting & Finance' : '決算・申告・資金', shortLabel: uiLanguage === 'en' ? 'Accounting' : '決算', icon: Calculator },
+    'org-chart': { id: 'org-chart', label: uiLanguage === 'en' ? 'Organization Chart' : '組織図', shortLabel: uiLanguage === 'en' ? 'Org Chart' : '組織図', icon: Users },
+    leads: { id: 'leads', label: uiLanguage === 'en' ? 'Web & Healthcare Leads' : 'Web案件・医療福祉', shortLabel: uiLanguage === 'en' ? 'Web Leads' : 'Web案件', icon: BriefcaseBusiness },
+    expenses: { id: 'expenses', label: uiLanguage === 'en' ? 'Expenses & Reports' : '経費精算・実績報告', shortLabel: uiLanguage === 'en' ? 'Expenses' : '経費精算', icon: ReceiptJapaneseYen },
+    automation: { id: 'automation', label: uiLanguage === 'en' ? 'Operations Roadmap' : '運用ロードマップ', shortLabel: uiLanguage === 'en' ? 'Roadmap' : '運用', icon: Workflow },
+    video: { id: 'video', label: uiLanguage === 'en' ? 'Video & Guides' : '動画・操作説明', shortLabel: uiLanguage === 'en' ? 'Video' : '動画', icon: Clapperboard },
+    delegate: { id: 'delegate', label: uiLanguage === 'en' ? 'AI Task Delegation' : 'AIタスク指示', shortLabel: uiLanguage === 'en' ? 'Tasks' : '指示', icon: Send },
+    gates: { id: 'gates', label: uiLanguage === 'en' ? 'Two-Key Approval' : '二段の鍵', shortLabel: uiLanguage === 'en' ? 'Approval' : '鍵', icon: ShieldCheck },
+    assistant: { id: 'assistant', label: uiLanguage === 'en' ? 'Jennifer AI Desk' : 'Jennifer相談室', shortLabel: uiLanguage === 'en' ? 'AI Desk' : '相談室', icon: Bot },
+    cloud: { id: 'cloud', label: uiLanguage === 'en' ? 'Cloud & Access' : 'クラウド・権限', shortLabel: uiLanguage === 'en' ? 'Access' : '権限', icon: Cloud },
   };
 
   const orderedNavTabs: TabItemDefinition[] = reconcileTabOrder(tabOrder)
@@ -877,8 +879,9 @@ function AppShell() {
               className="min-h-[36px] sm:min-h-[32px] flex items-center gap-1 px-2.5 rounded-lg bg-slate-900 text-white font-semibold text-[11px] hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>仕様書</span>
+              <span>{uiLanguage === 'en' ? 'Specification' : '仕様書'}</span>
             </button>
+            <button type="button" onClick={toggleUiLanguage} aria-label="Switch language" className="min-h-[36px] sm:min-h-[32px] px-2.5 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-800 font-bold text-[11px] hover:bg-indigo-100 whitespace-nowrap cursor-pointer">{uiLanguage === 'ja' ? 'JA / EN' : 'EN / JA'}</button>
           </div>
         </div>
       </header>
