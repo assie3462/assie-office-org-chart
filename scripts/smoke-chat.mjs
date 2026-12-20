@@ -25,7 +25,7 @@ const cases = [
   { question: 'こんにちは', expected: ['司令塔・企画担当「Jennifer」', '何でも尋ねくださいね', 'I can also assist you in English.'] },
   { question: '今日は疲れた', expected: ['負荷', '作業量', '15分', '今日中'] },
   { question: 'ちょっと困っているので相談したい', expected: ['具体化', 'Jennifer', '総司令Go', '社長Go', 'いつまで'] },
-  { question: '自宅の観葉植物の葉が黄色くなっています。何を確認すればいい？', expected: ['観葉植物', 'ゴール'] },
+  { question: '自宅の観葉植物の葉が黄色くなっています。何を確認すればいい？', expected: ['水の与えすぎ', '土の表面', '鉢底', '水やりの頻度'] },
 ];
 
 await waitForServer();
