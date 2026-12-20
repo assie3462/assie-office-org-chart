@@ -32,7 +32,7 @@ async function startServer() {
   };
 
   // Jennifer chat is intentionally local-only: no paid API and no external API key required.
-  // Keep this compact knowledge base aligned with ASSIE OFFICE / Office Org Chart.
+  // Keep local answers specific, practical, and aligned with ASSIE OFFICE / Office Org Chart.
   const buildLocalJenniferReply = (rawMessage: string): string => {
     const question = rawMessage.trim();
     const has = (...patterns: RegExp[]) => patterns.some((pattern) => pattern.test(question));
