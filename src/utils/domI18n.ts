@@ -39,6 +39,7 @@ const JA_TO_EN: Record<string, string> = {
 
   'システム管理者': 'System Administrator', '固定中': 'Pinned', '社内業務専用': 'For internal business use only',
   '社内利用規程': 'Internal Use Policy', 'プライバシー': 'Privacy', '社内窓口': 'Internal Support',
+  'こんにちは、あっしぃ , 社長。私はJenniferです。組織図の役割分担、医療・福祉Web案件の進め方、社内業務の相談など、何でも尋ねてくださいね。': 'Hello, President Assie. I am Jennifer. Feel free to ask about organizational roles, healthcare and welfare web projects, or internal operations.',
   'こんにちは、あっしぃ , 社長': 'Hello, President Assie',
   '社内タイムカード & 勤怠集計': 'Internal Time Clock & Attendance',
   '出退勤管理': 'Attendance Management',
