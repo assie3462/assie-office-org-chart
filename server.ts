@@ -208,6 +208,8 @@ async function startServer() {
     if (/[\u0900-\u097f]/.test(text)) return 'hi';
     if (/[\u4e00-\u9fff]/.test(text)) return 'zh';
     const q = text.toLowerCase();
+    // Distinguish common Portuguese constructions before Spanish's shared word "como".
+    if (/\\b(como posso|posso|obrigado|obrigada|relatório|relatorio|diretamente)\\b/.test(q)) return 'pt';
     if (/\b(hola|buenos|gracias|quién|quien|qué|que|cómo|como|equipo|organigrama|apoyo|trabajo)\b/.test(q) || /¿|¡/.test(q)) return 'es';
     if (/\b(bonjour|bonsoir|merci|qui|quoi|comment|équipe|organigramme|soutien|travail|salut)\b/.test(q) || /[àâçéèêëîïôùûüÿœ]/.test(q)) return 'fr';
     if (q === 'olá') return 'pt';
