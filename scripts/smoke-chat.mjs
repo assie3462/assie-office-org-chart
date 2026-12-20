@@ -73,6 +73,17 @@ const multilingualCases = [
   { question: '¿Quién apoya a Ashi-ne?', language: 'es', expected: 'Jenny le presta apoyo' },
   { question: 'Qui soutient Ashi-ne ?', language: 'fr', expected: 'Jenny apporte son soutien' },
   { question: 'Ashi-neの支援担当は誰？', language: 'ja', expected: 'Jenny' },
+  { question: '社長に直接報告する方法は？', language: 'ja', expected: 'asss@fukuoka.website' },
+  { question: 'How can I report directly to the president?', language: 'en', expected: 'asss@fukuoka.website' },
+  { question: '¿Cómo puedo informar directamente al presidente?', language: 'es', expected: 'asss@fukuoka.website' },
+  { question: 'Comment faire un rapport directement au président ?', language: 'fr', expected: 'asss@fukuoka.website' },
+  { question: 'Wie kann ich dem Präsidenten direkt berichten?', language: 'de', expected: 'asss@fukuoka.website' },
+  { question: 'Como posso informar diretamente o presidente?', language: 'pt', expected: 'asss@fukuoka.website' },
+  { question: 'Come posso riferire direttamente al presidente?', language: 'it', expected: 'asss@fukuoka.website' },
+  { question: '如何直接向社长报告？', language: 'zh', expected: 'asss@fukuoka.website' },
+  { question: '사장에게 직접 보고하려면 어떻게 하나요?', language: 'ko', expected: 'asss@fukuoka.website' },
+  { question: 'كيف أرسل تقريراً مباشراً إلى الرئيس؟', language: 'ar', expected: 'asss@fukuoka.website' },
+  { question: 'मैं अध्यक्ष को सीधे रिपोर्ट कैसे भेजूँ?', language: 'hi', expected: 'asss@fukuoka.website' },
 ];
 for (const item of multilingualCases) {
   const response = await fetch(origin + '/api/chat', {
