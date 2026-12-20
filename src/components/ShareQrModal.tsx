@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 
-const SHARE_URL = 'https://fie4.short.gy/i';
+const SHARE_URL = 'https://qr.paps.jp/apfj';
 
 // Compact QR Model 2 encoder for the fixed share URL (Version 2-L, byte mode).
 function makeShareQr(): boolean[][] {
