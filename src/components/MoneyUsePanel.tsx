@@ -52,6 +52,7 @@ export const MoneyUsePanel: React.FC<MoneyUsePanelProps> = ({ workspaceId }) => 
   const [amountText, setAmountText] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [filterMonth, setFilterMonth] = useState('all');
   const [filterCategory, setFilterCategory] = useState<'all' | MoneyUseCategory>('all');
 
@@ -134,8 +135,9 @@ export const MoneyUsePanel: React.FC<MoneyUsePanelProps> = ({ workspaceId }) => 
   };
 
   const handleDelete = (entry: MoneyUseEntry) => {
-    if (!window.confirm(`「${entry.purpose}」${formatSenYen(entry.amountSen)} を削除しますか？`)) return;
+    if (confirmDeleteId !== entry.id) { setConfirmDeleteId(entry.id); return; }
     persist(entries.filter((e) => e.id !== entry.id));
+    setConfirmDeleteId(null);
     if (editingId === entry.id) resetForm();
   };
 
@@ -442,7 +444,7 @@ export const MoneyUsePanel: React.FC<MoneyUsePanelProps> = ({ workspaceId }) => 
                         className="inline-flex items-center gap-1 rounded-md border border-rose-300 px-2 py-1 font-bold text-rose-700 hover:bg-rose-50"
                       >
                         <Trash2 className="h-3 w-3" />
-                        削除
+                        {confirmDeleteId === entry.id ? '本当に削除' : '削除'}
                       </button>
                     </td>
                   </tr>
