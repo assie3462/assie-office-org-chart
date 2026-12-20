@@ -95,7 +95,7 @@ export const CameraFirstGuideModal: React.FC = () => {
           </li>
         </ul>
         <p className="text-[15px] text-slate-800 leading-relaxed">
-          カメラを使うときは「<strong className="text-[15px] text-emerald-800">Allow Camera access</strong>」を押してください。一度許可すると、次からは自動で使えます。
+          ※ カメラを使うときは「<strong className="text-[15px] text-emerald-800">Allow Camera access</strong>」を押してください。一度許可すると、次からは自動で使えます。
         </p>
 
         <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
