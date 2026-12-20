@@ -489,7 +489,7 @@ export const VideoStudioPanel: React.FC<VideoStudioPanelProps> = ({ onNavigateTa
             <div className="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h3 className="text-xl font-bold font-display text-slate-900">
-                  Office Org Chart 操作説明書（［ assie , Productions - Fukuoka . ］公式マニュアル）
+                  Office Org Chart 操作説明書（［ assie ，Productions - Fukuoka ．］公式マニュアル）
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
                   初めてご利用になる担当者様向けに、テキスト動画生成および組織図・案件台帳・クラウド権限管理の基本操作をまとめています。
