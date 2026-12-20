@@ -6,12 +6,12 @@ import {
   normalizeOrgMembersForDisplay,
 } from './brand';
 
-test('normalizeBrandText unifies ASSIE, Assie, and assie, into assie ,', () => {
-  assert.equal(normalizeBrandText('ASSIE Productions - Fukuoka'), 'assie , Productions - Fukuoka');
-  assert.equal(normalizeBrandText('［ assie, Productions - Fukuoka . ］'), '［ assie , Productions - Fukuoka . ］');
+test('normalizeBrandText standardizes the official organization name and preserves unrelated identifiers', () => {
+  assert.equal(normalizeBrandText('［ assie ，Productions - Fukuoka ．］'), 'assie , Productions - Fukuoka');
+  assert.equal(normalizeBrandText('［ assie ，Productions - Fukuoka ．］'), '［ assie ，Productions - Fukuoka ．］');
   assert.equal(normalizeBrandText('assie, Productions'), 'assie , Productions');
   assert.equal(normalizeBrandText('総司令Go（assie,）'), '総司令Go（assie ,）');
-  assert.equal(normalizeBrandText('Assie Office'), 'assie , Office');
+  assert.equal(normalizeBrandText('［ assie ，Productions - Fukuoka ．］'), 'assie , Office');
   assert.equal(normalizeBrandText('assie , Productions'), 'assie , Productions');
 });
 
