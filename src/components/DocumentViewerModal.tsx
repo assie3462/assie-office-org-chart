@@ -30,7 +30,7 @@ const TAB_GUIDE_ITEMS: Array<{ id: ActiveTab; label: string; role: string }> = [
   { id: 'attendance', label: '出退勤', role: 'ログイン本人限定で出勤・休憩・退勤を打刻し、修正申請と月間CSV出力を行います。' },
   { id: 'accounting', label: '決算・申告・資金', role: '複式簿記仕訳、試算表・損益・貸借・消費税集計、会計CSV出力と資金化試算を行います。' },
   { id: 'org-chart', label: '組織図', role: '11名とサポーターの役割・支援関係・稼働状態をツリー／業務一覧で確認・編集します。' },
-  { id: 'leads', label: 'Web案件・医療福祉', role: 'Webサイト未存在の医療・福祉団体の開拓管理、見積・営業文面下書きを作成します。' },
+  { id: 'leads', label: 'Web案件', role: 'Webサイト未存在の医療・福祉団体の開拓管理、見積・営業文面下書きを作成します。' },
   { id: 'expenses', label: '経費精算・実績報告', role: '領収書を無料OCRまたは手入力で精算し、承認後に実績報告書・CSVを作成します。' },
   { id: 'automation', label: '運用ロードマップ', role: 'fukuoka.website を中核とした社内業務自動化の進行フェーズを確認します。' },
   { id: 'video', label: '動画・操作説明', role: '新入社員向けのゆっくり解説動画と、文章からの短尺動画・絵コンテ作成を行います。' },

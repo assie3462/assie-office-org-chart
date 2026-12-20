@@ -561,7 +561,7 @@ export const VideoStudioPanel: React.FC<VideoStudioPanelProps> = ({ onNavigateTa
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-slate-900 flex items-center gap-1.5">
                       <BriefcaseBusiness className="w-3.5 h-3.5 text-indigo-600" />
-                      Web案件・医療福祉（目標 月20万円）
+                      Web案件（目標 月20万円）
                     </span>
                     {onNavigateTab && (
                       <button
