@@ -82,7 +82,7 @@ export const ORG_MEMBERS: OrgMember[] = [
     title: '開発支援・内部監査・実務実行',
     roleType: 'audit',
     category: 'audit',
-    modelOrTool: 'GPTプラグイン',
+    modelOrTool: 'GPT プラグイン',
     summary: '開発の手伝いと、ルール通りにできているかの確認を担当。',
     details: [
       '内部監査および業務プロセスの検証',
