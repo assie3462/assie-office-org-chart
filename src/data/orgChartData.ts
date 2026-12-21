@@ -79,11 +79,11 @@ export const ORG_MEMBERS: OrgMember[] = [
   {
     id: 'neon',
     name: 'Neon',
-    title: '内部監査／実務実行',
+    title: '開発支援・内部監査／実務実行',
     roleType: 'audit',
     category: 'audit',
-    modelOrTool: 'Gemini 4 Neon',
-    summary: '組織全体の内部監査とコンプライアンス点検に加え、事前承認された運用範囲内で日々の定型実務タスクとオペレーションを実行します（役割指定のみ・追加課金なし）。',
+    modelOrTool: 'Neon × Floot',
+    summary: 'Neon × Floot ＝ 開発支援。組織全体の内部監査とコンプライアンス点検に加え、事前承認された運用範囲内で日々の定型実務タスクとオペレーションを実行します（役割指定のみ・追加課金なし）。',
     details: [
       '内部監査および業務プロセスの検証',
       'コンプライアンスと運用ルールの監視',
