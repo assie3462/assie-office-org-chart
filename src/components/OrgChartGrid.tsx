@@ -388,12 +388,11 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
               <div
                 key={member.id}
                 onClick={() => onSelectMember(member)}
-                style={member.id === 'neon' ? { borderColor: '#07B123', borderWidth: 2 } : undefined}
                 className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 hover:border-slate-400 hover:shadow-md cursor-pointer transition-all flex flex-col justify-between group"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold tracking-wide truncate max-w-[170px]">
+                    <span style={member.id === 'neon' ? { border: '2px solid #07B123' } : undefined} className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold tracking-wide truncate max-w-[170px]">
                       {memberDisplayModelOrTool(member, language)}
                     </span>
                     <div className="flex items-center gap-1.5 shrink-0">
