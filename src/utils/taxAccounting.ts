@@ -113,7 +113,11 @@ export function generateJournalFromApprovalDoc(
   let creditAccount = '';
   let desc = '';
 
-  if (isReceivable) {
+  if (doc.docType === 'withholding') {
+    debitAccount = '仮払源泉税';
+    creditAccount = STANDARD_ACCOUNTS.SALES.name;
+    desc = `[源泉徴収] ${doc.issuerOrRecipient}: ${doc.title}`;
+  } else if (isReceivable) {
     // 発行請求書（売掛金計上）
     debitAccount = STANDARD_ACCOUNTS.RECEIVABLE.name;
     creditAccount = STANDARD_ACCOUNTS.SALES.name;
