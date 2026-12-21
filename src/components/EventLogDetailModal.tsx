@@ -431,7 +431,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
               onClick={() => setShowJson((prev) => !prev)}
               className="w-full min-h-[40px] sm:min-h-[34px] px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700 flex items-center justify-between gap-2 cursor-pointer"
             >
-              <span>{tx("整形済みJSONを表示")}</span>
+              <span>{tx("詳細を分かりやすく表示")}</span>
               {showJson ? (
                 <ChevronUp className="w-3.5 h-3.5" />
               ) : (
