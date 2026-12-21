@@ -9,7 +9,7 @@ export const TemplatePanel: React.FC = () => {
   const [open, setOpen] = useState<number | null>(null);
   return (
     <div className="space-y-1.5 text-xs text-white">
-      <h3 className="font-bold">ビジュアル案・テンプレート・手順書</h3>
+      <h3 className="font-bold">🎨 見た目・書類の型・手順書</h3>
       {ITEMS.map((it, i) => (
         <button key={it.title} onClick={() => setOpen(open === i ? null : i)} className="block w-full text-left border rounded-lg p-2" style={{ borderColor: '#07B123' }}>
           <b>{it.title}</b>
