@@ -304,6 +304,7 @@ export type ApprovalDocType =
   | 'receipt'
   | 'estimate'
   | 'contract'
+  | 'withholding'
   | 'other';
 export type ApprovalDocPriority = 'low' | 'normal' | 'high' | 'urgent';
 export type ApprovalDocStatus =
