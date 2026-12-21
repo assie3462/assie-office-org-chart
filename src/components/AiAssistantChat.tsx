@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { Send, User, Loader2, HelpCircle, MessageSquareDashed } from 'lucide-react';
+import { useLanguage } from '../i18n';
+import { answerJenniferDataQuestion, type P2Data } from '../utils/p2Automation';
 
 interface Message {
   sender: 'user' | 'assistant';
   text: string;
 }
 
-export const AiAssistantChat: React.FC = () => {
+export const AiAssistantChat: React.FC<{ data?: P2Data }> = ({ data }) => {
+  const en = useLanguage() === 'en';
   const [messages, setMessages] = useState<Message[]>([
     {
       sender: 'assistant',
@@ -29,6 +32,13 @@ export const AiAssistantChat: React.FC = () => {
     const userText = input.trim();
     setInput('');
     setMessages((prev) => [...prev, { sender: 'user', text: userText }]);
+    // P2: data questions are answered locally from displayed (permission-scoped)
+    // data only — no external API, no mutation. Others fall through to server.
+    const localAnswer = data ? answerJenniferDataQuestion(userText, data, en ? 'en' : 'ja') : null;
+    if (localAnswer) {
+      setMessages((prev) => [...prev, { sender: 'assistant', text: localAnswer }]);
+      return;
+    }
     setLoading(true);
 
     try {
@@ -57,6 +67,11 @@ export const AiAssistantChat: React.FC = () => {
   };
 
   const samplePrompts = [
+    en ? 'Show my work hours this month' : '今月の勤務時間を教えて',
+    en ? 'List pending approvals' : '未承認の申請を一覧表示して',
+    en ? 'Summarize this month\'s expenses' : '今月の経費を集計して',
+    en ? 'Summarize active web leads' : '進行中のWeb案件をまとめて',
+    en ? 'Create this week\'s work report' : '今週の業務レポートを作成して',
     '社長 あっしぃ , の最終承認権限（総司令Go / 社長Go）とは？',
     '医療・福祉向けWebデザイン案件の業務運用フローを教えて',
     '営業メール（/sales-mail）と Reed_Mow, の役割は？',

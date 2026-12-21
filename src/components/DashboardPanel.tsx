@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Bell, Bot, BriefcaseBusiness, Clock, FileCheck2, ReceiptJapaneseYen, Search } from 'lucide-react';
+import { Bell, Bot, BriefcaseBusiness, Clock, Download, FileCheck2, Printer, ReceiptJapaneseYen, Search } from 'lucide-react';
 import { useLanguage } from '../i18n';
 import type {
   ApprovalDocument,
@@ -21,6 +21,7 @@ import {
   summarizeTodayAttendance,
   type SearchHit,
 } from '../utils/dashboard';
+import { buildApprovalQueue, buildMonthlyReport } from '../utils/p2Automation';
 
 interface DashboardPanelProps {
   attendance: AttendanceRecord[];
@@ -75,6 +76,7 @@ export const DashboardPanel: React.FC<DashboardPanelProps> = ({
   const month = today.slice(0, 7);
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState<SearchHit['kind'] | 'all'>('all');
+  const [reportMonth, setReportMonth] = useState(month);
 
   const todayAtt = useMemo(
     () => summarizeTodayAttendance(attendance, today, myUid),
@@ -101,6 +103,25 @@ export const DashboardPanel: React.FC<DashboardPanelProps> = ({
     () => dailyWorkMinutes(attendance, today, 7),
     [attendance, today]
   );
+  const p2Data = useMemo(
+    () => ({ attendance, corrections, docs, expenses, leads, myUid }),
+    [attendance, corrections, docs, expenses, leads, myUid]
+  );
+  const approvalQueue = useMemo(() => buildApprovalQueue(p2Data), [p2Data]);
+  const monthlyReport = useMemo(
+    () => buildMonthlyReport(p2Data, reportMonth),
+    [p2Data, reportMonth]
+  );
+  const downloadReportCsv = () => {
+    // BOM so Excel opens Japanese CSV correctly.
+    const blob = new Blob([`\uFEFF${monthlyReport.csv}`], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `monthly-report_${reportMonth}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
   const hits = useMemo(
     () => searchAll({ query, docs, expenses, leads, members, kind }),
     [query, docs, expenses, leads, members, kind]
@@ -324,6 +345,80 @@ export const DashboardPanel: React.FC<DashboardPanelProps> = ({
               format={(n) => `${n}`}
             />
           </div>
+        </div>
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-2">
+        <div className="rounded-xl border border-slate-200 bg-white p-3">
+          <h3 className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+            <FileCheck2 className="w-4 h-4 text-amber-400" />
+            {t('承認ワークフロー（申請→確認→承認→記録）', 'Approval Workflow (apply → check → approve → record)')}
+          </h3>
+          <p className="mt-1 text-[11px] text-slate-500">
+            {t(
+              `確認待ち ${approvalQueue.submitted}件・差戻し ${approvalQueue.returned}件・記録済み ${approvalQueue.recorded}件`,
+              `${approvalQueue.submitted} awaiting check / ${approvalQueue.returned} returned / ${approvalQueue.recorded} recorded`
+            )}
+          </p>
+          {approvalQueue.items.length === 0 ? (
+            <p className="mt-2 text-xs text-slate-500">{t('承認待ちはありません。', 'Nothing awaiting approval.')}</p>
+          ) : (
+            <ul className="mt-2 space-y-1 max-h-56 overflow-y-auto">
+              {approvalQueue.items.slice(0, 12).map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab(item.tab)}
+                    className="w-full text-left min-h-[40px] px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100"
+                  >
+                    <span className="text-[10px] font-bold text-amber-600">
+                      {item.stage === 'submitted' ? t('確認待ち', 'Awaiting check') : t('差戻し', 'Returned')}
+                    </span>
+                    <span className="block text-xs font-semibold text-slate-900 truncate">{item.title}</span>
+                    <span className="block text-[10px] text-slate-500 truncate">{item.sub}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-2 text-[10px] text-slate-500">
+            {t('承認・差戻しは各画面で内容を確認して確定します。', 'Approve or return on each screen after checking the item.')}
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-white p-3 print-sheet">
+          <h3 className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+            <ReceiptJapaneseYen className="w-4 h-4 text-rose-400" />
+            {t('月次レポート（勤怠・案件・経費）', 'Monthly Report (attendance / leads / expenses)')}
+          </h3>
+          <div className="no-print mt-2 flex flex-wrap items-center gap-1.5">
+            <input
+              type="month"
+              value={reportMonth}
+              onChange={(e) => e.target.value && setReportMonth(e.target.value)}
+              aria-label={t('対象月', 'Month')}
+              className="min-h-[40px] px-2 rounded-lg border border-slate-300 text-sm"
+            />
+            <button
+              type="button"
+              onClick={downloadReportCsv}
+              className="inline-flex items-center gap-1 min-h-[40px] px-2.5 rounded-lg border border-slate-300 text-xs font-semibold cursor-pointer hover:bg-slate-50"
+            >
+              <Download className="w-3.5 h-3.5" />
+              {t('CSV（Excel互換）', 'CSV (Excel)')}
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1 min-h-[40px] px-2.5 rounded-lg border border-slate-300 text-xs font-semibold cursor-pointer hover:bg-slate-50"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              {t('印刷・PDF', 'Print / PDF')}
+            </button>
+          </div>
+          <pre className="mt-2 whitespace-pre-wrap text-[11px] leading-relaxed text-slate-700">
+            {en ? monthlyReport.textEn : monthlyReport.textJa}
+          </pre>
         </div>
       </div>
     </section>

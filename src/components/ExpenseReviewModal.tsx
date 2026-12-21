@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { useTx } from '../i18n';
+import { useLanguage, useTx } from '../i18n';
+import { suggestExpenseCategory } from '../utils/p2Automation';
 import {
   AlertTriangle,
   Calculator,
@@ -60,6 +61,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
   onClose,
 }) => {
   const tx = useTx();
+  const en = useLanguage() === 'en';
   const [form, setForm] = useState<ExpenseRecord>(draft);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -69,6 +71,18 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
   );
 
   const liveWarnings = useMemo(() => validateExpenseRecord(form), [form]);
+  // P2 input assist: suggest a category from vendor history / keywords.
+  // Suggestion only — applied only when the user taps it.
+  const categorySuggestion = useMemo(
+    () =>
+      suggestExpenseCategory({
+        vendorName: form.vendorName,
+        summary: form.summary,
+        existing: existingExpenses,
+        excludeId: form.id,
+      }),
+    [form.vendorName, form.summary, form.id, existingExpenses]
+  );
   const duplicateHit = useMemo(
     () => detectDuplicateExpense(form, existingExpenses),
     [form, existingExpenses]
@@ -506,6 +520,17 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
                   </option>
                 ))}
               </select>
+              {categorySuggestion && categorySuggestion.category !== form.accountCategory && (
+                <button
+                  type="button"
+                  onClick={() => updateField('accountCategory', categorySuggestion.category)}
+                  className="mt-1 w-full min-h-[36px] rounded-lg border border-emerald-300 bg-emerald-50 px-2 py-1 text-left text-[11px] font-semibold text-emerald-900 cursor-pointer hover:bg-emerald-100"
+                >
+                  {en
+                    ? `Suggested: ${categorySuggestion.category} — ${categorySuggestion.reasonEn} (tap to apply)`
+                    : `おすすめ：${categorySuggestion.category}（${categorySuggestion.reasonJa}）タップで反映`}
+                </button>
+              )}
             </div>
 
             <div>

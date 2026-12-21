@@ -1516,7 +1516,18 @@ function AppShell() {
         )}
         {activeTab === 'delegate' && <AgentDelegationPanel />}
         {activeTab === 'gates' && <GateSimulator />}
-        {activeTab === 'assistant' && <AiAssistantChat />}
+        {activeTab === 'assistant' && (
+          <AiAssistantChat
+            data={{
+              attendance: displayedAttendance,
+              corrections: displayedCorrections,
+              docs: displayedApprovalDocs,
+              expenses: displayedExpenses,
+              leads,
+              myUid: user?.uid,
+            }}
+          />
+        )}
         {activeTab === 'cloud' && (
           <CloudAccessPanel
             user={user}
