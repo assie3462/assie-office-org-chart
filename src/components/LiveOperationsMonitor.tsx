@@ -424,7 +424,7 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
         <div className="flex items-center justify-between border-b border-slate-800 pb-4">
           <div className="flex items-center gap-2">
             <Terminal className="w-5 h-5 text-emerald-400" />
-            <h4 className="text-base font-bold font-display">{tx("オフィス自動化・イベントログ")}</h4>
+            <h4 className="text-base font-bold font-display">{tx("イベントログ（クリックで資料を見る）")}</h4>
           </div>
           <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
             <span>{tx("中核拠点: fukuoka.website")}</span>
@@ -432,7 +432,7 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
           </div>
         </div>
 
-        <div className="space-y-1.5 font-mono text-xs max-h-80 overflow-y-auto pr-1">
+        <div className="space-y-1.5 text-sm max-h-80 overflow-y-auto pr-1">
           {logs.map((log) => (
             <button
               key={log.id}
