@@ -388,6 +388,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
               <div
                 key={member.id}
                 onClick={() => onSelectMember(member)}
+                style={member.id === 'neon' ? { borderColor: '#07B123', borderWidth: 2 } : undefined}
                 className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 hover:border-slate-400 hover:shadow-md cursor-pointer transition-all flex flex-col justify-between group"
               >
                 <div>
