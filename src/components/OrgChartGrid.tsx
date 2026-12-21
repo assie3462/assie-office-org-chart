@@ -443,6 +443,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
               {ORG_METADATA.supporters.map((sup) => (
                 <div
                   key={sup.name}
+                  style={{ borderColor: '#FF8C00', borderWidth: 2 }}
                   className="bg-white border border-slate-200/90 rounded-xl p-3 flex items-center justify-between gap-2 min-w-0"
                 >
                   <div className="min-w-0">
