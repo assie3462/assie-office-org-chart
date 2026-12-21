@@ -452,7 +452,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
               <div className="p-2 grid grid-cols-2 gap-1 text-[11px]">
                 {Object.entries(JSON.parse(formattedJson || '{}')).map(([k, v]) => (
                   <button key={k} type="button" onClick={() => setExpandedCard(expandedCard === k ? null : k)} className="text-left border rounded p-1 cursor-pointer">
-                    <b>{k}</b><span className={expandedCard === k ? 'block break-all' : 'block truncate'}>{typeof v === 'object' ? JSON.stringify(v) : String(v ?? '—')}</span>
+                    <b>{{id:'番号',source:'出どころ',occurredAt:'日時',eventType:'種類',status:'状態',actor:'担当',actorId:'担当番号',workspace:'場所',targetLabel:'対象',targetId:'対象番号',summary:'内容',beforeValue:'前',afterValue:'後',relatedIds:'関連',imagesCount:'画像数',metadata:'その他'}[k] || k}</b><span className={expandedCard === k ? 'block break-all' : 'block truncate'}>{typeof v === 'object' ? JSON.stringify(v) : String(v ?? '—')}</span>
                   </button>
                 ))}
               </div>
