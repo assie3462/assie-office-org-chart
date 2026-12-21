@@ -19,6 +19,7 @@ const OnboardingGuideSection = lazy(() => import('./components/OnboardingGuideSe
 const ExpenseSettlementPanel = lazy(() => import('./components/ExpenseSettlementPanel').then(m => ({ default: m.ExpenseSettlementPanel })));
 const DocumentApprovalPanel = lazy(() => import('./components/DocumentApprovalPanel').then(m => ({ default: m.DocumentApprovalPanel })));
 const TaxAccountingPanel = lazy(() => import('./components/TaxAccountingPanel').then(m => ({ default: m.TaxAccountingPanel })));
+const AppBuilderPanel = lazy(() => import('./components/AppBuilderPanel').then(m => ({ default: m.AppBuilderPanel })));
 const CloudAccessPanel = lazy(() => import('./components/CloudAccessPanel').then(m => ({ default: m.CloudAccessPanel })));
 const GateSimulator = lazy(() => import('./components/GateSimulator').then(m => ({ default: m.GateSimulator })));
 import { buildNotifications, jstDateKey } from './utils/dashboard';
@@ -1216,7 +1217,8 @@ function AppShell() {
             }}
           />
         )}
-        {activeTab === 'accounting' && (
+        {activeTab === 'accounting' && (<>
+          <AppBuilderPanel />
           <TaxAccountingPanel
             journalEntries={displayedJournals}
             factoringRecords={displayedFactoring}
@@ -1261,8 +1263,7 @@ function AppShell() {
                 });
               }
             }}
-          />
-        )}
+          /></>)}
         {activeTab === 'automation' && <OfficeAutomationRoadmap />}
         {activeTab === 'org-chart' && (
           <OrgChartGrid
