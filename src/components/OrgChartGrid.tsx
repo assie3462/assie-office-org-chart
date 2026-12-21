@@ -315,6 +315,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
             {commander && (categoryFilter === 'all' || categoryFilter === 'ai-core' || categoryFilter === 'executive') && (
               <div
                 onClick={() => onSelectMember(commander)}
+                style={{ borderColor: '#00BFFF', borderWidth: 2 }}
                 className="bg-white p-6 rounded-2xl shadow-md border border-slate-200 hover:border-indigo-500 cursor-pointer hover:shadow-lg transition-all group flex flex-col justify-between"
               >
                 <div>
@@ -347,6 +348,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
             {vpTech && (categoryFilter === 'all' || categoryFilter === 'executive') && (
               <div
                 onClick={() => onSelectMember(vpTech)}
+                style={{ borderColor: '#00BFFF', borderWidth: 2 }}
                 className="bg-white p-6 rounded-2xl shadow-md border border-slate-200 hover:border-blue-500 cursor-pointer hover:shadow-lg transition-all group flex flex-col justify-between"
               >
                 <div>
