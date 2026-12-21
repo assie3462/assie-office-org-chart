@@ -439,9 +439,13 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
               )}
             </button>
             {showJson && (
-              <pre className="p-3 bg-slate-950 text-emerald-300 text-[11px] font-mono overflow-x-auto max-h-56 whitespace-pre-wrap break-all">
-                {formattedJson}
-              </pre>
+              <div className="p-2 grid grid-cols-2 gap-1 text-[11px]">
+                {Object.entries(JSON.parse(formattedJson || '{}')).map(([k, v]) => (
+                  <button key={k} type="button" onClick={() => setExpandedDoc((x) => !x)} className="text-left border rounded p-1 cursor-pointer">
+                    <b>{k}</b><span className={expandedDoc ? 'block break-all' : 'block truncate'}>{typeof v === 'object' ? JSON.stringify(v) : String(v ?? '—')}</span>
+                  </button>
+                ))}
+              </div>
             )}
           </div>
         </div>
