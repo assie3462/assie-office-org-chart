@@ -62,7 +62,7 @@ const INITIAL_PHASES: AutomationPhase[] = [
       '証憑撮影による経費精算・実績報告の自動作成と、医療・福祉Web制作案件の進行管理・保守対応を社内専用ワークスペースで統合運用し、Neonによる継続内部監査で安全性を維持します。',
     status: 'not-started',
     primaryAgentIds: ['assie', 'jennifer', 'neon'],
-    supporterInvolvement: ['全公式サポーター（グルグルさん・Adobe Firefly・Codex・GitHub・マスクさん（Grok））'],
+    supporterInvolvement: ['全公式サポーター（グルグルさん・Adobe Firefly・Codex・GitHub・マスクさん（Grok）・Cloudflare）'],
     deliverables: ['OCR経費精算・実績報告運用', 'Neon による継続内部監査', '社内規程・承認・監査ログ定着'],
   },
 ];

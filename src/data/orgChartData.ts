@@ -37,6 +37,7 @@ export const ORG_METADATA: OrgMetadata = {
     { name: 'Codex', role: 'コード作成・開発支援', scope: '組織全体を統括的にサポート' },
     { name: 'GitHub', role: 'データ管理と保守', scope: '組織全体を統括的にサポート' },
     { name: 'マスクさん（Grok）', role: '調べもの・相談の手伝い', scope: '組織全体をサポート' },
+    { name: 'Cloudflare', role: 'Workersなどの支援（サイトを速く・安全に）', scope: '組織全体をサポート' },
   ],
 };
 
