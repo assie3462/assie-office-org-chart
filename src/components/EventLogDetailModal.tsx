@@ -98,7 +98,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
     restoreFocusRef.current = document.activeElement as HTMLElement | null;
     setCopied(false);
     setShowJson(false);
-    setExpandedDoc(false);
+    setExpandedDoc(true);
     setSelectedImageIdx(0);
     setIsZoomed(false);
     setBrokenImages({});
