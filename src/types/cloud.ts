@@ -307,6 +307,7 @@ export type ApprovalDocType =
   | 'withholding'
   | 'resume'
   | 'career'
+  | 'license'
   | 'other';
 export type ApprovalDocPriority = 'low' | 'normal' | 'high' | 'urgent';
 export type ApprovalDocStatus =

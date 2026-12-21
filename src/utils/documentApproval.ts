@@ -17,7 +17,7 @@ export const DOC_ATTACHMENT_LIMITS = {
 
 export const APPROVAL_DOC_TYPE_LABELS = {
   invoice: '請求書', application: '申請書', receipt: '領収書',
-  estimate: '見積書', contract: '契約書', withholding: '源泉徴収票', resume: '履歴書', career: '職務経歴書', other: 'その他',
+  estimate: '見積書', contract: '契約書', withholding: '源泉徴収票', resume: '履歴書', career: '職務経歴書', license: '資格証', other: 'その他',
 } as const;
 export const APPROVAL_DOC_STATUS_LABELS = {
   draft: '下書き', submitted: '承認待ち', approved: '承認済み',
@@ -182,6 +182,7 @@ export function parseDocumentTypeFromOcrText(text: string): ApprovalDocument['do
   if (/源泉徴収票/.test(value)) return 'withholding';
   if (/職務経歴書/.test(value)) return 'career';
   if (/履歴書/.test(value)) return 'resume';
+  if (/資格証|免許証|合格証|修了証|認定証/.test(value)) return 'license';
   if (/請求書|御請求/.test(value)) return 'invoice';
   if (/見積書|御見積/.test(value)) return 'estimate';
   if (/領収書|領収証/.test(value)) return 'receipt';
