@@ -45,9 +45,7 @@ export function normalizeOrgMembersForDisplay<
       const mergedTitle = member.title.includes('実務実行')
         ? member.title
         : `${member.title}／実務実行`;
-      const mergedSummary = member.summary.includes('実務タスク')
-        ? member.summary
-        : `${member.summary.replace(/。$/, '')}に加え、事前承認された運用範囲内で日々の定型実務タスクとオペレーションを実行します。`;
+      const mergedSummary = member.summary;
       return {
         ...member,
         title: normalizeAssigneeText(mergedTitle),
