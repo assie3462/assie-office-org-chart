@@ -125,7 +125,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
       window.removeEventListener('keydown', handleKeyDown, true);
       restoreFocusRef.current?.focus?.();
     };
-  }, [detail, onClose, isZoomed]);
+  }, [detail?.id]);
 
   if (!safeDetail) return null;
 
