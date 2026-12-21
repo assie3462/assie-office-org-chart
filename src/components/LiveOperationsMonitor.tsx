@@ -385,7 +385,7 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
             <div key={m.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
               <div className="flex items-center gap-3 min-w-0">
                 <div className={`w-9 h-9 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${m.avatarColor}`}>
-                  {m.name.slice(0, 2)}
+                  {m.id === 'sakana-kun' ? 'さ' : m.name.slice(0, 2)}
                 </div>
                 <div className="min-w-0">
                   <h5 className="text-sm font-bold text-slate-900 truncate">{tx(m.name)}</h5>

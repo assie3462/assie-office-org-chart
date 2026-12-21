@@ -163,7 +163,7 @@ export const MemberModal: React.FC<MemberModalProps> = ({
         <div className={`p-6 ${isEditing ? avatarColor : activeMember.avatarColor} flex items-start justify-between`}>
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-2xl font-bold font-display shadow-inner">
-              {(isEditing ? name : activeMember.name).slice(0, 2).toUpperCase() || 'NW'}
+              {activeMember.id === 'sakana-kun' && !isEditing ? 'さ' : (isEditing ? name : activeMember.name).slice(0, 2).toUpperCase() || 'NW'}
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-1.5 mb-1">

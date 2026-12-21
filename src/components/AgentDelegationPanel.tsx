@@ -181,7 +181,7 @@ export const AgentDelegationPanel: React.FC = () => {
                         selectedAgentId === member.id ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'
                       }`}
                     >
-                      {member.name.slice(0, 2)}
+                      {member.id === 'sakana-kun' ? 'さ' : member.name.slice(0, 2)}
                     </div>
                     <div className="min-w-0">
                       <h4 className="text-sm font-bold font-display truncate">{member.name}</h4>
@@ -212,7 +212,7 @@ export const AgentDelegationPanel: React.FC = () => {
               <div className="flex items-center justify-between mb-3 gap-2">
                 <div className="flex items-center gap-2">
                   <span className="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs">
-                    {selectedAgent.name.slice(0, 2)}
+                    {selectedAgent.id === 'sakana-kun' ? 'さ' : selectedAgent.name.slice(0, 2)}
                   </span>
                   <div>
                     <h4 className="text-base font-bold font-display text-slate-900">{selectedAgent.name}</h4>

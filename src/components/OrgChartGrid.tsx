@@ -401,7 +401,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
                         稼働中
                       </span>
                       <span className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-[11px] ${member.avatarColor}`}>
-                        {member.name.slice(0, 2)}
+                        {member.id === 'sakana-kun' ? 'さ' : member.name.slice(0, 2)}
                       </span>
                     </div>
                   </div>
