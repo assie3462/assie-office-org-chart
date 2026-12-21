@@ -24,7 +24,7 @@ export function normalizeDisplayText(value: string): string {
   return normalizeAssigneeText(normalizeBrandText(value));
 }
 
-import { MANUS_ORG_MEMBER } from '../data/orgChartData';
+import { MANUS_ORG_MEMBER, ORG_MEMBERS } from '../data/orgChartData';
 
 export function normalizeOrgMembersForDisplay<
   T extends {
@@ -37,6 +37,10 @@ export function normalizeOrgMembersForDisplay<
   },
 >(members: T[]): T[] {
   const mapped = members.map((member) => {
+    const canonical = ORG_MEMBERS.find((m) => m.id === member.id);
+    if (canonical) {
+      member = { ...member, title: canonical.title, modelOrTool: canonical.modelOrTool, summary: canonical.summary };
+    }
     if (member.id === 'neon') {
       const mergedTitle = member.title.includes('実務実行')
         ? member.title
