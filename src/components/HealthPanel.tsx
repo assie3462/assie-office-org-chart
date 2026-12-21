@@ -6,7 +6,7 @@ export const HealthPanel: React.FC = () => {
   const [form, setForm] = useState<Rec>({ date: new Date().toISOString().slice(0, 10), name: '', condition: '良好', temp: '', note: '' });
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(recs)); }, [recs]);
   return (
-    <div className="space-y-3 text-white">
+    <div className="space-y-1.5 text-xs text-white">
       <h3 className="font-bold">社員・体調管理</h3>
       <div className="flex flex-wrap gap-2">
         <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className="px-2 py-1 rounded bg-white text-black text-sm" />

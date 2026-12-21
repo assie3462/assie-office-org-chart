@@ -10,7 +10,7 @@ export const GpsPanel: React.FC = () => {
     );
   };
   return (
-    <div className="space-y-2 text-white">
+    <div className="space-y-1 text-xs text-white">
       <h3 className="font-bold">スマホGPS発信（許可したときのみ）</h3>
       <button onClick={send} className="px-3 py-1 rounded font-bold" style={{ background: '#00BFFF' }}>現在地を発信</button>
       {msg && <p className="text-xs">{msg}</p>}

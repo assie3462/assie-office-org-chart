@@ -19,7 +19,7 @@ export const AppBuilderPanel: React.FC = () => {
   };
 
   return (
-    <div className="space-y-3 text-white">
+    <div className="space-y-1.5 text-xs text-white">
       <h3 className="font-bold">業務アプリ（キントーン風・無料）</h3>
       <p className="text-xs opacity-80">アプリ名と項目（カンマ区切り）を入れるだけ。データはこの端末に保存されます。</p>
       <div className="flex flex-wrap gap-2">
@@ -28,7 +28,7 @@ export const AppBuilderPanel: React.FC = () => {
         <button onClick={addApp} className="px-3 py-1 rounded font-bold text-white" style={{ background: '#07B123' }}>作る</button>
       </div>
       {apps.map((app) => (
-        <div key={app.id} className="border rounded-xl p-3 space-y-2" style={{ borderColor: '#07B123' }}>
+        <div key={app.id} className="border rounded-xl p-3 space-y-1 text-xs" style={{ borderColor: '#07B123' }}>
           <div className="flex justify-between"><b>{app.name}</b><span className="text-xs">{app.records.length}件</span></div>
           <div className="flex flex-wrap gap-2">
             {app.fields.map((f) => (
