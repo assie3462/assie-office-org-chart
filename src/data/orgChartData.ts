@@ -46,7 +46,7 @@ export const MANUS_ORG_MEMBER: OrgMember = {
   roleType: 'execution',
   category: 'ai-core',
   modelOrTool: 'Manus Agent',
-  summary: '公開情報のリサーチ補助、比較表・下書き資料の整理、事前承認範囲内の定型タスク連携を担当します（二段の鍵遵守・自動外部送信なし）。',
+  summary: '調べものと資料作りを担当。外へは勝手に送りません。',
   details: [
     '公開情報のリサーチ補助・要約整理',
     '社内向け資料・比較表のドラフト準備',
@@ -66,7 +66,7 @@ export const ORG_MEMBERS: OrgMember[] = [
     roleType: 'leadership',
     category: 'executive',
     modelOrTool: '代表責任者 / 最終承認権限',
-    summary: 'クレジット解禁・外部送信・実装段階の最終判断と、組織全体の統治を司る最高責任者です。',
+    summary: '最後に決める人。お金・送信・公開の判断をします。',
     details: [
       'クレジット解禁の最終判断',
       '外部送信の最終判断（社長Go）',
@@ -79,11 +79,11 @@ export const ORG_MEMBERS: OrgMember[] = [
   {
     id: 'neon',
     name: 'Neon',
-    title: '開発支援・内部監査／実務実行',
+    title: '開発支援・内部監査・実務実行',
     roleType: 'audit',
     category: 'audit',
     modelOrTool: 'Neon × Floot',
-    summary: 'Neon × Floot ＝ 開発支援。組織全体の内部監査とコンプライアンス点検に加え、事前承認された運用範囲内で日々の定型実務タスクとオペレーションを実行します（役割指定のみ・追加課金なし）。',
+    summary: '開発の手伝いと、ルール通りにできているかの確認を担当。',
     details: [
       '内部監査および業務プロセスの検証',
       'コンプライアンスと運用ルールの監視',
@@ -101,7 +101,7 @@ export const ORG_MEMBERS: OrgMember[] = [
     roleType: 'planning',
     category: 'ai-core',
     modelOrTool: 'GPT',
-    summary: 'システム設計・承認・プロジェクト統括に加え、Ashi-ne, と共同で経理管理を担当します。',
+    summary: '全体の計画と指示を担当。お金の管理も手伝います。',
     details: [
       '設計・承認・統括の司令塔業務',
       '経理を Ashi-ne, と共同担当',
@@ -119,7 +119,7 @@ export const ORG_MEMBERS: OrgMember[] = [
     roleType: 'technical',
     category: 'executive',
     modelOrTool: '実行基盤 / 自動化コア',
-    summary: 'デジタル資産の保管、Git による版管理、およびオフィス自動化の技術実行層を担います。',
+    summary: '作る・直す・公開する技術担当。',
     details: [
       'データ・成果物の保管管理',
       'ソースコード・ドキュメントの版管理',
@@ -137,7 +137,7 @@ export const ORG_MEMBERS: OrgMember[] = [
     roleType: 'admin',
     category: 'support',
     modelOrTool: '事務・証憑台帳',
-    summary: '一般事務・業務記録・証憑整理を担当し、Jennifer と共同で経理処理を行います（支援：ジェニー）。',
+    summary: '書類とお金の記録を担当（支援：ジェニー）。',
     details: [
       '社内事務および日々の記録管理',
       '領収書・請求書等の証憑整理',
@@ -156,7 +156,7 @@ export const ORG_MEMBERS: OrgMember[] = [
     roleType: 'sales',
     category: 'operations',
     modelOrTool: '営業メール連携 (/sales-mail)',
-    summary: 'あっしぃ , と一緒に営業メール送信代行を担当（/sales-mail 公開済み）。送信は必ず社長Go制です（支援：さかなクン）。',
+    summary: '営業メールを担当。送る前に社長の確認が必要です（支援：さかなクン）。',
     details: [
       'あっしぃ , と連携した営業メール送信代行',
       '公開営業ページ（/sales-mail）の運用',
@@ -175,7 +175,7 @@ export const ORG_MEMBERS: OrgMember[] = [
     roleType: 'research',
     category: 'ai-core',
     modelOrTool: 'Gemini',
-    summary: '標準化された「7項目フォーマット」を用いて、市場データや対象リストの材料を収集します。Ashi-ne ，の支援も担当します。',
+    summary: '調べものを担当。Ashi-ne ，の支援もします。',
     details: [
       'リサーチ材料の収集と構造化',
       '標準7項目フォーマットでの整理出力',
@@ -194,7 +194,7 @@ export const ORG_MEMBERS: OrgMember[] = [
     roleType: 'rnd',
     category: 'ai-core',
     modelOrTool: 'Sakana AI',
-    summary: '実験設計・アルゴリズム評価・自己検算を担当し、新しい自動化手法を検証します。Reed_Mow ，の支援も担当します。',
+    summary: '新しいやり方を試して確かめる担当。Reed_Mow ，の支援もします。',
     details: [
       '実験設計および比較テスト構築',
       'モデル・業務フローの定量的評価',
@@ -213,7 +213,7 @@ export const ORG_MEMBERS: OrgMember[] = [
     roleType: 'dev',
     category: 'ai-core',
     modelOrTool: 'GitHub Copilot',
-    summary: 'ソフトウェア実装とコード作成を担当します。本番反映は必ず二段ゲート承認後に行います。',
+    summary: 'プログラムを作る担当。公開前に確認が必要です。',
     details: [
       'アプリケーションのコード実装',
       '二段ゲート承認後の本番実装原則',
@@ -232,7 +232,7 @@ export const ORG_MEMBERS: OrgMember[] = [
     roleType: 'docs',
     category: 'support',
     modelOrTool: 'Claude',
-    summary: '仕様書・提案書・操作マニュアルなど社内標準文書の整備を担当します（社内範囲まで）。',
+    summary: '文章を整える担当。',
     details: [
       '各種ドキュメント・仕様書の整備',
       '社内ナレッジベースの体系化（社内まで）',
