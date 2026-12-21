@@ -47,6 +47,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
   const [showJson, setShowJson] = useState(false);
   const [expandedDoc, setExpandedDoc] = useState(false);
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
+  const [goMsg, setGoMsg] = useState('');
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
@@ -212,9 +213,10 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
 
           {/GO|承認|待ち/.test(safeDetail.summary + safeDetail.eventType) && (
             <div className="flex gap-2">
-              <button type="button" onClick={() => alert('指令塔GO：進めてよし')} className="px-3 py-1 rounded font-bold text-white" style={{ background: '#00BFFF' }}>指令塔GO</button>
-              <button type="button" onClick={() => alert('社長GO：送って・払ってよし')} className="px-3 py-1 rounded font-bold text-white" style={{ background: '#07B123' }}>社長GO</button>
-              <button type="button" onClick={() => alert('止める：まだ進めない')} className="px-3 py-1 rounded font-bold text-white bg-red-600">止める</button>
+              <button type="button" onClick={() => setGoMsg('指令塔GO：進めてよし')} className="px-3 py-1 rounded font-bold text-white" style={{ background: '#00BFFF' }}>指令塔GO</button>
+              <button type="button" onClick={() => setGoMsg('社長GO：送って・払ってよし')} className="px-3 py-1 rounded font-bold text-white" style={{ background: '#07B123' }}>社長GO</button>
+              <button type="button" onClick={() => setGoMsg('止める：まだ進めない')} className="px-3 py-1 rounded font-bold text-white bg-red-600">止める</button>
+              {goMsg && <span className="font-bold">{goMsg}</span>}
             </div>
           )}
           {/* Related Images Preview (omitted completely if none) */}
