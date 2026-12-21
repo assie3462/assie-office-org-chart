@@ -59,7 +59,7 @@ const SHIFT_SCHEDULE_24H = [
     window: '18:00 – 24:00',
     phase: '夜間：実装・保守・監査',
     agents: 'Rain / Muse, / Neon',
-    task: '制作コード同期・Gitバックアップ・Spark無料枠と要配慮個人情報非保持の24時間連続監査を実施。',
+    task: '保存と安全の見守りをしています。',
     gateNote: '反映時は総司令Go必須',
   },
 ];
@@ -82,7 +82,7 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
       id: 'log-1',
       time: new Date().toLocaleTimeString('ja-JP'),
       agent: 'Jennifer（司令塔）',
-      action: 'fukuoka.website 中核の24時間社内業務運用・自動化パイプラインを全組織へ同期しました。',
+      action: 'みんなの仕事の流れをそろえました。',
       type: 'success',
     },
     {
@@ -103,7 +103,7 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
       id: 'log-3',
       time: new Date(Date.now() - 6000).toLocaleTimeString('ja-JP'),
       agent: 'Codex & GitHub',
-      action: '組織全体支援：24時間コード同期とバックアップ保守の正常稼働を確認しました。',
+      action: '保存と見守りが正常か確認しました。',
       type: 'supporter',
     },
     {
@@ -135,7 +135,7 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
         { name: 'Neon（内部監査・実務実行）', action: '承認範囲内の定型オペレーションキューを実行しました。' },
         { name: 'Adobe Firefly（支援）', action: 'fukuoka.website バナー用のビジュアル素材案を準備しました。' },
         { name: 'Neon（内部監査）', action: '24時間稼働ワークフローと権限分離ルール（Spark無料枠）を点検しました。' },
-        { name: 'Reed_Mow,（営業）', action: '/sales-mail の営業メール文面テンプレートを同期しました（送信は社長Go待ち）。' },
+        { name: 'Reed_Mow,（営業）', action: '営業メールの文面を用意しました（送るのは社長GO待ち）。' },
       ];
       const selected = randomAgents[Math.floor(Math.random() * randomAgents.length)];
       const types: ('success' | 'audit' | 'supporter' | 'info')[] = ['success', 'audit', 'supporter', 'info'];
@@ -164,7 +164,7 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
       id: `log-${Date.now()}`,
       time: new Date().toLocaleTimeString('ja-JP'),
       agent: 'あっしぃ ,（社長・総司令）',
-      action: 'fukuoka.website 24時間社内運用サイクルと全組織連携を手動同期しました。',
+      action: 'みんなの連携をそろえました。',
       type: 'gate',
     };
     setLogs((prev) => [manualLog, ...prev]);
@@ -206,7 +206,7 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
             onClick={handleManualTrigger}
             className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition-colors flex items-center gap-1.5 cursor-pointer"
           >
-            <Play className="w-3.5 h-3.5 fill-current" /> {tx("同期実行")}
+            <Play className="w-3.5 h-3.5 fill-current" /> {tx("今すぐそろえる")}
           </button>
         </div>
       </div>
@@ -491,7 +491,7 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
                 ) as EventLogTone,
                 actor: tx(selectedLog.agent),
                 workspace: ORG_METADATA.systemName,
-                targetLabel: tx('オフィス自動化パイプライン'),
+                targetLabel: tx('仕事の流れ'),
                 summary: tx(selectedLog.action),
                 metadata: {
                   logType: selectedLog.type,
