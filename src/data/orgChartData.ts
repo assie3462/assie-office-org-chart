@@ -78,7 +78,7 @@ export const ORG_MEMBERS: OrgMember[] = [
   },
   {
     id: 'neon',
-    name: 'Neon',
+    name: 'Neon ｘ Floot',
     title: '開発支援・内部監査・実務実行',
     roleType: 'audit',
     category: 'audit',
