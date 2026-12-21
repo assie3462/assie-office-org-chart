@@ -209,6 +209,13 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
             </button>
           </div>
 
+          {/GO|承認|待ち/.test(safeDetail.summary + safeDetail.eventType) && (
+            <div className="flex gap-2">
+              <button type="button" className="px-3 py-1 rounded font-bold text-white" style={{ background: '#00BFFF' }}>指令塔GO</button>
+              <button type="button" className="px-3 py-1 rounded font-bold text-white" style={{ background: '#07B123' }}>社長GO</button>
+              <button type="button" className="px-3 py-1 rounded font-bold text-white bg-red-600">止める</button>
+            </div>
+          )}
           {/* Related Images Preview (omitted completely if none) */}
           {images.length > 0 && activeImage && (
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
