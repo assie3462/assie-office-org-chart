@@ -495,7 +495,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
         body: JSON.stringify({
-          imageBase64: attachment.ocrBase64,
+          imageBase64: attachment.ocrBase64 || attachment.dataUrl.split(',')[1] || '',
           mimeType: attachment.mimeType,
           fileName: attachment.fileName,
         }),

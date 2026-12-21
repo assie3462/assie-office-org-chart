@@ -39,7 +39,13 @@ export function normalizeOrgMembersForDisplay<
   const mapped = members.map((member) => {
     const canonical = ORG_MEMBERS.find((m) => m.id === member.id);
     if (canonical) {
-      member = { ...member, name: canonical.name, title: canonical.title, modelOrTool: canonical.modelOrTool, summary: canonical.summary };
+      member = {
+        ...member,
+        name: member.name || canonical.name,
+        title: member.title || canonical.title,
+        modelOrTool: member.modelOrTool || canonical.modelOrTool,
+        summary: member.summary || canonical.summary,
+      };
     }
     if (member.id === 'neon') {
       const mergedTitle = member.title.includes('実務実行')

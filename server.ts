@@ -486,7 +486,7 @@ async function startServer() {
       : /api|seo|cms|html|css|javascript|typescript|firebase|github|domain|server|https|ssl|responsive|ui|ux/i.test(q) ? 'glossary'
       : 'unknown';
 
-    const replies: Record<ChatLanguage, Record<string, string>> = {
+    const replies: Record<Exclude<ChatLanguage, 'ja'>, Record<string, string>> = {
       en: {
         report: "You can report directly to the president by emailing asss@fukuoka.website. [Email the president](mailto:asss@fukuoka.website?subject=Direct%20report%20to%20the%20President). Put the report topic and urgency in the subject. In the message, clearly state the report details, urgency (urgent/normal), and the deadline by which a response or decision is needed. You may also include background, the decision requested, and supporting files. Example subject: [URGENT] Service issue / decision needed by 3:00 PM today.",
         greeting: "Hello! I'm Jennifer 😊 I can help with ［ assie ，Productions - Fukuoka ．］'s organization, workflows, approvals, expenses, attendance, web projects, and technical terms. What would you like to work through?",

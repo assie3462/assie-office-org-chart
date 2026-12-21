@@ -10,6 +10,7 @@ export interface CompressedDocumentAttachment {
   width: number;
   height: number;
   dataUrl: string;
+  ocrBase64?: string;
 }
 
 async function sha256Hex(data: ArrayBuffer): Promise<string> {
@@ -66,6 +67,7 @@ export async function compressDocumentImageFile(file: File): Promise<CompressedD
     width,
     height,
     dataUrl: compressedDataUrl,
+    ocrBase64: base64,
   };
 }
 

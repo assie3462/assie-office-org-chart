@@ -15,6 +15,7 @@ import {
 import { INTERNAL_MODE_LABEL, INTERNAL_SEAT_LIMIT } from '../utils/billing';
 import { useLanguage } from '../i18n';
 import { memberDisplayModelOrTool, memberDisplaySummary, memberDisplayTitle } from '../utils/memberI18n';
+import assiePortrait from '../assets/images/assie_combined_portrait_1797765973023.jpg';
 
 interface OrgChartGridProps {
   members: OrgMember[];
@@ -288,8 +289,13 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
                     </h3>
                     <p className="text-slate-300 text-sm mt-1">{memberDisplaySummary(president, language)}</p>
                   </div>
-                  <div className="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-300 font-bold font-display text-xl shrink-0">
-                    👑
+                  <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 overflow-hidden shadow-md shrink-0 relative">
+                    <img
+                      src={assiePortrait}
+                      alt={president.name}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover object-center"
+                    />
                   </div>
                 </div>
                 <div className="mt-4 pt-4 border-t border-white/10 flex flex-wrap gap-2">

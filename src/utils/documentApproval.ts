@@ -44,7 +44,7 @@ export interface DocumentFilterOptions {
   dateFrom: string;
   dateTo: string;
   overdueOnly: boolean;
-  todayIso: string;
+  todayIso?: string;
 }
 
 export function formatBytes(bytes: number): string {
@@ -59,8 +59,8 @@ export function formatDocumentReceiptNumber(id: string): string {
   return safe ? `DOC-${safe}` : 'DOC-UNKNOWN';
 }
 
-export function makeDocumentId(): string {
-  return `doc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+export function makeDocumentId(prefix = 'doc'): string {
+  return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
 }
 
 export function splitDataUrlIntoChunks(
@@ -134,7 +134,7 @@ export function filterAndSortApprovalDocuments(docs: ApprovalDocument[], options
     if (options.department !== 'all' && doc.department !== options.department) return false;
     if (options.dateFrom && doc.issueDate < options.dateFrom) return false;
     if (options.dateTo && doc.issueDate > options.dateTo) return false;
-    if (options.overdueOnly && !isDocumentOverdue(doc, options.todayIso)) return false;
+    if (options.overdueOnly && !isDocumentOverdue(doc, options.todayIso || new Date().toISOString().slice(0, 10))) return false;
     if (query && ![doc.title, doc.issuerOrRecipient, doc.applicantName, doc.department, doc.project, doc.invoiceNumber || ''].some((v) => v.toLocaleLowerCase().includes(query))) return false;
     return true;
   }).sort((a, b) => {
@@ -147,9 +147,9 @@ export function filterAndSortApprovalDocuments(docs: ApprovalDocument[], options
 export function getDocumentPermissions(
   doc: ApprovalDocument,
   actorUid: string,
-  workspaceRole: WorkspaceRole,
-  globalRole: WorkspaceRole,
-  isLocalPreview: boolean
+  workspaceRole: WorkspaceRole | undefined = 'viewer',
+  globalRole: WorkspaceRole | undefined = 'viewer',
+  isLocalPreview = false
 ) {
   const isManager = workspaceRole === 'admin' || globalRole === 'admin';
   const isApplicant = doc.applicantUid === actorUid;

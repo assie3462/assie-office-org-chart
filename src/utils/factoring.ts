@@ -29,13 +29,18 @@ export function generatePaytnerApplicationCsv(records: FactoringRecord[]): strin
   return [header, ...rows].map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
 }
 
-export function generateFactoringDepositJournal(record: FactoringRecord, actorUid: string, actorName: string): JournalEntry {
+export function generateFactoringDepositJournal(
+  record: FactoringRecord,
+  actorUid: string,
+  actorName: string,
+  entryDate?: string
+): JournalEntry {
   const deposit = record.actualDepositAmount ?? record.estimatedDepositAmount;
   const fee = record.actualFeeAmount ?? record.estimatedFeeAmount;
   return {
     id: `jrnl_factoring_${record.id}`,
     workspaceId: record.workspaceId,
-    entryDate: record.depositedAt?.slice(0, 10) || new Date().toISOString().slice(0, 10),
+    entryDate: entryDate || record.depositedAt?.slice(0, 10) || new Date().toISOString().slice(0, 10),
     debitAccount: '普通預金',
     debitAmount: deposit,
     creditAccount: '売掛金',

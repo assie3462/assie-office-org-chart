@@ -1683,7 +1683,6 @@ export const JA_TO_EN: Record<string, string> = {
   "CSV出力": "Export CSV",
   "IDコピー": "Copy ID",
   "R&D評価": "R&D evaluation",
-  "Web案件": "Web Projects",
   "アクション": "Action",
   "インディゴ": "Indigo",
   "エメラルド": "Emerald",

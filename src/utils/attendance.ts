@@ -66,6 +66,7 @@ export function checkAttendanceCorrectionPermissions(
     canEdit: isOwner && request.status === 'pending',
     canApprove: isManagerOrAdmin && request.status === 'pending' && !isOwner,
     canReject: isManagerOrAdmin && request.status === 'pending' && !isOwner,
+    isSelfBlocked: isManagerOrAdmin && isOwner && request.status === 'pending',
   };
 }
 
