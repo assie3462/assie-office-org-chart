@@ -135,6 +135,10 @@ const DOC_TYPES: ApprovalDocType[] = [
   'receipt',
   'estimate',
   'contract',
+  'withholding',
+  'resume',
+  'career',
+  'license',
   'other',
 ];
 
