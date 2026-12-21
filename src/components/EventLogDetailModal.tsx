@@ -45,6 +45,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
   const tx = useTx();
   const [copied, setCopied] = useState(false);
   const [showJson, setShowJson] = useState(false);
+  const [expandedDoc, setExpandedDoc] = useState(false);
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
@@ -96,6 +97,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
     restoreFocusRef.current = document.activeElement as HTMLElement | null;
     setCopied(false);
     setShowJson(false);
+    setExpandedDoc(false);
     setSelectedImageIdx(0);
     setIsZoomed(false);
     setBrokenImages({});
@@ -199,9 +201,12 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
             <div className="text-[11px] font-bold text-slate-600 flex items-center gap-1">
               <Info className="w-3.5 h-3.5 text-slate-500" /> {tx("概要・詳細メッセージ")}
 </div>
-            <p className="text-slate-900 leading-relaxed whitespace-pre-wrap break-anywhere">
-              {safeDetail.summary}
-            </p>
+            <button type="button" onClick={() => setExpandedDoc((v) => !v)} className="w-full text-left cursor-pointer" aria-expanded={expandedDoc}>
+              <p className={`text-slate-900 leading-relaxed whitespace-pre-wrap break-anywhere ${expandedDoc ? '' : 'line-clamp-3'}`}>
+                {safeDetail.summary}
+              </p>
+              <span className="text-[10px] font-bold text-indigo-600">{expandedDoc ? '閉じる' : 'クリックで拡大'}</span>
+            </button>
           </div>
 
           {/* Related Images Preview (omitted completely if none) */}
