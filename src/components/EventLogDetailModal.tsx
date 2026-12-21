@@ -46,6 +46,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
   const [copied, setCopied] = useState(false);
   const [showJson, setShowJson] = useState(false);
   const [expandedDoc, setExpandedDoc] = useState(false);
+  const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
@@ -448,8 +449,8 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
             {showJson && (
               <div className="p-2 grid grid-cols-2 gap-1 text-[11px]">
                 {Object.entries(JSON.parse(formattedJson || '{}')).map(([k, v]) => (
-                  <button key={k} type="button" onClick={() => setExpandedDoc((x) => !x)} className="text-left border rounded p-1 cursor-pointer">
-                    <b>{k}</b><span className={expandedDoc ? 'block break-all' : 'block truncate'}>{typeof v === 'object' ? JSON.stringify(v) : String(v ?? '—')}</span>
+                  <button key={k} type="button" onClick={() => setExpandedCard(expandedCard === k ? null : k)} className="text-left border rounded p-1 cursor-pointer">
+                    <b>{k}</b><span className={expandedCard === k ? 'block break-all' : 'block truncate'}>{typeof v === 'object' ? JSON.stringify(v) : String(v ?? '—')}</span>
                   </button>
                 ))}
               </div>
