@@ -22,6 +22,7 @@ const TaxAccountingPanel = lazy(() => import('./components/TaxAccountingPanel').
 const AppBuilderPanel = lazy(() => import('./components/AppBuilderPanel').then(m => ({ default: m.AppBuilderPanel })));
 const HealthPanel = lazy(() => import('./components/HealthPanel').then(m => ({ default: m.HealthPanel })));
 const GpsPanel = lazy(() => import('./components/GpsPanel').then(m => ({ default: m.GpsPanel })));
+const GoPanel = lazy(() => import('./components/GoPanel').then(m => ({ default: m.GoPanel })));
 const CloudAccessPanel = lazy(() => import('./components/CloudAccessPanel').then(m => ({ default: m.CloudAccessPanel })));
 const GateSimulator = lazy(() => import('./components/GateSimulator').then(m => ({ default: m.GateSimulator })));
 import { buildNotifications, jstDateKey } from './utils/dashboard';
@@ -1220,7 +1221,7 @@ function AppShell() {
           />
         )}
         {activeTab === 'accounting' && (<>
-          <AppBuilderPanel /><HealthPanel /><GpsPanel />
+          <AppBuilderPanel /><HealthPanel /><GpsPanel /><GoPanel />
           <TaxAccountingPanel
             journalEntries={displayedJournals}
             factoringRecords={displayedFactoring}
