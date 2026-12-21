@@ -9,16 +9,16 @@ export function simulateFactoringFee(invoiceAmount: number, feeRatePercent: numb
 
 export function evaluateFactoringCandidates(documents: ApprovalDocument[], todayIso = new Date().toISOString().slice(0, 10)) {
   return documents
-    .filter(doc => doc.docType === 'invoice' && doc.status === 'approved' && (doc.amountInclTax || 0) > 0)
+    .filter(doc => doc.docType === 'invoice' && doc.invoiceDirection !== 'payable' && doc.status !== 'rejected' && doc.status !== 'cancelled' && (doc.amountInclTax || 0) > 0)
     .map(doc => {
       const dueDate = doc.dueDate || doc.issueDate;
       const daysUntilDue = Math.ceil((new Date(`${dueDate}T00:00:00`).getTime() - new Date(`${todayIso}T00:00:00`).getTime()) / 86400000);
-      const isEligible = Boolean(dueDate && daysUntilDue >= 0 && !doc.linkedExpenseId);
+      const isEligible = Boolean(doc.status === 'approved' && dueDate && daysUntilDue >= 0 && !doc.linkedExpenseId);
       return {
         doc,
         daysUntilDue,
         isEligible,
-        ineligibilityReason: !dueDate ? '支払期日未設定' : daysUntilDue < 0 ? '支払期日超過' : doc.linkedExpenseId ? '経費連携済み' : '',
+        ineligibilityReason: doc.status !== 'approved' ? '社内承認待ち' : !dueDate ? '支払期日未設定' : daysUntilDue < 0 ? '支払期日超過' : doc.linkedExpenseId ? '経費連携済み' : '',
       };
     });
 }

@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Info,
 } from 'lucide-react';
+import { useTx } from '../i18n';
 
 export interface CameraCaptureModalProps {
   isOpen: boolean;
@@ -25,6 +26,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
   title = 'カメラで撮影',
   preferredFacingMode = 'environment',
 }) => {
+  const tx = useTx();
   const [facingMode, setFacingMode] = useState<'environment' | 'user'>(preferredFacingMode);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [capturedBlob, setCapturedBlob] = useState<Blob | null>(null);
@@ -216,14 +218,14 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
       className="fixed inset-0 z-[65] bg-black/80 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-label={title}
+      aria-label={tx(title)}
     >
       <div className="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-2xl overflow-hidden flex flex-col shadow-2xl max-h-[92vh]">
         {/* Modal Header */}
         <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between bg-slate-950 text-white shrink-0">
           <div className="flex items-center gap-2">
             <Camera className="w-4 h-4 text-emerald-400" />
-            <h3 className="text-sm font-bold">{title}</h3>
+            <h3 className="text-sm font-bold">{tx(title)}</h3>
           </div>
           <button
             type="button"
@@ -231,7 +233,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
               stopCurrentStream();
               onClose();
             }}
-            aria-label="閉じる"
+            aria-label={tx('閉じる')}
             className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -245,15 +247,15 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
               <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center">
                 <Camera className="w-6 h-6" />
               </div>
-              <h4 className="text-base font-bold text-white">カメラを使いますか？</h4>
+              <h4 className="text-base font-bold text-white">{tx('カメラを使いますか？')}</h4>
               <p className="text-sm text-slate-200 leading-relaxed">
-                次に、英語の画面が出ます。
+                {tx('次に、英語の画面が出ます。')}
                 <br />
-                <strong className="text-white">「Allow Camera access」</strong>を押すと、カメラを使えます（許可）。
+                <strong className="text-white">「Allow Camera access」</strong>{tx('を押すと、カメラを使えます（許可）。')}
                 <br />
-                <strong className="text-white">「Disallow」</strong>は「許可しない」です。押すとカメラは使えません。
+                <strong className="text-white">「Disallow」</strong>{tx('は「許可しない」です。押すとカメラは使えません。')}
               </p>
-              <p className="text-xs text-slate-400 leading-relaxed">カメラを使いたくないときは、下の「写真ファイルから選ぶ」でも大丈夫です。</p>
+              <p className="text-xs text-slate-400 leading-relaxed">{tx('カメラを使いたくないときは、下の「写真ファイルから選ぶ」でも大丈夫です。')}</p>
               <div className="pt-2 flex flex-col gap-2">
                 <button
                   type="button"
@@ -261,7 +263,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                   className="min-h-[48px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer shadow-sm"
                 >
                   <Camera className="w-4 h-4" />
-                  カメラを使う
+                  {tx('カメラを使う')}
                 </button>
                 <button
                   type="button"
@@ -269,7 +271,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                   className="min-h-[44px] px-4 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Upload className="w-4 h-4" />
-                  写真ファイルから選ぶ
+                  {tx('写真ファイルから選ぶ')}
                 </button>
               </div>
             </div>
@@ -278,12 +280,12 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
             <div className="relative w-full h-full flex items-center justify-center">
               <img
                 src={capturedDataUrl}
-                alt="撮影したプレビュー写真"
+                alt={tx('撮影したプレビュー写真')}
                 className="max-w-full max-h-[60vh] object-contain"
               />
               <div className="absolute top-2 left-2 px-2.5 py-1 rounded-md bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 backdrop-blur-xs">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>撮影完了（内容を確認してください）</span>
+                <span>{tx('撮影完了（内容を確認してください）')}</span>
               </div>
             </div>
           ) : errorMessage ? (
@@ -292,8 +294,8 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
               <div className="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 mx-auto flex items-center justify-center">
                 <AlertCircle className="w-6 h-6" />
               </div>
-              <h4 className="text-sm font-bold text-white">カメラ起動の案内</h4>
-              <p className="text-xs text-slate-300 leading-relaxed">{errorMessage}</p>
+              <h4 className="text-sm font-bold text-white">{tx('カメラ起動の案内')}</h4>
+              <p className="text-xs text-slate-300 leading-relaxed">{tx(errorMessage)}</p>
 
               <div className="pt-2 flex flex-col gap-2">
                 <button
@@ -302,7 +304,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                   className="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-sm"
                 >
                   <Camera className="w-4 h-4" />
-                  端末のカメラ／写真から選択
+                  {tx('端末のカメラ／写真から選択')}
                 </button>
                 <button
                   type="button"
@@ -310,7 +312,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                   className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  カメラを再試行する
+                  {tx('カメラを再試行する')}
                 </button>
               </div>
             </div>
@@ -327,7 +329,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
               {/* Overlay framing lines */}
               <div className="pointer-events-none absolute inset-6 border border-white/30 rounded-xl flex items-center justify-center">
                 <div className="text-[11px] text-white/70 bg-black/50 px-2 py-0.5 rounded backdrop-blur-xs">
-                  書類が枠内に収まるよう撮影してください
+                  {tx('書類が枠内に収まるよう撮影してください')}
                 </div>
               </div>
               {/* Switch camera button */}
@@ -335,17 +337,17 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 type="button"
                 onClick={handleToggleFacingMode}
                 className="absolute top-3 right-3 min-h-[36px] px-2.5 rounded-lg bg-black/60 hover:bg-black/80 border border-white/20 text-white text-xs font-medium flex items-center gap-1.5 backdrop-blur-xs cursor-pointer"
-                aria-label="前面・背面カメラ切替"
+                aria-label={tx('前面・背面カメラ切替')}
               >
                 <SwitchCamera className="w-4 h-4" />
-                <span>{facingMode === 'environment' ? '背面' : '前面'}</span>
+                <span>{tx(facingMode === 'environment' ? '背面' : '前面')}</span>
               </button>
             </div>
           )}
 
           {isInitializing && !showGuide && !capturedDataUrl && !errorMessage && (
             <div className="absolute inset-0 bg-black/70 flex items-center justify-center text-white text-xs font-semibold">
-              カメラを起動しています...
+              {tx('カメラを起動しています...')}
             </div>
           )}
         </div>
@@ -361,7 +363,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 className="min-h-[44px] flex-1 px-3 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
-                撮り直す
+                {tx('撮り直す')}
               </button>
               <button
                 type="button"
@@ -369,7 +371,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 className="min-h-[44px] flex-1 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
               >
                 <CheckCircle2 className="w-4 h-4" />
-                この写真を使う
+                {tx('この写真を使う')}
               </button>
             </div>
           ) : (
@@ -379,20 +381,20 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 type="button"
                 onClick={() => galleryInputRef.current?.click()}
                 className="min-h-[44px] px-3 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-                title="端末の画像ファイルから選択"
+                title={tx('端末の画像ファイルから選択')}
               >
                 <Upload className="w-4 h-4" />
-                <span>ファイル選択</span>
+                <span>{tx('ファイル選択')}</span>
               </button>
 
               {showGuide ? (
-                <span className="flex-1 text-center text-xs text-slate-400">上の案内を読んで、ボタンを押してください</span>
+                <span className="flex-1 text-center text-xs text-slate-400">{tx('上の案内を読んで、ボタンを押してください')}</span>
               ) : hasCameraSupport && !errorMessage ? (
                 <button
                   type="button"
                   onClick={handleShutter}
                   disabled={isInitializing}
-                  aria-label="シャッターを切る"
+                  aria-label={tx('シャッターを切る')}
                   className="w-14 h-14 rounded-full bg-white hover:bg-slate-100 border-4 border-slate-400 active:scale-95 transition-transform flex items-center justify-center cursor-pointer shadow-lg disabled:opacity-50"
                 >
                   <div className="w-10 h-10 rounded-full bg-emerald-600 border-2 border-white" />
@@ -404,7 +406,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                   className="min-h-[44px] flex-1 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Camera className="w-4 h-4" />
-                  端末カメラで撮影
+                  {tx('端末カメラで撮影')}
                 </button>
               )}
 
@@ -416,7 +418,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 }}
                 className="min-h-[44px] px-3 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer"
               >
-                キャンセル
+                {tx('キャンセル')}
               </button>
             </div>
           )}

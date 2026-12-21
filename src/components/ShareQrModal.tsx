@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useTx } from '../i18n';
 
 const SHARE_URL = 'https://qr.paps.jp/apfj';
 
@@ -115,15 +116,17 @@ function makeShareQr(): boolean[][] {
   return matrix.map((row) => row.map(Boolean));
 }
 
-export const ShareQrModal: React.FC<{ onClose: () => void; language: 'ja' | 'en' }> = ({ onClose, language }) => {
+// language prop is kept for call-site compatibility; display text goes through useTx().
+export const ShareQrModal: React.FC<{ onClose: () => void; language?: 'ja' | 'en' }> = ({ onClose }) => {
+  const tx = useTx();
   const matrix = useMemo(makeShareQr, []);
   const modules = matrix.flatMap((row, y) => row.map((dark, x) => dark ? `<rect x="${x + 2}" y="${y + 2}" width="1" height="1"/>` : '')).join('');
   return (
     <div className="fixed inset-0 z-[100] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section role="dialog" aria-modal="true" aria-label={language === 'en' ? 'Share QR code' : '共有QRコード'} className="w-full max-w-xs rounded-2xl bg-white p-5 shadow-2xl text-center">
+      <section role="dialog" aria-modal="true" aria-label={tx('共有QRコード')} className="w-full max-w-xs rounded-2xl bg-white p-5 shadow-2xl text-center">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-bold text-slate-900">{language === 'en' ? 'Share QR code' : '共有QRコード'}</h2>
-          <button type="button" onClick={onClose} aria-label={language === 'en' ? 'Close' : '閉じる'} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100">×</button>
+          <h2 className="text-sm font-bold text-slate-900">{tx('共有QRコード')}</h2>
+          <button type="button" onClick={onClose} aria-label={tx('閉じる')} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100">×</button>
         </div>
         <svg viewBox="0 0 29 29" role="img" aria-label={`QR code for ${SHARE_URL}`} className="mx-auto w-64 max-w-full aspect-square bg-white" shapeRendering="crispEdges">
           <rect width="29" height="29" fill="#fff" />

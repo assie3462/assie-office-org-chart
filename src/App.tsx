@@ -1,25 +1,26 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { OrgChartGrid } from './components/OrgChartGrid';
 import { MemberModal } from './components/MemberModal';
-import { GateSimulator } from './components/GateSimulator';
-import { AiAssistantChat } from './components/AiAssistantChat';
-import { AgentDelegationPanel } from './components/AgentDelegationPanel';
-import { OfficeAutomationRoadmap } from './components/OfficeAutomationRoadmap';
 import { LiveOperationsMonitor } from './components/LiveOperationsMonitor';
 import { DocumentViewerModal } from './components/DocumentViewerModal';
-import { CloudAccessPanel } from './components/CloudAccessPanel';
-import { WebDesignPipelinePanel } from './components/WebDesignPipelinePanel';
-import { VideoStudioPanel } from './components/VideoStudioPanel';
-import { OnboardingGuideSection } from './components/OnboardingGuideSection';
-import { ExpenseSettlementPanel } from './components/ExpenseSettlementPanel';
-import { DocumentApprovalPanel } from './components/DocumentApprovalPanel';
 import { ReorderableTabBar, type TabItemDefinition } from './components/ReorderableTabBar';
 import { AttendancePanel } from './components/AttendancePanel';
 import { ShareQrModal } from './components/ShareQrModal';
 import { CameraFirstGuideModal } from './components/CameraFirstGuideModal';
-import { TaxAccountingPanel } from './components/TaxAccountingPanel';
 import { DashboardPanel } from './components/DashboardPanel';
+// P3: heavy tab panels load on first open (initial tab stays light).
+const AiAssistantChat = lazy(() => import('./components/AiAssistantChat').then(m => ({ default: m.AiAssistantChat })));
+const AgentDelegationPanel = lazy(() => import('./components/AgentDelegationPanel').then(m => ({ default: m.AgentDelegationPanel })));
+const OfficeAutomationRoadmap = lazy(() => import('./components/OfficeAutomationRoadmap').then(m => ({ default: m.OfficeAutomationRoadmap })));
+const WebDesignPipelinePanel = lazy(() => import('./components/WebDesignPipelinePanel').then(m => ({ default: m.WebDesignPipelinePanel })));
+const VideoStudioPanel = lazy(() => import('./components/VideoStudioPanel').then(m => ({ default: m.VideoStudioPanel })));
+const OnboardingGuideSection = lazy(() => import('./components/OnboardingGuideSection').then(m => ({ default: m.OnboardingGuideSection })));
+const ExpenseSettlementPanel = lazy(() => import('./components/ExpenseSettlementPanel').then(m => ({ default: m.ExpenseSettlementPanel })));
+const DocumentApprovalPanel = lazy(() => import('./components/DocumentApprovalPanel').then(m => ({ default: m.DocumentApprovalPanel })));
+const TaxAccountingPanel = lazy(() => import('./components/TaxAccountingPanel').then(m => ({ default: m.TaxAccountingPanel })));
+const CloudAccessPanel = lazy(() => import('./components/CloudAccessPanel').then(m => ({ default: m.CloudAccessPanel })));
+const GateSimulator = lazy(() => import('./components/GateSimulator').then(m => ({ default: m.GateSimulator })));
 import { buildNotifications, jstDateKey } from './utils/dashboard';
 import { LegalSupportModal, type LegalTab } from './components/LegalSupportModal';
 import { AuthModal } from './components/AuthModal';
@@ -986,7 +987,7 @@ function AppShell() {
             </div>
           </section>
         ) : (
-        <>
+        <Suspense fallback={<div className="p-6 text-center text-xs text-slate-500">読み込み中… / Loading…</div>}>
         {activeTab === 'dashboard' && (
           <DashboardPanel
             attendance={displayedAttendance}
@@ -1648,7 +1649,7 @@ function AppShell() {
             }}
           />
         )}
-        </>
+        </Suspense>
         )}
       </main>
 

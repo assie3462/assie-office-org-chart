@@ -9,6 +9,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import type { ActiveTab } from '../utils/tabOrder';
+import { useTx } from '../i18n';
 
 export interface TabItemDefinition {
   id: ActiveTab;
@@ -37,6 +38,7 @@ export const ReorderableTabBar: React.FC<ReorderableTabBarProps> = ({
   onMoveTab,
   onResetOrder,
 }) => {
+  const tx = useTx();
   const [isReorderMode, setIsReorderMode] = useState(false);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
@@ -97,7 +99,7 @@ export const ReorderableTabBar: React.FC<ReorderableTabBarProps> = ({
           : 'bg-slate-50/90'
       }`}
       role="region"
-      aria-label="メインタブバー"
+      aria-label={tx('メインタブバー')}
     >
       <div className="max-w-[1440px] mx-auto px-2 sm:px-5 py-1 flex items-center justify-between gap-1.5 overflow-hidden">
         {/* Left: Tab Pin Toggle Button (Placed IMMEDIATELY BEFORE the tab list) */}
@@ -106,7 +108,7 @@ export const ReorderableTabBar: React.FC<ReorderableTabBarProps> = ({
             type="button"
             onClick={onTogglePin}
             aria-pressed={isPinned}
-            aria-label={isPinned ? 'タブ固定を解除（並び替え可能にする）' : 'タブバーを画面上部に固定'}
+            aria-label={tx(isPinned ? 'タブ固定を解除（並び替え可能にする）' : 'タブバーを画面上部に固定')}
             className={`min-h-[36px] sm:min-h-[32px] px-2.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-indigo-500 shrink-0 ${
               isPinned
                 ? 'bg-indigo-600 text-white shadow-xs'
@@ -116,12 +118,12 @@ export const ReorderableTabBar: React.FC<ReorderableTabBarProps> = ({
             {isPinned ? (
               <>
                 <Pin className="w-3.5 h-3.5 fill-current text-indigo-200" />
-                <span className="whitespace-nowrap">固定中</span>
+                <span className="whitespace-nowrap">{tx('固定中')}</span>
               </>
             ) : (
               <>
                 <PinOff className="w-3.5 h-3.5 text-slate-500" />
-                <span className="whitespace-nowrap">タブ固定</span>
+                <span className="whitespace-nowrap">{tx('タブ固定')}</span>
               </>
             )}
           </button>
@@ -136,17 +138,17 @@ export const ReorderableTabBar: React.FC<ReorderableTabBarProps> = ({
                   ? 'bg-amber-100 text-amber-900 border border-amber-300'
                   : 'bg-white border border-slate-300 text-slate-600'
               }`}
-              title="並び替え操作モード"
+              title={tx('並び替え操作モード')}
             >
               <SlidersHorizontal className="w-3 h-3" />
-              <span>{isReorderMode ? '完了' : '並替'}</span>
+              <span>{tx(isReorderMode ? '完了' : '並替')}</span>
             </button>
           )}
         </div>
 
         {/* Middle: Horizontal Scrolling Tabs Navigation */}
         <nav
-          aria-label="メインナビゲーション"
+          aria-label={tx('メインナビゲーション')}
           className="flex-1 flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5"
         >
           {tabs.map((tab, idx) => {
@@ -179,7 +181,7 @@ export const ReorderableTabBar: React.FC<ReorderableTabBarProps> = ({
                         onMoveTab(idx, idx - 1);
                       }}
                       className="w-5 h-6 rounded flex items-center justify-center text-slate-700 disabled:opacity-20 cursor-pointer"
-                      aria-label={`${tab.label}を左へ移動`}
+                      aria-label={tx(`${tab.label}を左へ移動`)}
                     >
                       <ArrowLeft className="w-3 h-3" />
                     </button>
@@ -191,7 +193,7 @@ export const ReorderableTabBar: React.FC<ReorderableTabBarProps> = ({
                         onMoveTab(idx, idx + 1);
                       }}
                       className="w-5 h-6 rounded flex items-center justify-center text-slate-700 disabled:opacity-20 cursor-pointer"
-                      aria-label={`${tab.label}を右へ移動`}
+                      aria-label={tx(`${tab.label}を右へ移動`)}
                     >
                       <ArrowRight className="w-3 h-3" />
                     </button>
@@ -220,7 +222,7 @@ export const ReorderableTabBar: React.FC<ReorderableTabBarProps> = ({
                     <GripHorizontal className="w-3 h-3 text-slate-400 group-hover:text-slate-600 hidden sm:inline" />
                   )}
                   <Icon className={`w-3.5 h-3.5 ${active ? 'text-emerald-300' : 'text-indigo-600'}`} />
-                  <span>{tab.label}</span>
+                  <span>{tx(tab.label)}</span>
                   {typeof tab.badge === 'number' && tab.badge > 0 && (
                     <span
                       className={`px-1.5 py-0.5 rounded text-[10px] font-mono leading-none ${
@@ -241,12 +243,12 @@ export const ReorderableTabBar: React.FC<ReorderableTabBarProps> = ({
           <button
             type="button"
             onClick={onResetOrder}
-            title="タブを初期の並び順に戻す"
-            aria-label="初期の並び順に戻す"
+            title={tx('タブを初期の並び順に戻す')}
+            aria-label={tx('初期の並び順に戻す')}
             className="min-h-[32px] px-2 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 flex items-center gap-1 shrink-0 cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
-            <span className="hidden sm:inline">初期順に戻す</span>
+            <span className="hidden sm:inline">{tx('初期順に戻す')}</span>
           </button>
         )}
       </div>

@@ -40,7 +40,7 @@ test('sanitizeEventLogDetail normalizes ASSIE brand text and keeps IDs', () => {
     summary: 'ASSIE の組織図を更新しました。',
     metadata: { source: 'cloud', token: 'hidden' },
   });
-  assert.equal(safe.workspace, 'assie , Productions - Fukuoka');
+  assert.equal(safe.workspace, '［ assie ，Productions - Fukuoka ．］');
   assert.equal(safe.summary, 'assie , の組織図を更新しました。');
   assert.equal((safe.metadata as Record<string, unknown>).token, '[非表示]');
 });

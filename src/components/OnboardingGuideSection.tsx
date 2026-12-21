@@ -11,7 +11,9 @@ import {
   Clock,
   ArrowRight,
   Sparkles,
+  HelpCircle,
 } from 'lucide-react';
+import { useTx } from '../i18n';
 
 interface OnboardingChapter {
   id: number;
@@ -162,6 +164,18 @@ const ONBOARDING_CHAPTERS: OnboardingChapter[] = [
   },
 ];
 
+// 新機能FAQ（末尾追加・useTxでJA/EN直接レンダリング）
+const NEW_FEATURE_FAQ: { q: string; a: string }[] = [
+  { q: "ダッシュボードでは何が見られますか？", a: "メニューの「ダッシュボード」（スマホでは「ホーム」）で、勤怠・未承認・経費・案件などの要確認項目とグラフをまとめて確認できます。カードを押すと該当画面へ移動します。" },
+  { q: "アプリ内お知らせはどこで確認しますか？", a: "ダッシュボードの「お知らせ（アプリ内）」と、タブのベル・件数バッジで確認できます。お知らせを押すと該当画面へ移動します。プッシュ通知やメールは送られません。" },
+  { q: "月次レポートをCSVや印刷で出せますか？", a: "ダッシュボード下部の「月次レポート（勤怠・案件・経費）」で対象月を選び、「CSV（Excel互換）」で保存、「印刷・PDF」で印刷できます。" },
+  { q: "Jennifer相談室で実データを質問できますか？", a: "できます。例：「今月の勤務時間を教えて」「未承認の申請を一覧表示して」「今月の経費を集計して」「進行中のWeb案件をまとめて」「今週の業務レポートを作成して」。回答は表示中のデータだけを使い、外部APIは使いません。承認や変更は自動では行わず、各画面で内容を確認して確定してください。" },
+  { q: "お金の使い道は0.01円まで記録できますか？", a: "「お金の使い道（生活費以外・0.01円単位）」で、AI/API利用料やドメイン代など生活費以外を0.37円のように小数2桁まで記録できます。1円未満の合計も表示され、記録はこの端末に保存されます。" },
+  { q: "バックアップ（JSON・監査CSV）はどこから取れますか？", a: "管理者は「クラウド・権限」タブの「4. 変更履歴（監査ログ）」から「JSONバックアップ」と「監査CSV」を保存できます。月1回の保管が目安です。復旧は自動上書きせず、内容確認のうえ再登録します。" },
+  { q: "ホーム画面に追加（アプリ化）するには？", a: "iPhone（Safari）：共有ボタン →「ホーム画面に追加」。Android（Chrome）：右上メニュー（︙）→「アプリをインストール」または「ホーム画面に追加」。追加後はアイコンから全画面で開けます。" },
+  { q: "カメラ許可で「Allow Camera access」と出たら？", a: "「Allow Camera access」＝カメラ許可（使うならこちら）、「Disallow」＝許可しない、です。一度許可すると次からは自動で使えます。許可しない場合は「写真ファイルから選ぶ」でも大丈夫です。" },
+];
+
 interface OnboardingGuideSectionProps {
   onNavigateTab: (tab: 'monitor' | 'org-chart' | 'leads' | 'gates' | 'cloud') => void;
 }
@@ -169,6 +183,7 @@ interface OnboardingGuideSectionProps {
 export const OnboardingGuideSection: React.FC<OnboardingGuideSectionProps> = ({
   onNavigateTab,
 }) => {
+  const tx = useTx();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [chapterIndex, setChapterIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -562,6 +577,25 @@ export const OnboardingGuideSection: React.FC<OnboardingGuideSectionProps> = ({
               </div>
             ))}
           </div>
+        </div>
+
+        {/* 新機能FAQ・ヘルプ（黒背景・コンパクト） */}
+        <div className="rounded-2xl bg-black border border-slate-800 p-4 sm:p-5 space-y-2">
+          <h4 className="flex items-center gap-1.5 text-sm font-bold text-white">
+            <HelpCircle className="w-4 h-4 text-emerald-400" />
+            {tx("新機能FAQ・ヘルプ")}
+          </h4>
+          <p className="text-[11px] leading-relaxed text-slate-400">
+            {tx("ダッシュボード・お知らせ・月次レポート・Jennifer相談室・お金の使い道・バックアップ・ホーム画面追加・カメラ許可の使い方です。タップで開閉できます。")}
+          </p>
+          {NEW_FEATURE_FAQ.map((item) => (
+            <details key={item.q} className="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2">
+              <summary className="cursor-pointer text-xs font-bold text-slate-100 leading-relaxed">
+                {tx(item.q)}
+              </summary>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{tx(item.a)}</p>
+            </details>
+          ))}
         </div>
       </div>
     </section>
