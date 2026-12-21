@@ -202,10 +202,10 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
               <Info className="w-3.5 h-3.5 text-slate-500" /> {tx("概要・詳細メッセージ")}
 </div>
             <button type="button" onClick={() => setExpandedDoc((v) => !v)} className="w-full text-left cursor-pointer" aria-expanded={expandedDoc}>
-              <p className={`text-slate-900 leading-relaxed whitespace-pre-wrap break-anywhere ${expandedDoc ? '' : 'line-clamp-3'}`}>
+              <p className={`text-slate-900 leading-relaxed whitespace-pre-wrap break-anywhere ${expandedDoc ? '' : 'line-clamp-2 text-sm'}`}>
                 {safeDetail.summary}
               </p>
-              <span className="text-[10px] font-bold text-indigo-600">{expandedDoc ? '閉じる' : 'クリックで拡大'}</span>
+              <span className="text-[10px] font-bold text-indigo-600">{expandedDoc ? '閉じる' : '生成された書類を見る（クリックで拡大）'}</span>
             </button>
           </div>
 
