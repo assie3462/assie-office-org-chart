@@ -132,6 +132,8 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
 
   const images = safeDetail.images || [];
   const activeImage = images[selectedImageIdx] || images[0] || null;
+  const canPreviewDocument = Boolean(activeImage && !brokenImages[activeImage.id]);
+  const attachmentCount = Number(safeDetail.metadata?.attachmentsCount || 0);
 
   const handleCopy = async () => {
     try {
@@ -203,13 +205,38 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
             <div className="text-[11px] font-bold text-slate-600 flex items-center gap-1">
               <Info className="w-3.5 h-3.5 text-slate-500" /> {tx("概要・詳細メッセージ")}
 </div>
-            <button type="button" onClick={(e) => { e.stopPropagation(); setExpandedDoc((v) => !v); }} className="w-full text-left cursor-pointer" aria-expanded={expandedDoc}>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (canPreviewDocument) {
+                  setIsZoomed(true);
+                } else {
+                  setExpandedDoc((v) => !v);
+                }
+              }}
+              className="w-full text-left cursor-pointer"
+              aria-label={canPreviewDocument ? '生成された書類を拡大表示' : expandedDoc ? '概要を折りたたむ' : '概要をすべて表示'}
+              aria-expanded={canPreviewDocument ? undefined : expandedDoc}
+            >
               <p className={`text-slate-900 leading-relaxed whitespace-pre-wrap break-anywhere ${expandedDoc ? '' : 'line-clamp-2 text-sm'}`}>
                 {safeDetail.summary}
               </p>
-              <span className="text-[10px] font-bold text-indigo-600">{expandedDoc ? '閉じる' : '生成された書類を見る（クリックで拡大）'}</span>
+              <span className="text-[10px] font-bold text-indigo-600">
+                {canPreviewDocument
+                  ? '生成された書類を拡大表示（クリック）'
+                  : expandedDoc
+                    ? '概要を折りたたむ'
+                    : '概要をすべて表示'}
+              </span>
             </button>
           </div>
+
+          {attachmentCount > 0 && images.length === 0 && (
+            <div role="status" className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+              添付書類は {attachmentCount} 件ありますが、表示用画像を読み込めませんでした。書類詳細を開き直して再読み込みしてください。
+            </div>
+          )}
 
           {/GO|承認|待ち/.test(safeDetail.summary + safeDetail.eventType) && (
             <div className="flex gap-2">
