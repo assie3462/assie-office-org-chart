@@ -236,7 +236,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                     <span className="font-bold text-slate-900">Rain（開発）／ Chloe（編集・文書）</span>：コード実装（二段の鍵後）／社内標準文書の整備。
                   </div>
                   <div className="p-2.5 rounded-lg bg-indigo-50/60 border border-indigo-200 sm:col-span-2">
-                    <span className="font-bold text-indigo-950">公式全体サポーター（稼働中）</span>：<strong>グルグルさん</strong>（アプリ構築・開発支援）、Adobe Firefly（画像支援）、Codex（開発支援）、GitHub（保守）、マスクさん（Grok・調べもの・相談の手伝い）、Cloudflare（Workersなどの支援）、Value-Domain（ドメイン管理・DNS管理など）。
+                    <span className="font-bold text-indigo-950">公式全体サポーター（稼働中）</span>：<strong>グルグルさん</strong>（アプリ構築・総合開発支援）、Adobe Firefly（画像支援）、Codex（開発支援）、GitHub（保守）、マスクさん（Grok・調べもの・相談の手伝い）、Cloudflare（Workersなどの支援）、Value-Domain（ドメイン管理・DNS管理など）。
                   </div>
                 </div>
               </section>
@@ -391,7 +391,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
 
                   <div className="p-2.5 bg-white rounded-lg border border-slate-200">
                     <span className="font-bold text-slate-900">公式全体サポーター（稼働中）：</span>
-                    <span className="text-slate-600">グルグルさん（アプリ構築・開発支援）、Adobe Firefly、Codex、GitHub、マスクさん（Grok）、Cloudflare、Value-Domain</span>
+                    <span className="text-slate-600">グルグルさん（アプリ構築・総合開発支援）、Adobe Firefly、Codex、GitHub、マスクさん（Grok）、Cloudflare、Value-Domain</span>
                   </div>
                 </div>
               </div>
