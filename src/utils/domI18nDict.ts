@@ -359,7 +359,7 @@ export const JA_TO_EN: Record<string, string> = {
   "借方金額と貸方金額が一致していません（貸借一致が必要です）。": "Debit and credit amounts do not match (debits and credits must balance).",
   "上部タブ：稼働モニター ／ 組織図 ／ Web案件": "Top tabs: Activity Monitor / Org Chart / Web Cases & Medical/Welfare",
   "端末側で画像を圧縮し SHA-256 ハッシュを計算中...": "Compressing the image on the device and calculating the SHA-256 hash...",
-  "統括センター [福岡拠点］ Office Org Chart v0.1 -": "Operations Center [Fukuoka Office] Office Org Chart v0.1 -",
+  "統括センター [福岡拠点］ Office Org Chart v0.11 -": "Operations Center [Fukuoka Office] Office Org Chart v0.11 -",
   "統括センター [福岡拠点］ Office Org Chart": "Operations Center [Fukuoka Office] Office Org Chart",
   "日本語・英語辞書を読み込み中（初回のみ数秒かかります）...": "Loading Japanese / English dictionaries (first time only, takes a few seconds)...",
   "有料プラン・申込フォーム・課金導線はすべて廃止されています。": "Paid plans, application forms, and billing flows have all been abolished.",
