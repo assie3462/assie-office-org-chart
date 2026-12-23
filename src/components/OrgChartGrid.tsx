@@ -121,12 +121,14 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl" role="tablist">
             <button
               type="button"
+              role="tab"
+              aria-selected={viewMode === 'tree'}
               onClick={() => setViewMode('tree')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                viewMode === 'tree' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                viewMode === 'tree' ? 'bg-white text-slate-900 border-emerald-400 shadow-xs' : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-emerald-500'
               }`}
             >
               <Network className="w-3.5 h-3.5" />
@@ -134,9 +136,11 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={viewMode === 'table'}
               onClick={() => setViewMode('table')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                viewMode === 'table' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                viewMode === 'table' ? 'bg-white text-slate-900 border-emerald-400 shadow-xs' : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-emerald-500'
               }`}
             >
               <Table className="w-3.5 h-3.5" />
@@ -147,7 +151,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:border-emerald-500 text-xs font-semibold whitespace-nowrap"
             title="CSVファイルをダウンロード"
           >
             <Download className="w-3.5 h-3.5" />
@@ -158,7 +162,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
             <button
               type="button"
               onClick={onRequestAddMember}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:border-emerald-500 whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
               メンバー追加
@@ -170,7 +174,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
               type="button"
               disabled={isSavingCloud}
               onClick={onSaveToCloud}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:border-emerald-500 disabled:opacity-50 whitespace-nowrap"
             >
               <CloudUpload className="w-3.5 h-3.5" />
               {isSavingCloud ? '保存中...' : 'クラウド保存'}
@@ -205,11 +209,13 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
             <button
               key={cat.id}
               type="button"
+              role="tab"
+              aria-selected={categoryFilter === cat.id}
               onClick={() => setCategoryFilter(cat.id)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+              className={`px-3.5 py-2 rounded-xl border text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 categoryFilter === cat.id
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-slate-900 text-white border-emerald-400 shadow-sm'
+                  : 'bg-slate-100 text-slate-600 border-transparent hover:border-emerald-500'
               }`}
             >
               {cat.label}
@@ -235,7 +241,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredMembers.map((m) => (
-                  <tr key={m.id} className="hover:bg-slate-50 transition-colors">
+                  <tr key={m.id} className="border border-transparent hover:border-emerald-500 transition-all">
                     <td className="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">{m.name}</td>
                     <td className="py-3 px-4 whitespace-nowrap">
                       {m.id === 'muse' ? (
@@ -333,7 +339,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
               <div
                 onClick={() => onSelectMember(commander)}
                 style={{ borderColor: '#00BFFF', borderWidth: 2 }}
-                className="bg-white p-6 rounded-2xl shadow-md border border-slate-200 hover:border-indigo-500 cursor-pointer hover:shadow-lg transition-all group flex flex-col justify-between"
+                className="bg-white p-6 rounded-2xl shadow-md border border-slate-200 hover:border-emerald-500 cursor-pointer transition-all group flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
@@ -366,7 +372,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
               <div
                 onClick={() => onSelectMember(vpTech)}
                 style={{ borderColor: '#00BFFF', borderWidth: 2 }}
-                className="bg-white p-6 rounded-2xl shadow-md border border-slate-200 hover:border-blue-500 cursor-pointer hover:shadow-lg transition-all group flex flex-col justify-between"
+                className="bg-white p-6 rounded-2xl shadow-md border border-slate-200 hover:border-emerald-500 cursor-pointer transition-all group flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
@@ -408,7 +414,7 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
                 key={member.id}
                 onClick={() => onSelectMember(member)}
                 style={{ borderColor: '#07B123', borderWidth: 2 }}
-                className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 hover:border-slate-400 hover:shadow-md cursor-pointer transition-all flex flex-col justify-between group"
+                className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 hover:border-emerald-500 cursor-pointer transition-all flex flex-col justify-between group"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">

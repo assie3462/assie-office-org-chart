@@ -196,20 +196,22 @@ export const OfficeAutomationRoadmap: React.FC = () => {
                 </div>
 
                 {/* Status Toggle */}
-                <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start md:self-auto">
+                <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start md:self-auto" role="tablist">
                   {(['not-started', 'in-progress', 'completed'] as const).map((st) => (
                     <button
                       key={st}
                       type="button"
+                      role="tab"
+                      aria-selected={phase.status === st}
                       onClick={() => handleStatusChange(phase.id, st)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
                         phase.status === st
                           ? st === 'completed'
-                            ? 'bg-emerald-600 text-white shadow-xs'
+                            ? 'bg-emerald-600 text-white border-emerald-400 shadow-xs'
                             : st === 'in-progress'
-                            ? 'bg-indigo-600 text-white shadow-xs'
-                            : 'bg-slate-900 text-white shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                            ? 'bg-indigo-600 text-white border-emerald-400 shadow-xs'
+                            : 'bg-slate-900 text-white border-emerald-400 shadow-xs'
+                          : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-emerald-500'
                       }`}
                     >
                       {STATUS_LABELS[st]}

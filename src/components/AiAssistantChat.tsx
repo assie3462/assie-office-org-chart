@@ -1,22 +1,61 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Send, User, Loader2, HelpCircle, MessageSquareDashed } from 'lucide-react';
 import { useLanguage } from '../i18n';
 import { answerJenniferDataQuestion, type P2Data } from '../utils/p2Automation';
+import {
+  formatJenniferNoticeMessage,
+  JENNIFER_INBOX_EVENT,
+  loadJenniferInbox,
+  markAllJenniferNoticesRead,
+} from '../utils/jenniferInbox';
 
 interface Message {
+  id?: string;
   sender: 'user' | 'assistant';
   text: string;
 }
 
 export const AiAssistantChat: React.FC<{ data?: P2Data }> = ({ data }) => {
   const en = useLanguage() === 'en';
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      sender: 'assistant',
-      text: 'こんにちは、あっしぃ , 社長。私はJenniferです。組織図の役割分担、医療・福祉Web案件の進め方、社内業務の相談など、何でも尋ねてくださいね。',
-    },
-  ]);
+  const seenNoticeIdsRef = useRef<Set<string>>(new Set());
+  const [messages, setMessages] = useState<Message[]>(() => {
+    const initial: Message[] = [
+      {
+        id: 'welcome',
+        sender: 'assistant',
+        text: 'こんにちは、あっしぃ , 社長。私はJenniferです。組織図の役割分担、医療・福祉Web案件の進め方、IT・AI・お金・法律・医療・日常の用語解説まで何でも尋ねてくださいね。',
+      },
+    ];
+    const inbox = loadJenniferInbox().slice().reverse();
+    inbox.forEach((n) => {
+      seenNoticeIdsRef.current.add(n.id);
+      initial.push({ id: `notice_${n.id}`, sender: 'assistant', text: formatJenniferNoticeMessage(n) });
+    });
+    return initial;
+  });
   const [input, setInput] = useState('');
+
+  useEffect(() => {
+    markAllJenniferNoticesRead();
+    const syncInbox = () => {
+      const inbox = loadJenniferInbox().slice().reverse();
+      const fresh = inbox.filter((n) => !seenNoticeIdsRef.current.has(n.id));
+      if (fresh.length > 0) {
+        fresh.forEach((n) => seenNoticeIdsRef.current.add(n.id));
+        setMessages((prev) => [
+          ...prev,
+          ...fresh.map((n) => ({
+            id: `notice_${n.id}`,
+            sender: 'assistant' as const,
+            text: formatJenniferNoticeMessage(n),
+          })),
+        ]);
+      }
+      markAllJenniferNoticesRead();
+    };
+    window.addEventListener(JENNIFER_INBOX_EVENT, syncInbox);
+    return () => window.removeEventListener(JENNIFER_INBOX_EVENT, syncInbox);
+  }, []);
   const [loading, setLoading] = useState(false);
   const [temporaryChat, setTemporaryChat] = useState(false);
   const resetChat = () => setMessages([]);
@@ -95,10 +134,10 @@ export const AiAssistantChat: React.FC<{ data?: P2Data }> = ({ data }) => {
                 司令塔・企画
               </span>
             </div>
-            <p className="text-xs text-slate-300">組織・業務・用語解説・日常の相談 など</p>
+            <p className="text-xs text-slate-300">組織・業務・幅広い用語解説（IT・AI・お金・法律・医療・日常）・GO通知受信</p>
           </div>
         </div>
-        <button type="button" onClick={handleTemporaryChat} aria-label="一時チャット。再度押すと履歴を全削除" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-600 px-2.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"><MessageSquareDashed className="w-4 h-4" />{temporaryChat ? "履歴を削除" : "一時チャット"}</button>
+        <button type="button" onClick={handleTemporaryChat} aria-label="一時チャット。再度押すと履歴を全削除" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-600 px-2.5 py-2 text-xs font-semibold text-white hover:border-emerald-400 transition-colors cursor-pointer"><MessageSquareDashed className="w-4 h-4" />{temporaryChat ? "履歴を削除" : "一時チャット"}</button>
       </div>
 
       {/* Suggested Prompts */}
@@ -111,7 +150,7 @@ export const AiAssistantChat: React.FC<{ data?: P2Data }> = ({ data }) => {
             key={idx}
             type="button"
             onClick={() => setInput(prompt)}
-            className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-100 whitespace-nowrap shadow-xs transition-colors"
+            className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-medium hover:border-emerald-500 whitespace-nowrap shadow-xs transition-colors cursor-pointer"
           >
             {prompt}
           </button>
@@ -168,7 +207,7 @@ export const AiAssistantChat: React.FC<{ data?: P2Data }> = ({ data }) => {
         <button
           type="submit"
           disabled={loading || !input.trim()}
-          className="px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-slate-900 text-white font-medium text-sm hover:bg-slate-800 disabled:opacity-50 transition-colors flex items-center gap-2 shadow-sm shrink-0"
+          className="px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-slate-900 text-white font-medium text-sm hover:border-emerald-500 disabled:opacity-50 transition-colors flex items-center gap-2 shadow-sm shrink-0"
         >
           <span>送信</span>
           <Send className="w-4 h-4" />

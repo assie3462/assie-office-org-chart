@@ -492,7 +492,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
           <button
             type="button"
             onClick={() => setSubTab('capture')}
-            className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg bg-slate-900 hover:border-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <Camera className="w-4 h-4 text-emerald-400" />
 {tx("領収書を撮影・精算入力")}
@@ -501,14 +501,16 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
       />
 
       {/* Sub-navigation */}
-      <div className="no-print flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+      <div className="no-print flex flex-wrap gap-2 border-b border-slate-200 pb-2" role="tablist">
         <button
           type="button"
+          role="tab"
+          aria-selected={subTab === 'capture'}
           onClick={() => setSubTab('capture')}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
             subTab === 'capture'
-              ? 'bg-slate-900 text-white'
-              : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+              ? 'bg-slate-900 text-white border-emerald-400'
+              : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-500'
           }`}
         >
           <Camera className="h-3.5 w-3.5" />
@@ -516,11 +518,13 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
 </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={subTab === 'list'}
           onClick={() => setSubTab('list')}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
             subTab === 'list'
-              ? 'bg-slate-900 text-white'
-              : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+              ? 'bg-slate-900 text-white border-emerald-400'
+              : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-500'
           }`}
         >
           <ReceiptJapaneseYen className="h-3.5 w-3.5" />
@@ -528,11 +532,13 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={subTab === 'reports'}
           onClick={() => setSubTab('reports')}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
             subTab === 'reports'
-              ? 'bg-slate-900 text-white'
-              : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+              ? 'bg-slate-900 text-white border-emerald-400'
+              : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-500'
           }`}
         >
           <FileBarChart2 className="h-3.5 w-3.5" />
@@ -540,11 +546,13 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={subTab === 'money-use'}
           onClick={() => setSubTab('money-use')}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
             subTab === 'money-use'
-              ? 'bg-slate-900 text-white'
-              : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+              ? 'bg-slate-900 text-white border-emerald-400'
+              : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-500'
           }`}
         >
           <Coins className="h-3.5 w-3.5" />
@@ -655,7 +663,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsCameraModalOpen(true)}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-slate-800 cursor-pointer"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white shadow-sm hover:border-emerald-500 cursor-pointer"
                   >
                     <Camera className="h-4 w-4" />
 {tx("カメラで撮影する")}
@@ -663,7 +671,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 hover:bg-slate-50"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 hover:border-emerald-500"
                   >
                     <Upload className="h-4 w-4" />
 {tx("画像ファイルを選択")}
@@ -674,7 +682,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                   <button
                     type="button"
                     onClick={handleOpenManualNew}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-emerald-500"
                   >
                     <FilePlus2 className="h-3.5 w-3.5" />
                     {tx("手入力で新規作成")}
@@ -819,7 +827,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                 <button
                   type="button"
                   onClick={handleOpenManualNew}
-                  className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                  className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:border-emerald-500"
                 >
                   <FilePlus2 className="h-3.5 w-3.5" />
 {tx("新規追加")}
@@ -830,7 +838,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-emerald-500"
                 >
                   <Printer className="h-3.5 w-3.5" />
 {tx("印刷用表示")}
@@ -839,7 +847,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                   type="button"
                   onClick={handleExportListCsv}
                   disabled={filteredExpenses.length === 0}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-emerald-500 disabled:opacity-50"
                 >
                   <Download className="h-3.5 w-3.5" />
 {tx("CSV出力")}
@@ -962,7 +970,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                               type="button"
                               onClick={() => handleEditExisting(item)}
                               disabled={isBusy}
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-emerald-500"
                             >
                               <Edit3 className="h-3 w-3" />
 {tx("編集・再提出")}
@@ -973,7 +981,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                               type="button"
                               onClick={() => handleCancel(item)}
                               disabled={isBusy}
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:border-emerald-500"
                             >
                               <XCircle className="h-3 w-3" />
 {tx("取消")}
@@ -985,7 +993,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                                 type="button"
                                 onClick={() => handleApprove(item)}
                                 disabled={isBusy}
-                                className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                                className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:border-emerald-500 disabled:opacity-50"
                               >
                                 <CheckCircle2 className="h-3 w-3" />
 {tx("承認")}
@@ -997,7 +1005,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                                   setRejectionReason('');
                                 }}
                                 disabled={isBusy}
-                                className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                                className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:border-emerald-500 disabled:opacity-50"
                               >
 {tx("差戻し")}
 </button>
@@ -1008,7 +1016,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                               type="button"
                               onClick={() => handleMarkPaid(item)}
                               disabled={isBusy}
-                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:border-emerald-500 disabled:opacity-50"
                             >
 {tx("支払済にする")}
 </button>
@@ -1052,7 +1060,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                             type="button"
                             onClick={() => handleConfirmReject(item)}
                             disabled={isBusy || !rejectionReason.trim()}
-                            className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                            className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:border-emerald-500 disabled:opacity-50"
                           >
 {tx("差戻しを実行")}
 </button>

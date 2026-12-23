@@ -129,21 +129,25 @@ export const AgentDelegationPanel: React.FC = () => {
         </div>
 
         {/* Tab switcher */}
-        <div className="flex items-center bg-slate-800 p-1.5 rounded-xl border border-slate-700 self-start sm:self-auto">
+        <div className="flex items-center bg-slate-800 p-1.5 rounded-xl border border-slate-700 self-start sm:self-auto" role="tablist">
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'delegate'}
             onClick={() => setActiveTab('delegate')}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
-              activeTab === 'delegate' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:text-white'
+            className={`px-4 py-2 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
+              activeTab === 'delegate' ? 'bg-indigo-600 text-white border-emerald-400 shadow-sm' : 'border-transparent text-slate-300 hover:text-white hover:border-emerald-500'
             }`}
           >
             新規タスク指示
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'ledger'}
             onClick={() => setActiveTab('ledger')}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
-              activeTab === 'ledger' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:text-white'
+            className={`px-4 py-2 rounded-lg border text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+              activeTab === 'ledger' ? 'bg-indigo-600 text-white border-emerald-400 shadow-sm' : 'border-transparent text-slate-300 hover:text-white hover:border-emerald-500'
             }`}
           >
             <span>実行結果台帳</span>
@@ -169,10 +173,10 @@ export const AgentDelegationPanel: React.FC = () => {
                   key={member.id}
                   type="button"
                   onClick={() => setSelectedAgentId(member.id)}
-                  className={`w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between gap-2 ${
+                  className={`w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between gap-2 cursor-pointer ${
                     selectedAgentId === member.id
-                      ? 'bg-slate-900 text-white border-slate-900 shadow-md'
-                      : 'bg-white text-slate-800 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                      ? 'bg-slate-900 text-white border-emerald-400 shadow-md'
+                      : 'bg-white text-slate-800 border-slate-200 hover:border-emerald-500'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -236,7 +240,7 @@ export const AgentDelegationPanel: React.FC = () => {
                       key={idx}
                       type="button"
                       onClick={() => setTaskPrompt(prompt)}
-                      className="w-full text-left p-3 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-100 hover:border-slate-300 transition-all flex items-center justify-between gap-2 group shadow-2xs"
+                      className="w-full text-left p-3 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-medium hover:border-emerald-500 transition-all flex items-center justify-between gap-2 group shadow-2xs"
                     >
                       <span>{prompt}</span>
                       <ArrowRight className="w-3.5 h-3.5 text-indigo-600 group-hover:translate-x-1 transition-transform shrink-0" />
@@ -276,7 +280,7 @@ export const AgentDelegationPanel: React.FC = () => {
                 <button
                   type="submit"
                   disabled={loading || !taskPrompt.trim()}
-                  className="px-6 py-3 rounded-xl bg-slate-900 text-white font-medium text-sm hover:bg-slate-800 disabled:opacity-50 transition-colors flex items-center gap-2 shadow-sm"
+                  className="px-6 py-3 rounded-xl bg-slate-900 text-white font-medium text-sm hover:border-emerald-500 disabled:opacity-50 transition-colors flex items-center gap-2 shadow-sm"
                 >
                   {loading ? (
                     <>
@@ -305,7 +309,7 @@ export const AgentDelegationPanel: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('delegate')}
-              className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 transition-colors shadow-xs"
+              className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium hover:border-emerald-500 transition-colors shadow-xs"
             >
               + 新規タスク指示
             </button>
@@ -321,7 +325,7 @@ export const AgentDelegationPanel: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveTab('delegate')}
-                className="mt-4 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors"
+                className="mt-4 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:border-emerald-500 transition-colors"
               >
                 タスク指示を作成する
               </button>

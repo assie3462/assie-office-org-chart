@@ -291,16 +291,18 @@ export const InputsSidebar: React.FC<InputsSidebarProps> = ({
 
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-slate-700">Horizon</span>
-          <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg" role="group" aria-label="Projection horizon">
+          <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg" role="tablist" aria-label="Projection horizon">
             {([18, 24, 36] as const).map((h) => (
               <button
                 key={h}
                 type="button"
+                role="tab"
+                aria-selected={inputs.horizonMonths === h}
                 onClick={() => onChange({ horizonMonths: h })}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-2.5 py-1 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   inputs.horizonMonths === h
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-slate-900 border-emerald-400 shadow-xs'
+                    : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-emerald-500'
                 }`}
               >
                 {h}M

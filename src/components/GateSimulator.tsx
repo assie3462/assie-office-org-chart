@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTx } from '../i18n';
 import { GATE_RULES } from '../data/orgChartData';
 import { ShieldCheck, Lock, CheckCircle2, Ban, Download, Trash2, ClipboardCheck } from 'lucide-react';
+import { pushJenniferNotice } from '../utils/jenniferInbox';
 
 type GateDecisionType = 'commander_review' | 'commander_go' | 'president_go' | 'hold';
 
@@ -73,9 +74,16 @@ export const GateSimulator: React.FC = () => {
       decidedAt: now.toLocaleString('ja-JP'),
     };
     setRecords((prev) => [record, ...prev]);
+    pushJenniferNotice({
+      kind: decision,
+      source: `承認ゲート管理台帳（${currentGate.gateName}）`,
+      title: cleanSubject,
+      actor: actor.trim() || '未記入',
+      detail: memo.trim() || undefined,
+    });
     setSubject('');
     setMemo('');
-    setFeedback(`「${DECISION_META[decision].label}」を記録しました。`);
+    setFeedback(`「${DECISION_META[decision].label}」を記録し、Jennifer ，AI 相談室へメッセージを送信しました。`);
   };
 
   const handleDelete = (id: string) => {
@@ -131,10 +139,10 @@ export const GateSimulator: React.FC = () => {
                 setSelectedScenario(rule.id);
                 setFeedback(null);
               }}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
+              className={`px-3.5 py-2 rounded-xl border text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
                 selectedScenario === rule.id
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-slate-900 border-emerald-500 text-white shadow-sm hover:border-emerald-400'
+                  : 'bg-slate-100 border-transparent text-slate-600 hover:border-emerald-500'
               }`}
             >
               {rule.gateName}
@@ -197,7 +205,7 @@ export const GateSimulator: React.FC = () => {
             <button
               type="button"
               onClick={() => handleRecordDecision('commander_review')}
-              className="min-h-[38px] px-3.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[38px] px-3.5 rounded-lg bg-sky-600 hover:border-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <ClipboardCheck className="w-3.5 h-3.5" />
               {tx("一次点検済を記録")}
@@ -205,7 +213,7 @@ export const GateSimulator: React.FC = () => {
             <button
               type="button"
               onClick={() => handleRecordDecision('commander_go')}
-              className="min-h-[38px] px-3.5 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[38px] px-3.5 rounded-lg bg-cyan-600 hover:border-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
               {tx("総司令Goを記録")}
@@ -213,7 +221,7 @@ export const GateSimulator: React.FC = () => {
             <button
               type="button"
               onClick={() => handleRecordDecision('president_go')}
-              className="min-h-[38px] px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[38px] px-3.5 rounded-lg bg-emerald-600 hover:border-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               {tx("社長Goを記録")}
@@ -221,7 +229,7 @@ export const GateSimulator: React.FC = () => {
             <button
               type="button"
               onClick={() => handleRecordDecision('hold')}
-              className="min-h-[38px] px-3.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[38px] px-3.5 rounded-lg bg-rose-600 hover:border-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Ban className="w-3.5 h-3.5" />
               {tx("停止・差戻しを記録")}
@@ -254,7 +262,7 @@ export const GateSimulator: React.FC = () => {
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:border-emerald-500 text-xs font-semibold text-slate-700 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               {tx("承認履歴CSV")}
@@ -273,7 +281,7 @@ export const GateSimulator: React.FC = () => {
               return (
                 <div
                   key={rec.id}
-                  className="p-3 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                  className="p-3 rounded-xl border border-slate-200 hover:border-emerald-500 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs transition-colors"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -295,7 +303,7 @@ export const GateSimulator: React.FC = () => {
                     type="button"
                     onClick={() => handleDelete(rec.id)}
                     aria-label={tx("記録を削除")}
-                    className="self-end sm:self-center p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
+                    className="self-end sm:self-center p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:border-emerald-500 cursor-pointer shrink-0"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

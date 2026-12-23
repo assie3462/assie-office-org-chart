@@ -906,7 +906,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
           <button
             type="button"
             onClick={() => openNewForm()}
-            className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition-colors"
+            className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg border border-slate-300 bg-white hover:border-emerald-500 text-xs font-semibold text-slate-700 cursor-pointer transition-colors"
           >
             {tx("手入力で申請")}
           </button>
@@ -915,7 +915,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
           <button
             type="button"
             onClick={() => openNewForm(undefined, true)}
-            className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors shadow-xs"
+            className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg bg-slate-900 hover:border-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors shadow-xs"
           >
             <Camera className="w-4 h-4 text-emerald-400" />
 {tx("撮影して新規申請")}
@@ -928,7 +928,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
         <button
           type="button"
           onClick={() => openNewForm('invoice', true)}
-          className="min-h-[64px] sm:min-h-[76px] p-3 rounded-xl bg-white border-2 border-indigo-200 hover:border-indigo-600 hover:shadow-md transition-all flex flex-col items-center justify-center gap-1 text-center group cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+          className="min-h-[64px] sm:min-h-[76px] p-3 rounded-xl bg-white border-2 border-indigo-200 hover:border-emerald-500 transition-all flex flex-col items-center justify-center gap-1 text-center group cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
         >
           <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center group-hover:scale-110 transition-transform">
             <FileText className="w-4 h-4" />
@@ -940,7 +940,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
         <button
           type="button"
           onClick={() => openNewForm('receipt', true)}
-          className="min-h-[64px] sm:min-h-[76px] p-3 rounded-xl bg-white border-2 border-emerald-200 hover:border-emerald-600 hover:shadow-md transition-all flex flex-col items-center justify-center gap-1 text-center group cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+          className="min-h-[64px] sm:min-h-[76px] p-3 rounded-xl bg-white border-2 border-emerald-200 hover:border-emerald-600 transition-all flex flex-col items-center justify-center gap-1 text-center group cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
         >
           <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center group-hover:scale-110 transition-transform">
             <ReceiptJapaneseYen className="w-4 h-4" />
@@ -952,7 +952,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
         <button
           type="button"
           onClick={() => openNewForm('application', true)}
-          className="min-h-[64px] sm:min-h-[76px] p-3 rounded-xl bg-white border-2 border-amber-200 hover:border-amber-600 hover:shadow-md transition-all flex flex-col items-center justify-center gap-1 text-center group cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-amber-500"
+          className="min-h-[64px] sm:min-h-[76px] p-3 rounded-xl bg-white border-2 border-amber-200 hover:border-emerald-500 transition-all flex flex-col items-center justify-center gap-1 text-center group cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-amber-500"
         >
           <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center group-hover:scale-110 transition-transform">
             <FileCheck2 className="w-4 h-4" />
@@ -964,7 +964,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
         <button
           type="button"
           onClick={() => openNewForm('other', true)}
-          className="min-h-[64px] sm:min-h-[76px] p-3 rounded-xl bg-white border-2 border-slate-200 hover:border-slate-600 hover:shadow-md transition-all flex flex-col items-center justify-center gap-1 text-center group cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-slate-500"
+          className="min-h-[64px] sm:min-h-[76px] p-3 rounded-xl bg-white border-2 border-slate-200 hover:border-emerald-500 transition-all flex flex-col items-center justify-center gap-1 text-center group cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-slate-500"
         >
           <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center group-hover:scale-110 transition-transform">
             <FilePlus2 className="w-4 h-4" />
@@ -1007,25 +1007,29 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
           <span className="text-amber-950 font-semibold">
 {tx("ローカル検証モード（実DBへ保存しません）")}
 </span>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5" role="tablist">
             <button
               type="button"
+              role="tab"
+              aria-selected={localPreviewActor === 'applicant'}
               onClick={() => onSwitchLocalPreviewActor('applicant')}
               className={`min-h-[36px] sm:min-h-[28px] px-2.5 rounded-md border text-[11px] font-bold cursor-pointer ${
                 localPreviewActor === 'applicant'
-                  ? 'bg-slate-900 text-white border-slate-900'
-                  : 'bg-white text-slate-700 border-amber-300 hover:bg-amber-100'
+                  ? 'bg-slate-900 text-white border-emerald-400'
+                  : 'bg-white text-slate-700 border-amber-300 hover:border-emerald-500'
               }`}
             >
 {tx("申請者視点")}
 </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={localPreviewActor === 'approver'}
               onClick={() => onSwitchLocalPreviewActor('approver')}
               className={`min-h-[36px] sm:min-h-[28px] px-2.5 rounded-md border text-[11px] font-bold cursor-pointer ${
                 localPreviewActor === 'approver'
-                  ? 'bg-slate-900 text-white border-slate-900'
-                  : 'bg-white text-slate-700 border-amber-300 hover:bg-amber-100'
+                  ? 'bg-slate-900 text-white border-emerald-400'
+                  : 'bg-white text-slate-700 border-amber-300 hover:border-emerald-500'
               }`}
             >
               {tx('承認者視点')}
@@ -1051,10 +1055,10 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
               role="tab"
               aria-selected={listView === 'inbox'}
               onClick={() => setListView('inbox')}
-              className={`min-h-[40px] sm:min-h-[32px] px-3 rounded-lg text-xs font-bold whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition-colors ${
+              className={`min-h-[40px] sm:min-h-[32px] px-3 rounded-lg border text-xs font-bold whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition-colors ${
                 listView === 'inbox'
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  ? 'bg-slate-900 text-white border-emerald-400'
+                  : 'bg-slate-100 text-slate-700 border-transparent hover:border-emerald-500'
               }`}
             >
               <span>{tx("承認待ち（自分宛）")}</span>
@@ -1077,10 +1081,10 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
               role="tab"
               aria-selected={listView === 'mine'}
               onClick={() => setListView('mine')}
-              className={`min-h-[40px] sm:min-h-[32px] px-3 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+              className={`min-h-[40px] sm:min-h-[32px] px-3 rounded-lg border text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
                 listView === 'mine'
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  ? 'bg-slate-900 text-white border-emerald-400'
+                  : 'bg-slate-100 text-slate-700 border-transparent hover:border-emerald-500'
               }`}
             >
 {tx("自分の申請")}
@@ -1091,10 +1095,10 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                 role="tab"
                 aria-selected={listView === 'all'}
                 onClick={() => setListView('all')}
-                className={`min-h-[40px] sm:min-h-[32px] px-3 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                className={`min-h-[40px] sm:min-h-[32px] px-3 rounded-lg border text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
                   listView === 'all'
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    ? 'bg-slate-900 text-white border-emerald-400'
+                    : 'bg-slate-100 text-slate-700 border-transparent hover:border-emerald-500'
                 }`}
               >
 {tx("全件（管理者）")}
@@ -1220,7 +1224,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => openNewForm()}
-                  className="min-h-[44px] sm:min-h-[34px] px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+                  className="min-h-[44px] sm:min-h-[34px] px-3.5 rounded-lg bg-slate-900 hover:border-emerald-500 text-white text-xs font-bold cursor-pointer"
                 >
                   {tx("書類を添付して申請")}
                 </button>
@@ -1247,7 +1251,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                   {filteredDocs.map((d) => {
                     const overdue = isDocumentOverdue(d);
                     return (
-                      <tr key={d.id} className="hover:bg-slate-50/80 transition-colors">
+                      <tr key={d.id} className="border border-transparent hover:border-emerald-500 transition-all">
                         <td className="py-2 px-3 min-w-[210px]">
                           <div className="flex items-center gap-1.5">
                             <span className="font-bold text-slate-900 truncate max-w-[280px]">
@@ -1301,7 +1305,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                           <button
                             type="button"
                             onClick={() => setSelectedDocId(d.id)}
-                            className="min-h-[30px] px-2.5 rounded-md border border-slate-300 bg-white hover:bg-slate-900 hover:text-white hover:border-slate-900 text-[11px] font-bold text-slate-800 cursor-pointer transition-colors"
+                            className="min-h-[30px] px-2.5 rounded-md border border-slate-300 bg-white hover:text-white hover:border-emerald-500 text-[11px] font-bold text-slate-800 cursor-pointer transition-colors"
                           >
 {tx("詳細・確認")}
 </button>
@@ -1322,7 +1326,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                     key={d.id}
                     type="button"
                     onClick={() => setSelectedDocId(d.id)}
-                    className="w-full text-left px-3.5 py-3 hover:bg-slate-50 active:bg-slate-100 transition-colors space-y-1.5 cursor-pointer"
+                    className="w-full text-left px-3.5 py-3 hover:border-emerald-500 active:bg-slate-100 transition-colors space-y-1.5 cursor-pointer"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -1419,7 +1423,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                   setForm(null);
                 }}
                 aria-label={tx("閉じる")}
-                className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600 cursor-pointer"
+                className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] rounded-lg hover:border-emerald-500 flex items-center justify-center text-slate-600 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1457,7 +1461,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsCameraModalOpen(true)}
-                      className="flex-1 min-h-[44px] px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="flex-1 min-h-[44px] px-3 rounded-lg bg-slate-900 hover:border-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Camera className="w-4 h-4" />
 {tx("カメラで撮影")}
@@ -1465,7 +1469,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="flex-1 min-h-[44px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="flex-1 min-h-[44px] px-3 rounded-lg border border-slate-300 bg-white hover:border-emerald-500 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Upload className="w-4 h-4" />
 {tx("画像を選択（複数可）")}
@@ -1540,7 +1544,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                             type="button"
                             onClick={() => handleRemoveNewAttachment(att.id)}
                             aria-label={tx(`${att.fileName} を削除`)}
-                            className="text-rose-700 font-bold px-1.5 py-0.5 rounded hover:bg-rose-50 cursor-pointer min-h-[28px]"
+                            className="text-rose-700 font-bold px-1.5 py-0.5 rounded hover:border-emerald-500 cursor-pointer min-h-[28px]"
                           >
 {tx("削除")}
 </button>
@@ -1798,7 +1802,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                 type="button"
                 disabled={isSaving}
                 onClick={() => void handleSubmitForm('draft')}
-                className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer disabled:opacity-50"
+                className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg border border-slate-300 bg-white hover:border-emerald-500 text-xs font-bold text-slate-800 cursor-pointer disabled:opacity-50"
               >
 {tx("下書き保存")}
 </button>
@@ -1806,7 +1810,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                 type="button"
                 disabled={isSaving || ocrBusy}
                 onClick={() => void handleSubmitForm('submitted')}
-                className="min-h-[44px] sm:min-h-[36px] px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="min-h-[44px] sm:min-h-[36px] px-4 rounded-lg bg-slate-900 hover:border-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
                 {tx('申請する')}
@@ -1866,7 +1870,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                   type="button"
                   onClick={() => setSelectedDocId(null)}
                   aria-label={tx("閉じる")}
-                  className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600 cursor-pointer shrink-0"
+                  className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] rounded-lg hover:border-emerald-500 flex items-center justify-center text-slate-600 cursor-pointer shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1960,10 +1964,12 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                             setActiveImageIdx(idx);
                             setZoomLevel(1);
                           }}
+                          role="tab"
+                          aria-selected={idx === activeImageIdx}
                           className={`min-h-[36px] px-2.5 rounded-md border text-[11px] font-bold shrink-0 cursor-pointer ${
                             idx === activeImageIdx
-                              ? 'bg-slate-900 text-white border-slate-900'
-                              : 'bg-white text-slate-700 border-slate-300'
+                              ? 'bg-slate-900 text-white border-emerald-400'
+                              : 'bg-white text-slate-700 border-slate-300 hover:border-emerald-500'
                           }`}
                         >
                           {idx + 1}{tx('枚目')}
@@ -2051,7 +2057,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                         setSelectedDocId(null);
                         onHandOffToExpense(selectedDoc);
                       }}
-                      className="w-full min-h-[44px] px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full min-h-[44px] px-3.5 rounded-lg bg-indigo-600 hover:border-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <ReceiptJapaneseYen className="w-4 h-4" />
 {tx("経費精算申請へ引き継ぐ")}
@@ -2098,7 +2104,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                           type="button"
                           disabled={decisionBusy}
                           onClick={() => void handleDecision('approved')}
-                          className="min-h-[44px] sm:min-h-[36px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
+                          className="min-h-[44px] sm:min-h-[36px] rounded-lg bg-emerald-600 hover:border-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" /> {tx("承認する")}
 </button>
@@ -2106,7 +2112,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                           type="button"
                           disabled={decisionBusy}
                           onClick={() => void handleDecision('returned')}
-                          className="min-h-[44px] sm:min-h-[36px] rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
+                          className="min-h-[44px] sm:min-h-[36px] rounded-lg bg-amber-500 hover:border-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
                         >
                           <RotateCcw className="w-3.5 h-3.5" /> {tx("差戻す")}
 </button>
@@ -2114,7 +2120,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                           type="button"
                           disabled={decisionBusy}
                           onClick={() => void handleDecision('rejected')}
-                          className="min-h-[44px] sm:min-h-[36px] rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
+                          className="min-h-[44px] sm:min-h-[36px] rounded-lg bg-rose-600 hover:border-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
                         >
                           <XCircle className="w-3.5 h-3.5" /> {tx("却下する")}
 </button>
@@ -2135,7 +2141,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                             onClick={() =>
                               setSelectedHistoryEntry({ entry: h, index: i, doc: selectedDoc })
                             }
-                            className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 transition-colors cursor-pointer space-y-0.5 min-h-[40px] sm:min-h-[32px]"
+                            className="w-full text-left px-2 py-1.5 rounded-lg hover:border-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 transition-colors cursor-pointer space-y-0.5 min-h-[40px] sm:min-h-[32px]"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-1.5">
                               <div className="flex flex-wrap items-center gap-1.5 min-w-0">
@@ -2170,7 +2176,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => openEditForm(selectedDoc)}
-                      className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                      className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg bg-slate-900 hover:border-emerald-500 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
                     >
                       <Edit3 className="w-3.5 h-3.5" /> {tx("修正・再申請")}
 </button>
@@ -2180,7 +2186,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                       type="button"
                       disabled={decisionBusy}
                       onClick={() => void handleCancel(selectedDoc)}
-                      className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 text-xs font-bold cursor-pointer disabled:opacity-50"
+                      className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg border border-rose-300 bg-white hover:border-emerald-500 text-rose-700 text-xs font-bold cursor-pointer disabled:opacity-50"
                     >
 {tx("申請を取り消す")}
 </button>
@@ -2189,7 +2195,7 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedDocId(null)}
-                  className="min-h-[44px] sm:min-h-[34px] px-4 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer ml-auto"
+                  className="min-h-[44px] sm:min-h-[34px] px-4 rounded-lg border border-slate-300 bg-white hover:border-emerald-500 text-xs font-bold text-slate-800 cursor-pointer ml-auto"
                 >
 {tx("閉じる")}
 </button>

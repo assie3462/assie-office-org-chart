@@ -370,7 +370,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15"
+              className="px-3.5 py-2 rounded-xl bg-white/10 hover:border-emerald-500 text-white text-xs font-semibold border border-white/15"
             >
               ログインしてクラウド同期
             </button>
@@ -380,7 +380,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
               type="button"
               disabled={isSavingCloud}
               onClick={onSaveAllLeadsToCloud}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:border-emerald-500 text-white text-xs font-semibold disabled:opacity-50"
             >
               <CloudUpload className="w-3.5 h-3.5" />
               {isSavingCloud ? '保存中...' : `Firestoreへ一括保存 (${cloudLeadCount}件同期済)`}
@@ -401,11 +401,13 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
             <button
               key={item.id}
               type="button"
+              role="tab"
+              aria-selected={subView === item.id}
               onClick={() => setSubView(item.id as SubView)}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
                 subView === item.id
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'bg-slate-900 text-white border-emerald-400 shadow-xs'
+                  : 'border-transparent text-slate-600 hover:border-emerald-500 hover:text-slate-900'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -482,7 +484,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
                     'website 未存在の福岡・九州圏内の医療法人、クリニック、訪問看護、デイサービス、就労継続支援事業所などの医療福祉関連企業・団体を効率よく抽出するための調査手順と7項目ターゲット分析を作成してください。中核サイトは https://www.fukuoka.website/ です。'
                   )
                 }
-                className="text-left p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition-colors disabled:opacity-50"
+                className="text-left p-3.5 rounded-xl border border-slate-200 hover:border-emerald-500 transition-colors disabled:opacity-50"
               >
                 <div className="text-xs font-bold text-indigo-700">1. Jenny（調査・7項目フォーマット）</div>
                 <div className="text-xs text-slate-700 font-medium mt-1">
@@ -501,7 +503,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
                     '公式Webサイトが未存在の医療・福祉関連企業・団体（診療所・介護事業所・福祉NPO）向けに、https://www.fukuoka.website/ を実績中核とした丁寧で信頼感のある初回Web制作提案メール文面を作成してください。採用改善・ご家族への安心感・スマホ対応のメリットを強調し、送信前に社長Goが必要である旨も付記してください。'
                   )
                 }
-                className="text-left p-3.5 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition-colors disabled:opacity-50"
+                className="text-left p-3.5 rounded-xl border border-slate-200 hover:border-emerald-400 transition-colors disabled:opacity-50"
               >
                 <div className="text-xs font-bold text-emerald-700 flex items-center gap-1">
                   <Mail className="w-3.5 h-3.5" />
@@ -523,7 +525,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
                     'website 未存在の医療・福祉事業所向けに、低予算・短納期で受注しやすい標準6ページ構成案（トップ、法人理念、サービス/診療案内、スタッフ採用、空き状況・見学予約、アクセス/個人情報方針）とfukuoka.website標準仕様書を作成してください。'
                   )
                 }
-                className="text-left p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition-colors disabled:opacity-50"
+                className="text-left p-3.5 rounded-xl border border-slate-200 hover:border-emerald-500 transition-colors disabled:opacity-50"
               >
                 <div className="text-xs font-bold text-blue-700">3. Chloe（文書・制作パッケージ）</div>
                 <div className="text-xs text-slate-700 font-medium mt-1">
@@ -557,7 +559,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyAi}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:border-emerald-500"
                   >
                     {copiedAi ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                     {copiedAi ? 'コピー完了' : '文面をコピー'}
@@ -635,7 +637,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
                     <button
                       type="button"
                       onClick={() => csvInputRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:border-emerald-500 whitespace-nowrap"
                     >
                       <Upload className="w-3.5 h-3.5" />
                       CSV取込
@@ -645,7 +647,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
                 <button
                   type="button"
                   onClick={handleExportCsv}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:border-emerald-500 whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5" />
                   CSV出力
@@ -654,7 +656,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
                   <button
                     type="button"
                     onClick={openCreateForm}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:border-emerald-500 whitespace-nowrap"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     医療・福祉案件を追加
@@ -802,7 +804,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
                           key={tag}
                           type="button"
                           onClick={() => setNotes((prev) => (prev ? `${prev} ${tag}` : tag))}
-                          className="text-[11px] px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-600 hover:bg-slate-100"
+                          className="text-[11px] px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-600 hover:border-emerald-500"
                         >
                           + {tag}
                         </button>
@@ -830,7 +832,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
                   <button
                     type="submit"
                     disabled={formSaving}
-                    className="px-5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50"
+                    className="px-5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:border-emerald-500 disabled:opacity-50"
                   >
                     {formSaving ? '保存中...' : editingLeadId ? '更新を保存' : '案件を登録'}
                   </button>
@@ -839,103 +841,95 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
             )}
           </div>
 
-          {/* Web Deals Table */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
-                  <tr>
-                    <th className="py-3 px-4 font-semibold">企業・団体 / 案件内容・送付メモ</th>
-                    <th className="py-3 px-4 font-semibold">獲得チャネル</th>
-                    <th className="py-3 px-4 font-semibold text-right">見込金額</th>
-                    <th className="py-3 px-4 font-semibold">ステータス</th>
-                    <th className="py-3 px-4 font-semibold">担当</th>
-                    <th className="py-3 px-4 font-semibold text-right">操作</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredLeads.map((lead) => {
-                    const assignee = members.find((m) => m.id === lead.assigneeId);
-                    return (
-                      <tr key={lead.id} className="hover:bg-slate-50/70 transition-colors align-top">
-                        <td className="py-3.5 px-4 max-w-md">
-                          <div className="font-bold text-slate-900 text-sm">{lead.clientName}</div>
-                          <div className="font-medium text-indigo-700 mt-0.5">{lead.projectName}</div>
-                          {lead.notes && (
-                            <p className="text-slate-600 text-[11px] mt-1 leading-relaxed">
-                              {lead.notes}
-                            </p>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap text-slate-700">
-                          {LEAD_CHANNEL_LABELS[lead.channel]}
-                        </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap text-right font-bold font-mono tabular-nums text-slate-900">
-                          ¥{lead.budgetJpy.toLocaleString()}
-                        </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          {canEdit ? (
-                            <select
-                              aria-label={`${lead.clientName} のステータス`}
-                              value={lead.status}
-                              onChange={(e) => handleStatusChange(lead, e.target.value as LeadStatus)}
-                              className={`px-2.5 py-1 rounded-lg border text-xs font-semibold ${getStatusBadgeStyle(lead.status)}`}
-                            >
-                              {(Object.keys(LEAD_STATUS_LABELS) as LeadStatus[]).map((st) => (
-                                <option key={st} value={st}>
-                                  {LEAD_STATUS_LABELS[st]}
-                                </option>
-                              ))}
-                            </select>
-                          ) : (
-                            <span
-                              className={`inline-block px-2.5 py-1 rounded-lg border text-xs font-semibold ${getStatusBadgeStyle(lead.status)}`}
-                            >
-                              {LEAD_STATUS_LABELS[lead.status]}
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap text-slate-700">
-                          {assignee ? assignee.name : lead.assigneeId}
-                        </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap text-right">
-                          {canEdit ? (
-                            <div className="inline-flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => openEditForm(lead)}
-                                className="p-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50"
-                                aria-label={`${lead.clientName} を編集`}
-                              >
-                                <Pencil className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => onDeleteLead(lead)}
-                                className="p-1.5 rounded-lg text-slate-500 hover:text-rose-700 hover:bg-rose-50"
-                                aria-label={`${lead.clientName} を削除`}
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          ) : (
-                            <span className="text-slate-400">閲覧のみ</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
+          {/* Web Deals Cards */}
+          <div className="space-y-3">
+            {filteredLeads.map((lead) => {
+              const assignee = members.find((m) => m.id === lead.assigneeId);
+              return (
+                <div
+                  key={lead.id}
+                  className="p-4 rounded-xl border border-slate-200 bg-white hover:border-emerald-500 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+                >
+                  <div className="space-y-1 flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold text-slate-900 text-sm">{lead.clientName}</span>
+                      <span className="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+                        {LEAD_CHANNEL_LABELS[lead.channel]}
+                      </span>
+                    </div>
+                    <div className="font-medium text-indigo-700 text-xs">{lead.projectName}</div>
+                    {lead.notes && (
+                      <p className="text-slate-600 text-[11px] leading-relaxed">
+                        {lead.notes}
+                      </p>
+                    )}
+                  </div>
 
-                  {filteredLeads.length === 0 && (
-                    <tr>
-                      <td colSpan={6} className="py-10 text-center text-slate-500">
-                        条件に一致する医療・福祉Web案件がありません。
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                  <div className="flex flex-wrap items-center gap-4 shrink-0 justify-between md:justify-end">
+                    <div className="text-right">
+                      <div className="text-[10px] text-slate-400 font-semibold">見込金額</div>
+                      <div className="text-sm font-bold font-mono tabular-nums text-slate-900">
+                        ¥{lead.budgetJpy.toLocaleString()}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {canEdit ? (
+                        <select
+                          aria-label={`${lead.clientName} のステータス`}
+                          value={lead.status}
+                          onChange={(e) => handleStatusChange(lead, e.target.value as LeadStatus)}
+                          className={`px-2.5 py-1 rounded-lg border text-xs font-semibold ${getStatusBadgeStyle(lead.status)}`}
+                        >
+                          {(Object.keys(LEAD_STATUS_LABELS) as LeadStatus[]).map((st) => (
+                            <option key={st} value={st}>
+                              {LEAD_STATUS_LABELS[st]}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <span className={`inline-block px-2.5 py-1 rounded-lg border text-xs font-semibold ${getStatusBadgeStyle(lead.status)}`}>
+                          {LEAD_STATUS_LABELS[lead.status]}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="text-xs text-slate-600 hidden xl:block">
+                      担当: {assignee ? assignee.name : lead.assigneeId}
+                    </div>
+
+                    {canEdit ? (
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openEditForm(lead)}
+                          className="p-1.5 rounded-lg text-slate-600 hover:text-indigo-700"
+                          aria-label={`${lead.clientName} を編集`}
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteLead(lead)}
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-rose-700"
+                          aria-label={`${lead.clientName} を削除`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-slate-400">閲覧のみ</span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+
+            {filteredLeads.length === 0 && (
+              <div className="p-10 text-center text-slate-500 bg-white rounded-xl border border-slate-200 text-xs">
+                条件に一致する医療・福祉Web案件がありません。
+              </div>
+            )}
           </div>
         </>
       )}
@@ -1035,7 +1029,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
               <button
                 type="submit"
                 disabled={!canEdit}
-                className="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50"
+                className="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:border-emerald-500 disabled:opacity-50"
               >
                 相談を案件台帳に起票する
               </button>
@@ -1084,7 +1078,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
                     // ignore
                   }
                 }}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:border-emerald-500"
               >
                 {copiedTemplate ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                 {copiedTemplate ? 'コピー済' : '雛形コピー'}
@@ -1141,7 +1135,7 @@ export const WebDesignPipelinePanel: React.FC<WebDesignPipelinePanelProps> = ({
                   setProjectName(tpl.presetProject);
                   setIsFormOpen(true);
                 }}
-                className="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50"
+                className="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:border-emerald-500 disabled:opacity-50"
               >
                 {tpl.actionLabel}
               </button>

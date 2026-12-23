@@ -234,7 +234,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
               onClose();
             }}
             aria-label={tx('閉じる')}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:border-emerald-500 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -260,7 +260,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 <button
                   type="button"
                   onClick={() => { setShowGuide(false); void startCamera(facingMode); }}
-                  className="min-h-[48px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                  className="min-h-[48px] px-4 rounded-xl bg-emerald-600 hover:border-emerald-500 text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer shadow-sm"
                 >
                   <Camera className="w-4 h-4" />
                   {tx('カメラを使う')}
@@ -268,7 +268,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 <button
                   type="button"
                   onClick={() => galleryInputRef.current?.click()}
-                  className="min-h-[44px] px-4 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
+                  className="min-h-[44px] px-4 rounded-xl border border-slate-700 bg-slate-800 hover:border-emerald-500 text-slate-200 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Upload className="w-4 h-4" />
                   {tx('写真ファイルから選ぶ')}
@@ -301,7 +301,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 <button
                   type="button"
                   onClick={() => fallbackInputRef.current?.click()}
-                  className="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                  className="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:border-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-sm"
                 >
                   <Camera className="w-4 h-4" />
                   {tx('端末のカメラ／写真から選択')}
@@ -309,7 +309,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 <button
                   type="button"
                   onClick={() => void startCamera(facingMode)}
-                  className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-800 hover:border-emerald-500 text-slate-300 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   {tx('カメラを再試行する')}
@@ -336,7 +336,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
               <button
                 type="button"
                 onClick={handleToggleFacingMode}
-                className="absolute top-3 right-3 min-h-[36px] px-2.5 rounded-lg bg-black/60 hover:bg-black/80 border border-white/20 text-white text-xs font-medium flex items-center gap-1.5 backdrop-blur-xs cursor-pointer"
+                className="absolute top-3 right-3 min-h-[36px] px-2.5 rounded-lg bg-black/60 hover:border-emerald-500 border border-white/20 text-white text-xs font-medium flex items-center gap-1.5 backdrop-blur-xs cursor-pointer"
                 aria-label={tx('前面・背面カメラ切替')}
               >
                 <SwitchCamera className="w-4 h-4" />
@@ -360,7 +360,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
               <button
                 type="button"
                 onClick={handleRetake}
-                className="min-h-[44px] flex-1 px-3 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] flex-1 px-3 rounded-xl border border-slate-700 bg-slate-800 hover:border-emerald-500 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
                 {tx('撮り直す')}
@@ -368,7 +368,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
               <button
                 type="button"
                 onClick={handleUsePhoto}
-                className="min-h-[44px] flex-1 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
+                className="min-h-[44px] flex-1 px-3 rounded-xl bg-emerald-600 hover:border-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 {tx('この写真を使う')}
@@ -380,7 +380,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
               <button
                 type="button"
                 onClick={() => galleryInputRef.current?.click()}
-                className="min-h-[44px] px-3 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-3 rounded-xl border border-slate-700 bg-slate-800 hover:border-emerald-500 text-slate-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 title={tx('端末の画像ファイルから選択')}
               >
                 <Upload className="w-4 h-4" />
@@ -395,7 +395,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                   onClick={handleShutter}
                   disabled={isInitializing}
                   aria-label={tx('シャッターを切る')}
-                  className="w-14 h-14 rounded-full bg-white hover:bg-slate-100 border-4 border-slate-400 active:scale-95 transition-transform flex items-center justify-center cursor-pointer shadow-lg disabled:opacity-50"
+                  className="w-14 h-14 rounded-full bg-white hover:border-emerald-500 border-4 border-slate-400 active:scale-95 transition-transform flex items-center justify-center cursor-pointer shadow-lg disabled:opacity-50"
                 >
                   <div className="w-10 h-10 rounded-full bg-emerald-600 border-2 border-white" />
                 </button>
@@ -403,7 +403,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 <button
                   type="button"
                   onClick={() => fallbackInputRef.current?.click()}
-                  className="min-h-[44px] flex-1 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
+                  className="min-h-[44px] flex-1 px-4 rounded-xl bg-emerald-600 hover:border-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Camera className="w-4 h-4" />
                   {tx('端末カメラで撮影')}
@@ -416,7 +416,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                   stopCurrentStream();
                   onClose();
                 }}
-                className="min-h-[44px] px-3 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer"
+                className="min-h-[44px] px-3 rounded-xl border border-slate-700 bg-slate-800 hover:border-emerald-500 text-slate-300 text-xs font-semibold cursor-pointer"
               >
                 {tx('キャンセル')}
               </button>

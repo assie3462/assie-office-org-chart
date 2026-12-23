@@ -52,7 +52,7 @@ export const ProjectionTable: React.FC<ProjectionTableProps> = ({ months, onExpo
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg" role="group" aria-label="Ledger row filter">
+          <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg" role="tablist" aria-label="Ledger row filter">
             {(
               [
                 ['all', 'All Months'],
@@ -63,11 +63,13 @@ export const ProjectionTable: React.FC<ProjectionTableProps> = ({ months, onExpo
               <button
                 key={key}
                 type="button"
+                role="tab"
+                aria-selected={filter === key}
                 onClick={() => setFilter(key)}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3 py-1 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   filter === key
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-slate-900 border-emerald-400 shadow-xs'
+                    : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-emerald-500'
                 }`}
               >
                 {label}
@@ -78,7 +80,7 @@ export const ProjectionTable: React.FC<ProjectionTableProps> = ({ months, onExpo
           <button
             type="button"
             onClick={onExportCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:border-emerald-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Download CSV</span>
@@ -106,10 +108,10 @@ export const ProjectionTable: React.FC<ProjectionTableProps> = ({ months, onExpo
             {filteredMonths.map((row) => {
               const netNewMrr = row.newMrr - row.churnedMrr;
               const rowBg = row.isCashOutMonth
-                ? 'bg-red-50/70 hover:bg-red-50'
+                ? 'bg-red-50/70 hover:border-emerald-500'
                 : row.isBreakEvenMonth
-                ? 'bg-emerald-50/70 hover:bg-emerald-50'
-                : 'hover:bg-slate-50';
+                ? 'bg-emerald-50/70 hover:border-emerald-500'
+                : 'hover:border-emerald-500';
 
               return (
                 <tr key={row.monthIndex} className={`transition-colors ${rowBg}`}>

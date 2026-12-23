@@ -75,7 +75,7 @@ export const CameraFirstGuideModal: React.FC = () => {
             type="button"
             onClick={handleClose}
             aria-label={tx("閉じる")}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-300 hover:text-white hover:bg-neutral-800 cursor-pointer"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-300 hover:text-white hover:border-emerald-500 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

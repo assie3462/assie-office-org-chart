@@ -253,7 +253,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200 hover:text-slate-800 shrink-0 cursor-pointer"
+            className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg text-slate-500 hover:border-emerald-500 hover:text-slate-800 shrink-0 cursor-pointer"
             aria-label={tx("閉じる")}
           >
             <X className="h-5 w-5" />
@@ -433,7 +433,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
                     type="button"
                     onClick={handleRecalcTax}
                     title={tx("税込合計から税抜・税額を自動計算")}
-                    className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-slate-700 hover:bg-slate-100"
+                    className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-slate-700 hover:border-emerald-500"
                   >
                     <Calculator className="h-4 w-4" />
                   </button>
@@ -524,7 +524,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
                 <button
                   type="button"
                   onClick={() => updateField('accountCategory', categorySuggestion.category)}
-                  className="mt-1 w-full min-h-[36px] rounded-lg border border-emerald-300 bg-emerald-50 px-2 py-1 text-left text-[11px] font-semibold text-emerald-900 cursor-pointer hover:bg-emerald-100"
+                  className="mt-1 w-full min-h-[36px] rounded-lg border border-emerald-300 bg-emerald-50 px-2 py-1 text-left text-[11px] font-semibold text-emerald-900 cursor-pointer hover:border-emerald-500"
                 >
                   {en
                     ? `Suggested: ${categorySuggestion.category} — ${categorySuggestion.reasonEn} (tap to apply)`
@@ -634,7 +634,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
               <button
                 type="button"
                 onClick={addLineItem}
-                className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-emerald-500"
               >
                 <Plus className="h-3 w-3" />
 {tx("行を追加")}
@@ -685,7 +685,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
                     <button
                       type="button"
                       onClick={() => removeLineItem(idx)}
-                      className="col-span-1 flex justify-center rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                      className="col-span-1 flex justify-center rounded p-1 text-slate-400 hover:border-emerald-500 hover:text-rose-600"
                       aria-label={tx("明細削除")}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -708,7 +708,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="min-h-[44px] sm:min-h-[34px] rounded-lg border border-slate-300 bg-white px-2.5 sm:px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 cursor-pointer"
+              className="min-h-[44px] sm:min-h-[34px] rounded-lg border border-slate-300 bg-white px-2.5 sm:px-3.5 text-xs font-semibold text-slate-700 hover:border-emerald-500 disabled:opacity-50 cursor-pointer"
             >
 {tx("閉じる")}
 </button>
@@ -716,7 +716,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
               type="button"
               onClick={() => handleAction('draft')}
               disabled={isSubmitting}
-              className="min-h-[44px] sm:min-h-[34px] inline-flex items-center justify-center gap-1 rounded-lg border border-slate-800 bg-white px-2.5 sm:px-3.5 text-xs font-semibold text-slate-900 hover:bg-slate-100 disabled:opacity-50 cursor-pointer"
+              className="min-h-[44px] sm:min-h-[34px] inline-flex items-center justify-center gap-1 rounded-lg border border-slate-800 bg-white px-2.5 sm:px-3.5 text-xs font-semibold text-slate-900 hover:border-emerald-500 disabled:opacity-50 cursor-pointer"
             >
               <Save className="h-3.5 w-3.5" />
 {tx("下書き")}
@@ -725,7 +725,7 @@ export const ExpenseReviewModal: React.FC<ExpenseReviewModalProps> = ({
               type="button"
               onClick={() => handleAction('submitted')}
               disabled={isSubmitting}
-              className="min-h-[44px] sm:min-h-[34px] inline-flex items-center justify-center gap-1 rounded-lg bg-slate-900 px-2.5 sm:px-4 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+              className="min-h-[44px] sm:min-h-[34px] inline-flex items-center justify-center gap-1 rounded-lg bg-slate-900 px-2.5 sm:px-4 text-xs font-bold text-white hover:border-emerald-500 disabled:opacity-50 cursor-pointer"
             >
               <Send className="h-3.5 w-3.5" />
 {tx("提出する")}

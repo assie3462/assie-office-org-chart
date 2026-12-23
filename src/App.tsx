@@ -27,11 +27,15 @@ const TemplatePanel = lazy(() => import('./components/TemplatePanel').then(m => 
 const WorkflowPanel = lazy(() => import('./components/WorkflowPanel').then(m => ({ default: m.WorkflowPanel })));
 const CloudAccessPanel = lazy(() => import('./components/CloudAccessPanel').then(m => ({ default: m.CloudAccessPanel })));
 const GateSimulator = lazy(() => import('./components/GateSimulator').then(m => ({ default: m.GateSimulator })));
-const GoogleDrivePanel = lazy(() => import('./components/GoogleDrivePanel').then(m => ({ default: m.GoogleDrivePanel })));
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { buildNotifications, jstDateKey } from './utils/dashboard';
 import { applyApprovedCorrectionsToAttendance } from './utils/attendance';
+import {
+  getUnreadJenniferCount,
+  JENNIFER_INBOX_EVENT,
+  pushJenniferNotice,
+} from './utils/jenniferInbox';
 import { LegalSupportModal, type LegalTab } from './components/LegalSupportModal';
 import { AuthModal } from './components/AuthModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -158,7 +162,6 @@ import {
   Share2,
   Bell,
   LayoutDashboard,
-  HardDrive,
 } from 'lucide-react';
 
 const LOCAL_LEADS_STORAGE_KEY = 'assie_web_leads_v1';
@@ -275,6 +278,13 @@ function AppShell() {
   const [cloudMessage, setCloudMessage] = useState<string | null>(null);
   const [cloudError, setCloudError] = useState<string | null>(null);
   const [allowLocalVerify, setAllowLocalVerify] = useState(false);
+  const [jenniferUnreadCount, setJenniferUnreadCount] = useState<number>(() => getUnreadJenniferCount());
+
+  useEffect(() => {
+    const refresh = () => setJenniferUnreadCount(getUnreadJenniferCount());
+    window.addEventListener(JENNIFER_INBOX_EVENT, refresh);
+    return () => window.removeEventListener(JENNIFER_INBOX_EVENT, refresh);
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -694,11 +704,25 @@ function AppShell() {
   };
 
   const handleSaveLead = async (updatedLead: WebLead, isNew: boolean) => {
+    const previousLead = leads.find((l) => l.id === updatedLead.id);
     setCloudError(null);
     setCloudMessage(null);
     setLeads((prev) =>
       isNew ? [updatedLead, ...prev] : prev.map((l) => (l.id === updatedLead.id ? updatedLead : l))
     );
+
+    if (
+      (updatedLead.status === 'president_go' || updatedLead.status === 'won') &&
+      previousLead?.status !== updatedLead.status
+    ) {
+      pushJenniferNotice({
+        kind: 'lead_go',
+        source: 'Web案件台帳',
+        title: `${updatedLead.clientName}／${updatedLead.projectName}`,
+        actor: actorName,
+        detail: `ステータス: ${updatedLead.status === 'president_go' ? '社長Go' : '受注確定'}（¥${updatedLead.budgetJpy.toLocaleString()}）`,
+      });
+    }
 
     if (user && user.emailVerified && activeWorkspaceId) {
       setIsSavingCloud(true);
@@ -820,8 +844,7 @@ function AppShell() {
     video: { id: 'video', label: uiLanguage === 'en' ? 'Video & Guides' : '動画・操作説明', shortLabel: uiLanguage === 'en' ? 'Video' : '動画', icon: Clapperboard },
     delegate: { id: 'delegate', label: uiLanguage === 'en' ? 'AI Task Delegation' : 'AIタスク指示', shortLabel: uiLanguage === 'en' ? 'Tasks' : '指示', icon: Send },
     gates: { id: 'gates', label: uiLanguage === 'en' ? 'Two-Key Approval' : '二段の鍵', shortLabel: uiLanguage === 'en' ? 'Approval' : '鍵', icon: ShieldCheck },
-    assistant: { id: 'assistant', label: uiLanguage === 'en' ? 'Jennifer AI Desk' : 'Jennifer ，AI 相談室', shortLabel: uiLanguage === 'en' ? 'AI Desk' : '相談室', icon: Bot },
-    drive: { id: 'drive', label: uiLanguage === 'en' ? 'Google Drive' : 'Google ドライブ', shortLabel: uiLanguage === 'en' ? 'Drive' : 'ドライブ', icon: HardDrive },
+    assistant: { id: 'assistant', label: uiLanguage === 'en' ? 'Jennifer AI Desk' : 'Jennifer ，AI 相談室', shortLabel: uiLanguage === 'en' ? 'AI Desk' : '相談室', icon: Bot, badge: jenniferUnreadCount },
     cloud: { id: 'cloud', label: uiLanguage === 'en' ? 'Cloud & Access' : 'クラウド・権限', shortLabel: uiLanguage === 'en' ? 'Access' : '権限', icon: Cloud },
   };
 
@@ -876,7 +899,7 @@ function AppShell() {
           <button
             type="button"
             onClick={() => setAllowLocalVerify(false)}
-            className="px-2 py-0.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-950 cursor-pointer"
+            className="px-2 py-0.5 rounded bg-amber-200 hover:border-emerald-500 text-amber-950 cursor-pointer"
           >
             ゲートへ戻る
           </button>
@@ -910,7 +933,7 @@ function AppShell() {
             <button
               type="button"
               onClick={() => (user ? setActiveTab('cloud') : setIsAuthModalOpen(true))}
-              className="min-h-[36px] sm:min-h-[32px] flex items-center gap-1 px-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 font-semibold text-[11px] hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[36px] sm:min-h-[32px] flex items-center gap-1 px-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 font-semibold text-[11px] hover:border-emerald-500 whitespace-nowrap shrink-0 cursor-pointer"
             >
               {user ? <Cloud className="w-3.5 h-3.5 text-emerald-600" /> : <LogIn className="w-3.5 h-3.5 text-indigo-600" />}
               <span className="max-w-[140px] sm:max-w-none truncate">
@@ -924,14 +947,14 @@ function AppShell() {
               type="button"
               onClick={() => setIsDocModalOpen(true)}
               aria-label="仕様書を表示"
-              className="min-h-[36px] sm:min-h-[32px] flex items-center gap-1 px-2.5 rounded-lg bg-slate-900 text-white font-semibold text-[11px] hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[36px] sm:min-h-[32px] flex items-center gap-1 px-2.5 rounded-lg bg-slate-900 text-white font-semibold text-[11px] hover:border-emerald-500 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <FileText className="w-3.5 h-3.5" />
               <span>{uiLanguage === 'en' ? 'Specification' : '仕様書'}</span>
             </button>
-            <button type="button" onClick={toggleUiLanguage} aria-label="Switch language" className="min-h-[36px] sm:min-h-[32px] px-2.5 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-800 font-bold text-[11px] hover:bg-indigo-100 whitespace-nowrap cursor-pointer">{uiLanguage === 'ja' ? 'JA / EN' : 'EN / JA'}</button>
+            <button type="button" onClick={toggleUiLanguage} aria-label="Switch language" className="min-h-[36px] sm:min-h-[32px] px-2.5 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-800 font-bold text-[11px] hover:border-emerald-500 whitespace-nowrap cursor-pointer">{uiLanguage === 'ja' ? 'JA / EN' : 'EN / JA'}</button>
             {isAppUnlocked && (
-              <button type="button" onClick={() => setActiveTab('dashboard')} aria-label={uiLanguage === 'en' ? 'Notifications' : 'お知らせ'} className="relative min-h-[36px] sm:min-h-[32px] min-w-[36px] flex items-center justify-center px-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 shrink-0 cursor-pointer">
+              <button type="button" onClick={() => setActiveTab('dashboard')} aria-label={uiLanguage === 'en' ? 'Notifications' : 'お知らせ'} className="relative min-h-[36px] sm:min-h-[32px] min-w-[36px] flex items-center justify-center px-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:border-emerald-500 shrink-0 cursor-pointer">
                 <Bell className="w-4 h-4" />
                 {notificationCount > 0 && (
                   <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-mono flex items-center justify-center leading-none">{notificationCount}</span>
@@ -939,7 +962,7 @@ function AppShell() {
               </button>
             )}
             <PWAInstallButton />
-            <button type="button" onClick={() => setIsShareQrOpen(true)} aria-label={uiLanguage === 'en' ? 'Show share QR code' : '共有QRコードを表示' } className="min-h-[36px] sm:min-h-[32px] flex items-center gap-1 px-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold text-[11px] hover:bg-slate-50 whitespace-nowrap cursor-pointer"><Share2 className="w-3.5 h-3.5" /><span>{uiLanguage === 'en' ? 'Share' : 'シェア'}</span></button>
+            <button type="button" onClick={() => setIsShareQrOpen(true)} aria-label={uiLanguage === 'en' ? 'Show share QR code' : '共有QRコードを表示' } className="min-h-[36px] sm:min-h-[32px] flex items-center gap-1 px-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold text-[11px] hover:border-emerald-500 whitespace-nowrap cursor-pointer"><Share2 className="w-3.5 h-3.5" /><span>{uiLanguage === 'en' ? 'Share' : 'シェア'}</span></button>
           </div>
         </div>
       </header>
@@ -989,7 +1012,7 @@ function AppShell() {
               <button
                 type="button"
                 onClick={() => setIsAuthModalOpen(true)}
-                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 cursor-pointer"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-slate-900 text-white text-sm font-bold hover:border-emerald-500 cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
                 社内アカウントでログイン
@@ -997,7 +1020,7 @@ function AppShell() {
               <button
                 type="button"
                 onClick={() => setAllowLocalVerify(true)}
-                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-bold hover:bg-amber-100 cursor-pointer"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-bold hover:border-emerald-500 cursor-pointer"
               >
                 ローカル検証モードで開く（実データ非接続）
               </button>
@@ -1156,6 +1179,15 @@ function AppShell() {
                       : d
                   )
                 );
+              }
+              if (decision === 'approved') {
+                pushJenniferNotice({
+                  kind: 'document_approved',
+                  source: '書類添付・承認',
+                  title: docItem.title,
+                  actor: docActorName,
+                  detail: reason || `発行元/宛先: ${docItem.issuerOrRecipient}`,
+                });
               }
             }}
             onHandOffToExpense={(docItem) => {
@@ -1548,7 +1580,6 @@ function AppShell() {
             }}
           />
         )}
-        {activeTab === 'drive' && <GoogleDrivePanel />}
         {activeTab === 'cloud' && (
           <CloudAccessPanel
             user={user}
@@ -1729,11 +1760,10 @@ function AppShell() {
                     setActiveTab(item.id);
                     setIsMobileMenuOpen(false);
                   }}
-                  className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer min-h-[48px] ${
-                    active ? 'text-slate-900' : 'text-slate-500'
+                  className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer min-h-[48px] rounded-lg border ${
+                    active ? 'text-slate-900 border-emerald-400' : 'text-slate-500 border-transparent'
                   }`}
                 >
-                  {active && <span className="absolute top-0 inset-x-3 h-0.5 bg-slate-900 rounded-b" />}
                   <div className="relative">
                     <Icon className={`w-5 h-5 ${active ? 'text-slate-900' : 'text-slate-500'}`} />
                     {typeof item.badge === 'number' && item.badge > 0 && (
@@ -1801,8 +1831,8 @@ function AppShell() {
                     }}
                     className={`min-h-[48px] px-3 py-2 rounded-xl border text-left flex items-center gap-2 text-xs font-bold cursor-pointer ${
                       active
-                        ? 'bg-slate-900 text-white border-slate-900'
-                        : 'bg-slate-50 text-slate-800 border-slate-200'
+                        ? 'bg-slate-900 text-white border-emerald-400'
+                        : 'bg-slate-50 text-slate-800 border-slate-200 hover:border-emerald-500'
                     }`}
                   >
                     <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-emerald-300' : 'text-indigo-600'}`} />

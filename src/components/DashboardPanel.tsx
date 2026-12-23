@@ -218,7 +218,7 @@ export const DashboardPanel: React.FC<DashboardPanelProps> = ({
             key={card.title}
             type="button"
             onClick={() => onNavigateTab(card.tab)}
-            className="text-left rounded-xl border border-slate-200 bg-white p-3 min-h-[44px] cursor-pointer hover:bg-slate-50"
+            className="text-left rounded-xl border border-slate-200 bg-white p-3 min-h-[44px] cursor-pointer hover:border-emerald-500 transition-colors"
           >
             <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
               {card.icon}
@@ -252,7 +252,7 @@ export const DashboardPanel: React.FC<DashboardPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigateTab(n.tab)}
-                    className="w-full text-left min-h-[40px] px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800 cursor-pointer hover:bg-slate-100"
+                    className="w-full text-left min-h-[40px] px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800 cursor-pointer hover:border-emerald-500 transition-colors"
                   >
                     {en ? n.labelEn : n.labelJa}
                   </button>
@@ -301,7 +301,7 @@ export const DashboardPanel: React.FC<DashboardPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigateTab(hit.tab)}
-                      className="w-full text-left min-h-[40px] px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100"
+                      className="w-full text-left min-h-[40px] px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:border-emerald-500 transition-colors"
                     >
                       <span className="text-[10px] font-bold text-emerald-600">{kindLabel[hit.kind]}</span>
                       <span className="block text-xs font-semibold text-slate-900 truncate">{hit.title}</span>
@@ -369,7 +369,7 @@ export const DashboardPanel: React.FC<DashboardPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigateTab(item.tab)}
-                    className="w-full text-left min-h-[40px] px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100"
+                    className="w-full text-left min-h-[40px] px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:border-emerald-500 transition-colors"
                   >
                     <span className="text-[10px] font-bold text-amber-600">
                       {item.stage === 'submitted' ? t('確認待ち', 'Awaiting check') : t('差戻し', 'Returned')}
@@ -402,7 +402,7 @@ export const DashboardPanel: React.FC<DashboardPanelProps> = ({
             <button
               type="button"
               onClick={downloadReportCsv}
-              className="inline-flex items-center gap-1 min-h-[40px] px-2.5 rounded-lg border border-slate-300 text-xs font-semibold cursor-pointer hover:bg-slate-50"
+              className="inline-flex items-center gap-1 min-h-[40px] px-2.5 rounded-lg border border-slate-300 text-xs font-semibold cursor-pointer hover:border-emerald-500"
             >
               <Download className="w-3.5 h-3.5" />
               {t('CSV（Excel互換）', 'CSV (Excel)')}
@@ -410,7 +410,7 @@ export const DashboardPanel: React.FC<DashboardPanelProps> = ({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1 min-h-[40px] px-2.5 rounded-lg border border-slate-300 text-xs font-semibold cursor-pointer hover:bg-slate-50"
+              className="inline-flex items-center gap-1 min-h-[40px] px-2.5 rounded-lg border border-slate-300 text-xs font-semibold cursor-pointer hover:border-emerald-500"
             >
               <Printer className="w-3.5 h-3.5" />
               {t('印刷・PDF', 'Print / PDF')}

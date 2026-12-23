@@ -443,7 +443,7 @@ export const OnboardingGuideSection: React.FC<OnboardingGuideSectionProps> = ({
                           ONBOARDING_CHAPTERS.length
                       )
                     }
-                    className="p-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                    className="p-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:border-emerald-500"
                     aria-label="前の章へ"
                   >
                     <SkipBack className="w-4 h-4" />
@@ -452,7 +452,7 @@ export const OnboardingGuideSection: React.FC<OnboardingGuideSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsPlaying((prev) => !prev)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:border-emerald-500"
                   >
                     {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                     {isPlaying ? '一時停止する' : '説明動画を再生する'}
@@ -463,7 +463,7 @@ export const OnboardingGuideSection: React.FC<OnboardingGuideSectionProps> = ({
                     onClick={() =>
                       handleSelectChapter((chapterIndex + 1) % ONBOARDING_CHAPTERS.length)
                     }
-                    className="p-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                    className="p-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:border-emerald-500"
                     aria-label="次の章へ"
                   >
                     <SkipForward className="w-4 h-4" />
@@ -473,7 +473,7 @@ export const OnboardingGuideSection: React.FC<OnboardingGuideSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateTab(chapter.targetTab)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold hover:bg-emerald-100"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold hover:border-emerald-500"
                 >
                   <span>{chapter.targetButtonLabel}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -496,11 +496,13 @@ export const OnboardingGuideSection: React.FC<OnboardingGuideSectionProps> = ({
                   <button
                     key={ch.id}
                     type="button"
+                    role="tab"
+                    aria-selected={active}
                     onClick={() => handleSelectChapter(idx)}
-                    className={`w-full text-left p-3 rounded-xl border transition-all ${
+                    className={`w-full text-left p-3 rounded-xl border transition-all cursor-pointer ${
                       active
-                        ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                        : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100'
+                        ? 'bg-slate-900 text-white border-emerald-400 shadow-xs'
+                        : 'bg-slate-50 text-slate-800 border-slate-200 hover:border-emerald-500'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -570,7 +572,7 @@ export const OnboardingGuideSection: React.FC<OnboardingGuideSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateTab(ch.targetTab)}
-                  className="w-full py-2 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-100 transition-colors"
+                  className="w-full py-2 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs font-semibold hover:border-emerald-500 transition-colors"
                 >
                   {ch.targetButtonLabel}
                 </button>

@@ -181,14 +181,16 @@ export const VideoStudioPanel: React.FC<VideoStudioPanelProps> = ({ onNavigateTa
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 bg-slate-800 p-1.5 rounded-xl border border-slate-700 shrink-0 self-start lg:self-auto">
+        <div className="flex items-center gap-1.5 bg-slate-800 p-1.5 rounded-xl border border-slate-700 shrink-0 self-start lg:self-auto" role="tablist">
           <button
             type="button"
+            role="tab"
+            aria-selected={subView === 'generator'}
             onClick={() => setSubView('generator')}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
               subView === 'generator'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'text-slate-300 hover:text-white'
+                ? 'bg-indigo-600 text-white border-emerald-400 shadow-xs'
+                : 'border-transparent text-slate-300 hover:text-white hover:border-emerald-500'
             }`}
           >
             <Clapperboard className="w-3.5 h-3.5" />
@@ -196,11 +198,13 @@ export const VideoStudioPanel: React.FC<VideoStudioPanelProps> = ({ onNavigateTa
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={subView === 'manual'}
             onClick={() => setSubView('manual')}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
               subView === 'manual'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'text-slate-300 hover:text-white'
+                ? 'bg-indigo-600 text-white border-emerald-400 shadow-xs'
+                : 'border-transparent text-slate-300 hover:text-white hover:border-emerald-500'
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
@@ -242,7 +246,7 @@ export const VideoStudioPanel: React.FC<VideoStudioPanelProps> = ({ onNavigateTa
                     key={preset.id}
                     type="button"
                     onClick={() => applyPreset(preset.id)}
-                    className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 transition-colors"
+                    className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 hover:border-emerald-500 hover:text-indigo-800 transition-colors"
                   >
                     {preset.label}
                   </button>
@@ -364,7 +368,7 @@ export const VideoStudioPanel: React.FC<VideoStudioPanelProps> = ({ onNavigateTa
                 type="button"
                 disabled={scriptLoading || videoLoading}
                 onClick={handleBuildStoryboard}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-semibold hover:border-emerald-500 disabled:opacity-50"
               >
                 {scriptLoading ? (
                   <Loader2 className="w-4 h-4 animate-spin text-indigo-600" />
@@ -377,7 +381,7 @@ export const VideoStudioPanel: React.FC<VideoStudioPanelProps> = ({ onNavigateTa
               <button
                 type="submit"
                 disabled={videoLoading || scriptLoading}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50 shadow-sm"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:border-emerald-500 disabled:opacity-50 shadow-sm"
               >
                 {videoLoading ? (
                   <>
@@ -439,7 +443,7 @@ export const VideoStudioPanel: React.FC<VideoStudioPanelProps> = ({ onNavigateTa
                     <a
                       href={videoResultUrl}
                       download={`assie-video-${Date.now()}.mp4`}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:border-emerald-500"
                     >
                       <Download className="w-3.5 h-3.5" />
                       MP4をダウンロード
@@ -498,7 +502,7 @@ export const VideoStudioPanel: React.FC<VideoStudioPanelProps> = ({ onNavigateTa
               <button
                 type="button"
                 onClick={() => setSubView('generator')}
-                className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 self-start sm:self-auto"
+                className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:border-emerald-500 self-start sm:self-auto"
               >
                 動画生成スタジオへ戻る
               </button>

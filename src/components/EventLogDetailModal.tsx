@@ -226,7 +226,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={tx("イベントログ詳細を閉じる")}
-            className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white shrink-0 cursor-pointer"
+            className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-lg bg-white/10 hover:border-emerald-500 text-white shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -268,7 +268,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
                   <button
                     type="button"
                     onClick={() => void handleCopyDocument()}
-                    className="min-h-[28px] px-2 rounded-md border border-indigo-200 bg-white hover:bg-indigo-50 text-[10px] font-bold text-indigo-900 inline-flex items-center gap-1 cursor-pointer"
+                    className="min-h-[28px] px-2 rounded-md border border-indigo-200 bg-white hover:border-emerald-500 text-[10px] font-bold text-indigo-900 inline-flex items-center gap-1 cursor-pointer"
                   >
                     {docCopied ? (
                       <>
@@ -285,7 +285,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsDocZoomed(true)}
-                    className="min-h-[28px] px-2 rounded-md bg-indigo-600 hover:bg-indigo-700 text-[10px] font-bold text-white inline-flex items-center gap-1 cursor-pointer"
+                    className="min-h-[28px] px-2 rounded-md bg-indigo-600 hover:border-emerald-500 text-[10px] font-bold text-white inline-flex items-center gap-1 cursor-pointer"
                   >
                     <ZoomIn className="w-3 h-3" />
                     {tx("拡大表示")}
@@ -294,7 +294,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
                     type="button"
                     onClick={() => setExpandedDoc((v) => !v)}
                     aria-label={expandedDoc ? tx("書類を折りたたむ") : tx("書類を展開する")}
-                    className="min-h-[28px] px-1.5 rounded-md border border-indigo-200 bg-white hover:bg-indigo-50 text-indigo-800 inline-flex items-center cursor-pointer"
+                    className="min-h-[28px] px-1.5 rounded-md border border-indigo-200 bg-white hover:border-emerald-500 text-indigo-800 inline-flex items-center cursor-pointer"
                   >
                     {expandedDoc ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                   </button>
@@ -353,7 +353,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsZoomed(true)}
-                    className="min-h-[28px] px-2 rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-[10px] font-bold text-slate-700 inline-flex items-center gap-1 cursor-pointer"
+                    className="min-h-[28px] px-2 rounded-md border border-slate-300 bg-white hover:border-emerald-500 text-[10px] font-bold text-slate-700 inline-flex items-center gap-1 cursor-pointer"
                   >
                     <ZoomIn className="w-3 h-3" />
 {tx("拡大表示")}
@@ -371,7 +371,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
                     type="button"
                     onClick={() => setIsZoomed(true)}
                     aria-label={`${activeImage.title || '関連画像'}を拡大表示`}
-                    className="w-full block bg-slate-100 hover:bg-slate-200/70 transition-colors cursor-zoom-in"
+                    className="w-full block bg-slate-100 hover:border-emerald-500 transition-colors cursor-zoom-in"
                   >
                     <img
                       src={activeImage.url}
@@ -561,7 +561,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
             <button
               type="button"
               onClick={() => setShowJson((prev) => !prev)}
-              className="w-full min-h-[40px] sm:min-h-[34px] px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700 flex items-center justify-between gap-2 cursor-pointer"
+              className="w-full min-h-[40px] sm:min-h-[34px] px-3 py-1.5 bg-slate-50 hover:border-emerald-500 text-[11px] font-bold text-slate-700 flex items-center justify-between gap-2 cursor-pointer"
             >
               <span>{showJson ? "記録データを閉じる" : "記録データを見る"}</span>
               {showJson ? (
@@ -577,7 +577,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
                     key={k}
                     type="button"
                     onClick={() => setExpandedCard(expandedCard === k ? null : k)}
-                    className="text-left border border-slate-200 rounded-lg p-1.5 hover:bg-slate-50 cursor-pointer"
+                    className="text-left border border-slate-200 rounded-lg p-1.5 hover:border-emerald-500 cursor-pointer"
                   >
                     <b className="text-slate-700">
                       {{id:'番号',source:'出どころ',occurredAt:'日時',eventType:'種類',status:'状態',actor:'担当',actorId:'担当番号',workspace:'場所',targetLabel:'対象',targetId:'対象番号',summary:'内容',beforeValue:'前',afterValue:'後',relatedIds:'関連',imagesCount:'画像数',metadata:'その他'}[k] || k}
@@ -597,7 +597,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
           <button
             type="button"
             onClick={() => void handleCopy()}
-            className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg border border-slate-300 bg-white hover:border-emerald-500 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
           >
             {copied ? (
               <>
@@ -614,7 +614,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] sm:min-h-[34px] px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+            className="min-h-[44px] sm:min-h-[34px] px-4 rounded-lg bg-slate-900 hover:border-emerald-500 text-white text-xs font-bold cursor-pointer"
           >
 {tx("閉じる")}
 </button>
@@ -645,7 +645,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
                 type="button"
                 onClick={() => setIsZoomed(false)}
                 aria-label={tx("拡大表示を閉じる")}
-                className="min-w-[44px] min-h-[40px] px-3 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                className="min-w-[44px] min-h-[40px] px-3 rounded-lg bg-white/15 hover:border-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
               >
                 <X className="w-4 h-4" />
                 <span>{tx("拡大を閉じる")}</span>
@@ -697,7 +697,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
               <button
                 type="button"
                 onClick={() => setIsDocZoomed(false)}
-                className="min-h-[36px] px-3 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                className="min-h-[36px] px-3 rounded-lg bg-white/15 hover:border-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
               >
                 <X className="w-4 h-4" />
                 <span>{tx("閉じる")}</span>
@@ -726,7 +726,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
               <button
                 type="button"
                 onClick={() => void handleCopyDocument()}
-                className="min-h-[36px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[36px] px-3 rounded-lg border border-slate-300 bg-white hover:border-emerald-500 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 {docCopied ? (
                   <>
@@ -743,7 +743,7 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
               <button
                 type="button"
                 onClick={() => setIsDocZoomed(false)}
-                className="min-h-[36px] px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+                className="min-h-[36px] px-4 rounded-lg bg-slate-900 hover:border-emerald-500 text-white text-xs font-bold cursor-pointer"
               >
                 {tx("閉じる")}
               </button>

@@ -307,7 +307,7 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
           <button
             type="button"
             onClick={handleGenerate}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:border-emerald-500"
           >
             <FileBarChart2 className="h-3.5 w-3.5" />
 {tx("実績報告書を自動生成")}
@@ -365,7 +365,7 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
                   type="button"
                   onClick={handleSave}
                   disabled={busy}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:border-emerald-500 disabled:opacity-50"
                 >
                   <Save className="h-3.5 w-3.5" />
                   {isSavedRecord ? '変更を保存' : '報告書を保存'}
@@ -374,7 +374,7 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-500"
               >
                 <Printer className="h-3.5 w-3.5" />
 {tx("印刷 / PDF保存")}
@@ -382,7 +382,7 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-500"
               >
                 <Download className="h-3.5 w-3.5" />
 {tx("CSV出力")}
@@ -579,7 +579,7 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => handleOpenSaved(rep)}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-emerald-500"
                   >
 {tx("表示・印刷")}
 </button>
@@ -587,7 +587,7 @@ export const ExpenseReportPanel: React.FC<ExpenseReportPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => onDeleteReport(rep.id, rep.title)}
-                      className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                      className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:border-emerald-500"
                       aria-label={tx("報告書削除")}
                     >
                       <Trash2 className="h-3.5 w-3.5" />

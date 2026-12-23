@@ -186,15 +186,27 @@ input[type="range"].ledger-slider:focus-visible {
   .border-amber-200, .border-amber-300 { border-color: #92400e; }
   .border-indigo-200, .border-indigo-300 { border-color: #3730a3; }
 
-  /* Hover surfaces. */
-  .hover\:bg-slate-50:hover, .hover\:bg-slate-100:hover { background-color: #1f1f1f; }
-  .hover\:bg-slate-200:hover { background-color: #2a2a2a; }
-  .hover\:bg-slate-700:hover, .hover\:bg-slate-800:hover { background-color: #333333; }
-  .hover\:bg-rose-50:hover, .hover\:bg-rose-100:hover { background-color: #450a18; }
-  .hover\:bg-amber-50:hover, .hover\:bg-amber-100:hover { background-color: #45300a; }
-  .hover\:bg-indigo-50:hover, .hover\:bg-indigo-100:hover { background-color: #241d55; }
+  /* Selected tabs: always show crisp green border/outline. */
+  [role="tab"][aria-selected="true"],
+  [aria-current="page"] {
+    border-color: #4ade80 !important;
+    outline: 1.5px solid #4ade80 !important;
+    outline-offset: -1.5px;
+  }
+
+  /* Hover surfaces: enforce crisp green border/outline only across ALL pages & tabs, preserving resting backgrounds. */
+  tbody tr:hover,
+  [role="tab"]:hover,
+  button:not(:disabled):hover,
+  [role="button"]:not([aria-disabled="true"]):hover,
+  summary:hover,
+  a[class*="hover:border-emerald-"]:hover,
+  [class*="hover:border-emerald-"]:hover {
+    border-color: #4ade80 !important;
+    outline: 1.5px solid #4ade80 !important;
+    outline-offset: -1.5px;
+  }
   .bg-amber-200, .bg-amber-300 { background-color: #45300a; }
-  .hover\:bg-amber-200:hover, .hover\:bg-amber-300:hover { background-color: #57400d; }
   .focus\:bg-white:focus { background-color: #171717; }
 
   /* Inputs, selects, textareas. */
@@ -292,74 +304,3 @@ img, video, canvas, svg { max-width: 100%; }
     scroll-behavior: auto !important;
   }
 }
-
-/* Official Sign in with Google button styling (GoogleDrivePanel) */
-.gsi-material-button {
-  -moz-user-select: none;
-  -webkit-user-select: none;
-  -ms-user-select: none;
-  -webkit-appearance: none;
-  background-color: #ffffff;
-  background-image: none;
-  border: 1px solid #747775;
-  border-radius: 20px;
-  box-sizing: border-box;
-  color: #1f1f1f;
-  cursor: pointer;
-  font-family: 'Roboto', arial, sans-serif;
-  font-size: 14px;
-  height: 40px;
-  letter-spacing: 0.25px;
-  outline: none;
-  overflow: hidden;
-  padding: 0 16px;
-  position: relative;
-  text-align: center;
-  vertical-align: middle;
-  white-space: nowrap;
-  width: auto;
-  max-width: 400px;
-  min-width: min-content;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.gsi-material-button .gsi-material-button-icon {
-  height: 20px;
-  margin-right: 12px;
-  min-width: 20px;
-  width: 20px;
-}
-.gsi-material-button .gsi-material-button-content-wrapper {
-  display: flex;
-  align-items: center;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  height: 100%;
-  justify-content: space-between;
-  position: relative;
-  width: 100%;
-}
-.gsi-material-button .gsi-material-button-contents {
-  flex-grow: 1;
-  font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  vertical-align: top;
-}
-.gsi-material-button .gsi-material-button-state {
-  bottom: 0;
-  left: 0;
-  opacity: 0;
-  position: absolute;
-  right: 0;
-  top: 0;
-}
-.gsi-material-button:not(:disabled):hover {
-  box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
-}
-.gsi-material-button:not(:disabled):hover .gsi-material-button-state {
-  background-color: #303030;
-  opacity: 0.08;
-}
-

@@ -143,13 +143,13 @@ export const LegalSupportModal: React.FC<LegalSupportModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="閉じる"
-            className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white shrink-0 cursor-pointer"
+            className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded-lg bg-white/10 hover:border-emerald-500 text-white shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5 sm:w-4 sm:h-4" />
           </button>
         </div>
 
-        <div className="flex items-center gap-1 px-3 pt-2 border-b border-slate-200 bg-slate-50 overflow-x-auto no-scrollbar shrink-0">
+        <div className="flex items-center gap-1 px-3 pt-2 pb-1.5 border-b border-slate-200 bg-slate-50 overflow-x-auto no-scrollbar shrink-0" role="tablist">
           {[
             { id: 'terms', label: '社内利用規程' },
             { id: 'privacy', label: 'プライバシー' },
@@ -158,11 +158,13 @@ export const LegalSupportModal: React.FC<LegalSupportModalProps> = ({
             <button
               key={item.id}
               type="button"
+              role="tab"
+              aria-selected={tab === item.id}
               onClick={() => setTab(item.id as LegalTab)}
-              className={`min-h-[42px] sm:min-h-[34px] px-3 text-xs font-bold border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
+              className={`min-h-[42px] sm:min-h-[34px] px-3 rounded-lg border text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                 tab === item.id
-                  ? 'border-slate-900 text-slate-900 bg-white rounded-t-lg'
-                  : 'border-transparent text-slate-600 hover:text-slate-900'
+                  ? 'border-emerald-400 text-slate-900 bg-white'
+                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-emerald-500'
               }`}
             >
               {item.label}
@@ -341,7 +343,7 @@ export const LegalSupportModal: React.FC<LegalSupportModalProps> = ({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:border-emerald-500 disabled:opacity-50"
                     >
                       <Send className="w-3.5 h-3.5" />
                       {submitting ? '送信中...' : '社内問い合わせを送信'}
@@ -354,7 +356,7 @@ export const LegalSupportModal: React.FC<LegalSupportModalProps> = ({
                           onClose();
                           onOpenAuth();
                         }}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:border-emerald-500"
                       >
                         <LogIn className="w-3.5 h-3.5" />
                         ログインして受付番号を記録
@@ -364,7 +366,7 @@ export const LegalSupportModal: React.FC<LegalSupportModalProps> = ({
 
                   <a
                     href={buildSupportMailtoHref(category, subject, message)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:border-emerald-500"
                   >
                     <Mail className="w-3.5 h-3.5 text-indigo-600" />
                     メールソフトで作成
@@ -373,7 +375,7 @@ export const LegalSupportModal: React.FC<LegalSupportModalProps> = ({
                   <button
                     type="button"
                     onClick={handleCopySupport}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:border-emerald-500"
                   >
                     {copiedMail ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                     {copiedMail ? 'コピー完了' : '件名・本文コピー'}
@@ -431,7 +433,7 @@ export const LegalSupportModal: React.FC<LegalSupportModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+            className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:border-emerald-500"
           >
             閉じる
           </button>

@@ -332,7 +332,7 @@ export const MoneyUsePanel: React.FC<MoneyUsePanelProps> = ({ workspaceId }) => 
           <button
             type="button"
             onClick={handleSubmit}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:border-emerald-500"
           >
             <Plus className="h-3.5 w-3.5" />
             {editingId ? '修正を保存' : '記録する'}
@@ -341,7 +341,7 @@ export const MoneyUsePanel: React.FC<MoneyUsePanelProps> = ({ workspaceId }) => 
             <button
               type="button"
               onClick={resetForm}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:border-emerald-500"
             >
               <X className="h-3.5 w-3.5" />
 {tx("修正をやめる")}
@@ -386,7 +386,7 @@ export const MoneyUsePanel: React.FC<MoneyUsePanelProps> = ({ workspaceId }) => 
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-emerald-500"
             >
               <Download className="h-3.5 w-3.5" />
 {tx("CSV出力")}
@@ -435,7 +435,7 @@ export const MoneyUsePanel: React.FC<MoneyUsePanelProps> = ({ workspaceId }) => 
                       <button
                         type="button"
                         onClick={() => handleEdit(entry)}
-                        className="mr-1 inline-flex items-center gap-1 rounded-md border border-slate-300 px-2 py-1 font-bold text-slate-700 hover:bg-slate-50"
+                        className="mr-1 inline-flex items-center gap-1 rounded-md border border-slate-300 px-2 py-1 font-bold text-slate-700 hover:border-emerald-500"
                       >
                         <Pencil className="h-3 w-3" />
 {tx("修正")}
@@ -443,7 +443,7 @@ export const MoneyUsePanel: React.FC<MoneyUsePanelProps> = ({ workspaceId }) => 
                       <button
                         type="button"
                         onClick={() => handleDelete(entry)}
-                        className="inline-flex items-center gap-1 rounded-md border border-rose-300 px-2 py-1 font-bold text-rose-700 hover:bg-rose-50"
+                        className="inline-flex items-center gap-1 rounded-md border border-rose-300 px-2 py-1 font-bold text-rose-700 hover:border-emerald-500"
                       >
                         <Trash2 className="h-3 w-3" />
                         {confirmDeleteId === entry.id ? '本当に削除' : '削除'}

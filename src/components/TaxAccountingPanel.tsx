@@ -286,7 +286,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
           <button
             type="button"
             onClick={handleAutoSyncJournals}
-            className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg bg-slate-900 hover:border-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <Calculator className="w-4 h-4 text-emerald-400" />
 {tx("承認書類から仕訳自動生成")}
@@ -313,8 +313,8 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
             role="tab"
             aria-selected={activeSubTab === 'journal'}
             onClick={() => setActiveSubTab('journal')}
-            className={`min-h-[38px] px-3 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
-              activeSubTab === 'journal' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            className={`min-h-[38px] px-3 rounded-lg border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+              activeSubTab === 'journal' ? 'bg-slate-900 text-white border-emerald-400' : 'bg-slate-100 text-slate-700 border-transparent hover:border-emerald-500'
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
@@ -325,8 +325,8 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
             role="tab"
             aria-selected={activeSubTab === 'trial_balance'}
             onClick={() => setActiveSubTab('trial_balance')}
-            className={`min-h-[38px] px-3 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
-              activeSubTab === 'trial_balance' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            className={`min-h-[38px] px-3 rounded-lg border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+              activeSubTab === 'trial_balance' ? 'bg-slate-900 text-white border-emerald-400' : 'bg-slate-100 text-slate-700 border-transparent hover:border-emerald-500'
             }`}
           >
             <TrendingUp className="w-3.5 h-3.5" />
@@ -337,8 +337,8 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
             role="tab"
             aria-selected={activeSubTab === 'tax'}
             onClick={() => setActiveSubTab('tax')}
-            className={`min-h-[38px] px-3 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
-              activeSubTab === 'tax' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            className={`min-h-[38px] px-3 rounded-lg border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+              activeSubTab === 'tax' ? 'bg-slate-900 text-white border-emerald-400' : 'bg-slate-100 text-slate-700 border-transparent hover:border-emerald-500'
             }`}
           >
             <Receipt className="w-3.5 h-3.5" />
@@ -349,8 +349,8 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
             role="tab"
             aria-selected={activeSubTab === 'factoring'}
             onClick={() => setActiveSubTab('factoring')}
-            className={`min-h-[38px] px-3 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
-              activeSubTab === 'factoring' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            className={`min-h-[38px] px-3 rounded-lg border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+              activeSubTab === 'factoring' ? 'bg-slate-900 text-white border-emerald-400' : 'bg-slate-100 text-slate-700 border-transparent hover:border-emerald-500'
             }`}
           >
             <CreditCard className="w-3.5 h-3.5 text-indigo-400" />
@@ -390,7 +390,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
               <button
                 type="button"
                 onClick={() => setIsEntryModalOpen(true)}
-                className="min-h-[36px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 flex items-center gap-1 cursor-pointer"
+                className="min-h-[36px] px-3 rounded-lg border border-slate-300 bg-white hover:border-emerald-500 text-xs font-semibold text-slate-800 flex items-center gap-1 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{tx("手動仕訳入力")}</span>
@@ -398,7 +398,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
               <button
                 type="button"
                 onClick={handleDownloadJournalCsv}
-                className="min-h-[36px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 flex items-center gap-1 cursor-pointer"
+                className="min-h-[36px] px-3 rounded-lg border border-slate-300 bg-white hover:border-emerald-500 text-xs font-semibold text-slate-800 flex items-center gap-1 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>{tx("仕訳CSV出力")}</span>
@@ -427,7 +427,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {filteredEntries.map((e) => (
-                      <tr key={e.id} className="hover:bg-slate-50/80">
+                      <tr key={e.id} className="border border-transparent hover:border-emerald-500">
                         <td className="py-2 px-3 font-mono text-slate-700 whitespace-nowrap">{e.entryDate}</td>
                         <td className="py-2 px-3">
                           <span className="font-semibold text-slate-900">{e.debitAccount}</span>
@@ -535,7 +535,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-mono">
                   {trialBalance.rows.map((r) => (
-                    <tr key={r.accountCode} className="hover:bg-slate-50">
+                    <tr key={r.accountCode} className="border border-transparent hover:border-emerald-500">
                       <td className="py-2 px-3 text-slate-500">{r.accountCode}</td>
                       <td className="py-2 px-3 font-bold font-sans text-slate-900">{r.accountName}</td>
                       <td className="py-2 px-3 font-sans text-slate-600 text-[11px]">{r.category}</td>
@@ -658,7 +658,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                 href="https://paytner.co.jp/factoring"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[36px] px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+                className="min-h-[36px] px-3.5 rounded-lg bg-indigo-600 hover:border-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
               >
                 <span>{tx("外部サービス公式WEBを確認")}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -732,7 +732,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
               <button
                 type="button"
                 onClick={handleDownloadFactoringCsv}
-                className="min-h-[32px] px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-50 inline-flex items-center gap-1 cursor-pointer"
+                className="min-h-[32px] px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold hover:border-emerald-500 inline-flex items-center gap-1 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>{tx("申請用CSV出力")}</span>
@@ -759,7 +759,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {factoringCandidates.map((c) => (
-                      <tr key={c.doc.id} className="hover:bg-slate-50">
+                      <tr key={c.doc.id} className="border border-transparent hover:border-emerald-500">
                         <td className="py-2 px-3 font-bold text-slate-900">{c.doc.issuerOrRecipient}</td>
                         <td className="py-2 px-3 text-slate-700">{c.doc.title}</td>
                         <td className="py-2 px-3 text-right font-mono font-bold text-slate-900">
@@ -789,7 +789,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                             <button
                               type="button"
                               onClick={() => void handleCreateFactoringRecord(c.doc)}
-                              className="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold cursor-pointer"
+                              className="px-2.5 py-1 rounded bg-slate-900 hover:border-emerald-500 text-white text-[11px] font-bold cursor-pointer"
                             >
 {tx("申請準備へ")}
 </button>
@@ -823,7 +823,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {factoringRecords.map((r) => (
-                      <tr key={r.id} className="hover:bg-slate-50">
+                      <tr key={r.id} className="border border-transparent hover:border-emerald-500">
                         <td className="py-2 px-3 font-bold text-slate-900">{r.clientName}</td>
                         <td className="py-2 px-3 text-right font-mono">¥{r.invoiceAmount.toLocaleString()}</td>
                         <td className="py-2 px-3 text-right font-mono text-rose-700">¥{r.estimatedFeeAmount.toLocaleString()}</td>
@@ -848,7 +848,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
                             <button
                               type="button"
                               onClick={() => void handleMarkFactoringDeposited(r)}
-                              className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer"
+                              className="px-2.5 py-1 rounded bg-emerald-600 hover:border-emerald-500 text-white text-[11px] font-bold cursor-pointer"
                             >
 {tx("入金済・仕訳消込")}
 </button>
@@ -991,7 +991,7 @@ export const TaxAccountingPanel: React.FC<TaxAccountingPanelProps> = ({
 </button>
               <button
                 type="submit"
-                className="min-h-[36px] px-4 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer hover:bg-slate-800"
+                className="min-h-[36px] px-4 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer hover:border-emerald-500"
               >
 {tx("仕訳を保存")}
 </button>

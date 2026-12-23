@@ -344,7 +344,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
           <button
             type="button"
             onClick={() => setIsCorrectionModalOpen(true)}
-            className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg border border-slate-300 bg-white hover:border-emerald-500 text-slate-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <RotateCcw className="w-3.5 h-3.5 text-indigo-600" />
             <span>{tx("打刻修正を申請")}</span>
@@ -364,12 +364,14 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
       </div>
 
       {/* Navigation Subtabs */}
-      <div className="flex items-center gap-1 border-b border-slate-200 pb-2 overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-1 border-b border-slate-200 pb-2 overflow-x-auto no-scrollbar" role="tablist">
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'punch'}
           onClick={() => setActiveTab('punch')}
-          className={`min-h-[38px] px-3.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
-            activeTab === 'punch' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          className={`min-h-[38px] px-3.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+            activeTab === 'punch' ? 'bg-slate-900 text-white border-emerald-400' : 'bg-slate-100 text-slate-700 border-transparent hover:border-emerald-500'
           }`}
         >
           <Clock className="w-3.5 h-3.5" />
@@ -377,9 +379,11 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'timesheet'}
           onClick={() => setActiveTab('timesheet')}
-          className={`min-h-[38px] px-3.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
-            activeTab === 'timesheet' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          className={`min-h-[38px] px-3.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+            activeTab === 'timesheet' ? 'bg-slate-900 text-white border-emerald-400' : 'bg-slate-100 text-slate-700 border-transparent hover:border-emerald-500'
           }`}
         >
           <Calendar className="w-3.5 h-3.5" />
@@ -387,9 +391,11 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'corrections'}
           onClick={() => setActiveTab('corrections')}
-          className={`min-h-[38px] px-3.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
-            activeTab === 'corrections' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          className={`min-h-[38px] px-3.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+            activeTab === 'corrections' ? 'bg-slate-900 text-white border-emerald-400' : 'bg-slate-100 text-slate-700 border-transparent hover:border-emerald-500'
           }`}
         >
           <RotateCcw className="w-3.5 h-3.5" />
@@ -398,9 +404,11 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
         {isManagerOrAdmin && (
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'team'}
             onClick={() => setActiveTab('team')}
-            className={`min-h-[38px] px-3.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
-              activeTab === 'team' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            className={`min-h-[38px] px-3.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+              activeTab === 'team' ? 'bg-slate-900 text-white border-emerald-400' : 'bg-slate-100 text-slate-700 border-transparent hover:border-emerald-500'
             }`}
           >
             <Users className="w-3.5 h-3.5" />
@@ -439,7 +447,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                 type="button"
                 onClick={() => void handleExecutePunch('clock_in')}
                 disabled={punchBusy || !currentStatus.canClockIn}
-                className="min-h-[80px] sm:min-h-[96px] p-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-30 disabled:pointer-events-none text-white font-bold flex flex-col items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
+                className="min-h-[80px] sm:min-h-[96px] p-4 rounded-2xl bg-emerald-600 hover:border-emerald-500 disabled:opacity-30 disabled:pointer-events-none text-white font-bold flex flex-col items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
               >
                 <LogIn className="w-6 h-6 sm:w-8 sm:h-8" />
                 <span className="text-sm sm:text-base">{tx("出勤")}</span>
@@ -449,7 +457,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                 type="button"
                 onClick={() => void handleExecutePunch('clock_out')}
                 disabled={punchBusy || !currentStatus.canClockOut}
-                className="min-h-[80px] sm:min-h-[96px] p-4 rounded-2xl bg-rose-600 hover:bg-rose-500 disabled:opacity-30 disabled:pointer-events-none text-white font-bold flex flex-col items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
+                className="min-h-[80px] sm:min-h-[96px] p-4 rounded-2xl bg-rose-600 hover:border-emerald-500 disabled:opacity-30 disabled:pointer-events-none text-white font-bold flex flex-col items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
               >
                 <LogOut className="w-6 h-6 sm:w-8 sm:h-8" />
                 <span className="text-sm sm:text-base">{tx("退勤")}</span>
@@ -459,7 +467,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                 type="button"
                 onClick={() => void handleExecutePunch('break_start')}
                 disabled={punchBusy || !currentStatus.canStartBreak}
-                className="min-h-[64px] sm:min-h-[76px] p-3 rounded-2xl bg-amber-500 hover:bg-amber-400 disabled:opacity-30 disabled:pointer-events-none text-white font-bold flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer"
+                className="min-h-[64px] sm:min-h-[76px] p-3 rounded-2xl bg-amber-500 hover:border-emerald-500 disabled:opacity-30 disabled:pointer-events-none text-white font-bold flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer"
               >
                 <Coffee className="w-5 h-5 sm:w-6 sm:h-6" />
                 <span className="text-xs sm:text-sm">{tx("休憩開始")}</span>
@@ -469,7 +477,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                 type="button"
                 onClick={() => void handleExecutePunch('break_end')}
                 disabled={punchBusy || !currentStatus.canEndBreak}
-                className="min-h-[64px] sm:min-h-[76px] p-3 rounded-2xl bg-sky-600 hover:bg-sky-500 disabled:opacity-30 disabled:pointer-events-none text-white font-bold flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer"
+                className="min-h-[64px] sm:min-h-[76px] p-3 rounded-2xl bg-sky-600 hover:border-emerald-500 disabled:opacity-30 disabled:pointer-events-none text-white font-bold flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer"
               >
                 <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6" />
                 <span className="text-xs sm:text-sm">{tx("休憩終了")}</span>
@@ -575,7 +583,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
             <button
               type="button"
               onClick={handleDownloadTimesheet}
-              className="min-h-[34px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold flex items-center gap-1.5 self-end sm:self-auto cursor-pointer"
+              className="min-h-[34px] px-3 rounded-lg border border-slate-300 bg-white hover:border-emerald-500 text-slate-800 text-xs font-semibold flex items-center gap-1.5 self-end sm:self-auto cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>{tx("勤務表CSV出力")}</span>
@@ -632,7 +640,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                     </tr>
                   ) : (
                     myMonthlySummary.days.map((d) => (
-                      <tr key={d.date} className="hover:bg-slate-50">
+                      <tr key={d.date} className="border border-transparent hover:border-emerald-500 transition-all">
                         <td className="py-2 px-3 font-bold text-slate-900">{d.date}</td>
                         <td className="py-2 px-3 text-slate-700">{formatPunchTimeJst(d.clockInTime)}</td>
                         <td className="py-2 px-3 text-slate-700">{formatPunchTimeJst(d.clockOutTime)}</td>
@@ -674,7 +682,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
               <button
                 type="button"
                 onClick={() => setIsCorrectionModalOpen(true)}
-                className="min-h-[32px] px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+                className="min-h-[32px] px-2.5 rounded-lg bg-slate-900 hover:border-emerald-500 text-white text-xs font-bold cursor-pointer"
               >
                 {tx("新規修正申請")}
               </button>
@@ -702,7 +710,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                       const check = checkAttendanceCorrectionPermissions(req, actorUid, isManagerOrAdmin, isGlobalAdmin);
                       const selfRecorded = isSoloAdminSelfRecorded(req);
                       return (
-                        <tr key={req.id} className="hover:bg-slate-50">
+                        <tr key={req.id} className="border border-transparent hover:border-emerald-500 transition-all">
                           <td className="py-2 px-3 font-bold text-slate-900">{req.userName}</td>
                           <td className="py-2 px-3 font-mono">{req.targetDate}</td>
                           <td className="py-2 px-3 font-mono">
@@ -756,7 +764,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                                     setDecisionReason('');
                                     setDecisionError(null);
                                   }}
-                                  className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
+                                  className="px-2 py-1 rounded bg-emerald-600 hover:border-emerald-500 text-white text-[10px] font-bold cursor-pointer"
                                 >
                                   {tx("承認")}
                                 </button>
@@ -769,7 +777,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                                     setDecisionReason('');
                                     setDecisionError(null);
                                   }}
-                                  className="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold cursor-pointer"
+                                  className="px-2 py-1 rounded bg-rose-600 hover:border-emerald-500 text-white text-[10px] font-bold cursor-pointer"
                                 >
                                   {tx("却下")}
                                 </button>
@@ -785,7 +793,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                                     setDecisionReason('');
                                     setDecisionError(null);
                                   }}
-                                  className="px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold whitespace-nowrap cursor-pointer"
+                                  className="px-2 py-1 rounded bg-indigo-600 hover:border-emerald-500 text-white text-[10px] font-bold whitespace-nowrap cursor-pointer"
                                 >
                                   {tx("本人記録")}
                                 </button>
@@ -798,7 +806,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                                     setDecisionReason('');
                                     setDecisionError(null);
                                   }}
-                                  className="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold whitespace-nowrap cursor-pointer"
+                                  className="px-2 py-1 rounded bg-rose-600 hover:border-emerald-500 text-white text-[10px] font-bold whitespace-nowrap cursor-pointer"
                                 >
                                   {tx("却下")}
                                 </button>
@@ -1005,10 +1013,10 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                 disabled={decisionBusy}
                 className={`min-h-[34px] px-4 rounded-lg text-white font-bold cursor-pointer disabled:opacity-50 ${
                   decisionIsSelfRecord && decisionAction === 'approved'
-                    ? 'bg-indigo-600 hover:bg-indigo-500'
+                    ? 'bg-indigo-600 hover:border-emerald-500'
                     : decisionAction === 'approved'
-                      ? 'bg-emerald-600 hover:bg-emerald-500'
-                      : 'bg-rose-600 hover:bg-rose-500'
+                      ? 'bg-emerald-600 hover:border-emerald-500'
+                      : 'bg-rose-600 hover:border-emerald-500'
                 }`}
               >
                 {decisionIsSelfRecord && decisionAction === 'approved'

@@ -119,7 +119,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             type="button"
             onClick={onClose}
             aria-label={tx("認証モーダルを閉じる")}
-            className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors shrink-0"
+            className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-lg bg-white/10 hover:border-emerald-500 text-white transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -130,7 +130,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             type="button"
             disabled={loading}
             onClick={handleGoogleLogin}
-            className="w-full min-h-[44px] flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 text-sm font-semibold transition-colors disabled:opacity-50"
+            className="w-full min-h-[44px] flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:border-emerald-500 text-slate-900 text-sm font-semibold transition-colors disabled:opacity-50"
           >
             <LogIn className="w-4 h-4 text-indigo-600" />
 {tx("Googleアカウントでログイン")}
@@ -144,27 +144,31 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             <div className="w-full h-px bg-slate-200" />
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl" role="tablist">
             <button
               type="button"
+              role="tab"
+              aria-selected={mode === 'login'}
               onClick={() => {
                 setMode('login');
                 setError(null);
               }}
-              className={`flex-1 min-h-[40px] sm:min-h-[34px] py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                mode === 'login' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              className={`flex-1 min-h-[40px] sm:min-h-[34px] py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+                mode === 'login' ? 'bg-white text-slate-900 border-emerald-400 shadow-xs' : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-emerald-500'
               }`}
             >
 {tx("ログイン")}
 </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={mode === 'signup'}
               onClick={() => {
                 setMode('signup');
                 setError(null);
               }}
-              className={`flex-1 min-h-[40px] sm:min-h-[34px] py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                mode === 'signup' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              className={`flex-1 min-h-[40px] sm:min-h-[34px] py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+                mode === 'signup' ? 'bg-white text-slate-900 border-emerald-400 shadow-xs' : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-emerald-500'
               }`}
             >
 {tx("新規登録")}
@@ -245,7 +249,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full min-h-[44px] py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition-colors disabled:opacity-50"
+              className="w-full min-h-[44px] py-2.5 rounded-xl bg-slate-900 hover:border-emerald-500 text-white text-sm font-semibold transition-colors disabled:opacity-50"
             >
               {loading ? '処理中...' : mode === 'login' ? 'メールでログイン' : 'アカウントを作成'}
             </button>

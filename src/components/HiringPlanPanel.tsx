@@ -172,7 +172,7 @@ export const HiringPlanPanel: React.FC<HiringPlanPanelProps> = ({
         <div className="sm:col-span-1">
           <button
             type="submit"
-            className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-slate-900 hover:border-emerald-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             <span>Add</span>
@@ -197,7 +197,7 @@ export const HiringPlanPanel: React.FC<HiringPlanPanelProps> = ({
           <button
             type="button"
             onClick={() => document.getElementById('hire-role-input')?.focus()}
-            className="mt-3 px-4 py-2 text-xs font-medium text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+            className="mt-3 px-4 py-2 text-xs font-medium text-slate-900 bg-slate-100 hover:border-emerald-500 rounded-lg transition-colors cursor-pointer"
           >
             Add First Planned Hire
           </button>
@@ -222,7 +222,7 @@ export const HiringPlanPanel: React.FC<HiringPlanPanelProps> = ({
                 return (
                   <tr
                     key={hire.id}
-                    className={`transition-colors hover:bg-slate-50 ${
+                    className={`border border-transparent transition-colors hover:border-emerald-500 ${
                       !hire.enabled ? 'opacity-55' : ''
                     }`}
                   >
@@ -269,7 +269,7 @@ export const HiringPlanPanel: React.FC<HiringPlanPanelProps> = ({
                         type="button"
                         onClick={() => onRemoveHire(hire.id)}
                         aria-label={`Delete ${hire.role}`}
-                        className="p-1.5 text-slate-400 hover:text-red-600 rounded-md hover:bg-red-50 transition-colors cursor-pointer"
+                        className="p-1.5 text-slate-400 hover:text-red-600 rounded-md hover:border-emerald-500 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>

@@ -109,10 +109,10 @@ export const ReorderableTabBar: React.FC<ReorderableTabBarProps> = ({
             onClick={onTogglePin}
             aria-pressed={isPinned}
             aria-label={tx(isPinned ? 'タブ固定を解除（並び替え可能にする）' : 'タブバーを画面上部に固定')}
-            className={`min-h-[36px] sm:min-h-[32px] px-2.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-indigo-500 shrink-0 ${
+            className={`min-h-[36px] sm:min-h-[32px] px-2.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-emerald-500 shrink-0 ${
               isPinned
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'
+                ? 'bg-indigo-600 text-white shadow-xs border border-transparent hover:border-emerald-400'
+                : 'bg-white border border-slate-300 text-slate-700 hover:border-emerald-400'
             }`}
           >
             {isPinned ? (
@@ -210,12 +210,12 @@ export const ReorderableTabBar: React.FC<ReorderableTabBarProps> = ({
                       onTabSelect(tab.id);
                     }
                   }}
-                  className={`min-h-[36px] sm:min-h-[32px] flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer select-none ${
+                  className={`min-h-[36px] sm:min-h-[32px] flex items-center gap-1.5 px-2.5 rounded-lg border text-xs font-bold transition-all whitespace-nowrap cursor-pointer select-none ${
                     !isPinned ? 'cursor-grab active:cursor-grabbing' : ''
                   } ${
                     active
-                      ? 'bg-slate-900 text-white shadow-xs'
-                      : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/70'
+                      ? 'bg-slate-900 border-emerald-400 text-white shadow-xs hover:border-emerald-400'
+                      : 'border-transparent text-slate-700 hover:text-slate-900 hover:border-emerald-500'
                   }`}
                 >
                   {!isPinned && (
@@ -245,7 +245,7 @@ export const ReorderableTabBar: React.FC<ReorderableTabBarProps> = ({
             onClick={onResetOrder}
             title={tx('タブを初期の並び順に戻す')}
             aria-label={tx('初期の並び順に戻す')}
-            className="min-h-[32px] px-2 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 flex items-center gap-1 shrink-0 cursor-pointer"
+            className="min-h-[32px] px-2 rounded-lg border border-transparent text-[11px] font-semibold text-slate-500 hover:text-slate-800 hover:border-emerald-500 flex items-center gap-1 shrink-0 cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
             <span className="hidden sm:inline">{tx('初期順に戻す')}</span>

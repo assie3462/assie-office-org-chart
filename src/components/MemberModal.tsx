@@ -207,7 +207,7 @@ export const MemberModal: React.FC<MemberModalProps> = ({
             <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-full bg-black/10 hover:bg-black/20 text-white transition-colors"
+            className="p-2 rounded-full bg-black/10 hover:border-emerald-500 text-white transition-colors"
             aria-label="モーダルを閉じる"
           >
             <X className="w-5 h-5" />
@@ -272,7 +272,7 @@ export const MemberModal: React.FC<MemberModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsEditing(true)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 font-medium text-xs hover:bg-slate-100 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 font-medium text-xs hover:border-emerald-500 transition-colors"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       メンバー編集
@@ -282,7 +282,7 @@ export const MemberModal: React.FC<MemberModalProps> = ({
                         type="button"
                         disabled={saving}
                         onClick={handleDelete}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 font-medium text-xs hover:bg-rose-100 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 font-medium text-xs hover:border-emerald-500 transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         削除
@@ -299,7 +299,7 @@ export const MemberModal: React.FC<MemberModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-medium text-sm hover:bg-slate-800 transition-colors shadow-sm"
+                className="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-medium text-sm hover:border-emerald-500 transition-colors shadow-sm"
               >
                 詳細を閉じる
               </button>
@@ -485,14 +485,14 @@ export const MemberModal: React.FC<MemberModalProps> = ({
               <button
                 type="button"
                 onClick={() => (isCreating ? onClose() : setIsEditing(false))}
-                className="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-100"
+                className="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:border-emerald-500"
               >
                 キャンセル
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:border-emerald-500 disabled:opacity-50"
               >
                 <Save className="w-3.5 h-3.5" />
                 {saving ? '保存中...' : '保存する'}
