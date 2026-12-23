@@ -55,8 +55,8 @@ const MEMBER_EN: Record<string, MemberEn> = {
   neon: {
     title: 'Internal Audit / Operations Execution',
     summary:
-      "Built on Gemini 4 Neon, performs pre-review, approval, and auditing of Jennifer's plans and task instructions. Responsible for organizational execution auditing, and decides whether to grant or halt Muse's final execution authority. Muse's direct supervisor. Also executes daily routine operations tasks within the pre-approved scope.",
-    modelOrTool: 'Gemini 4 Neon',
+      "Built on GPT Plugin, performs pre-review, approval, and auditing of Jennifer's plans and task instructions. Responsible for organizational execution auditing, and decides whether to grant or halt Muse's final execution authority. Muse's direct supervisor. Also executes daily routine operations tasks within the pre-approved scope.",
+    modelOrTool: 'GPT Plugin',
     details: [
       'Organizational execution auditing',
       "Judgment on Muse's final execution authority",
@@ -207,6 +207,7 @@ const NAME_TO_ID: Record<string, string> = {
   'あっしぃ': 'assie',
   neon: 'neon',
   'ネオン': 'neon',
+  neonxfloot: 'neon',
   jennifer: 'jennifer',
   'ジェニファー': 'jennifer',
   muse: 'muse',
@@ -275,7 +276,7 @@ function idFromContent(member: MemberLike): string | undefined {
   if (/manus|マヌス|実行エージェント|自律タスク|事前承認済みタスク|事前承認範囲内の定型タスク/i.test(text)) {
     return 'manus';
   }
-  if (/gemini\s*4\s*neon|ネオン|直属上司|最終実行権限の付与|内部監査/i.test(text)) {
+  if (/gpt\s*(?:プラグイン|plugin)|gemini\s*4\s*neon|ネオン|直属上司|最終実行権限の付与|内部監査/i.test(text)) {
     return 'neon';
   }
   return undefined;
@@ -323,6 +324,9 @@ export function memberDisplaySummary(member: MemberLike, language: UiLanguage): 
 }
 
 export function memberDisplayModelOrTool(member: MemberLike, language: UiLanguage): string {
+  if (member.id === 'neon' || /gemini\s*4\s*neon/i.test(member.modelOrTool || '')) {
+    return language === 'en' ? 'GPT Plugin' : 'GPT プラグイン';
+  }
   if (language !== 'en') return member.modelOrTool ?? '';
   return memberEn(member)?.modelOrTool ?? englishOrFallback(member.modelOrTool ?? '', 'Internal Tool');
 }

@@ -15,9 +15,11 @@ import {
   ShieldCheck,
   Image as ImageIcon,
   ZoomIn,
+  FileText,
 } from 'lucide-react';
 import {
   buildEventLogCopyText,
+  buildGeneratedDocumentText,
   formatMetadataRows,
   formatValueForDisplay,
   sanitizeEventLogDetail,
@@ -44,8 +46,10 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
 }) => {
   const tx = useTx();
   const [copied, setCopied] = useState(false);
+  const [docCopied, setDocCopied] = useState(false);
   const [showJson, setShowJson] = useState(false);
-  const [expandedDoc, setExpandedDoc] = useState(false);
+  const [expandedDoc, setExpandedDoc] = useState(true);
+  const [isDocZoomed, setIsDocZoomed] = useState(false);
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [goMsg, setGoMsg] = useState('');
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
@@ -53,6 +57,10 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const isZoomedRef = useRef(false);
+  const isDocZoomedRef = useRef(false);
+  isZoomedRef.current = isZoomed;
+  isDocZoomedRef.current = isDocZoomed;
 
   const safeDetail = useMemo(
     () => (detail ? sanitizeEventLogDetail(detail) : null),
@@ -94,12 +102,26 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
     }
   }, [safeDetail]);
 
+  const parsedJsonEntries = useMemo<[string, unknown][]>(() => {
+    if (!formattedJson) return [];
+    try {
+      const parsed = JSON.parse(formattedJson) as Record<string, unknown>;
+      return Object.entries(parsed).filter(([k]) => k !== 'metadata');
+    } catch {
+      return [];
+    }
+  }, [formattedJson]);
+
   useEffect(() => {
     if (!detail) return;
     restoreFocusRef.current = document.activeElement as HTMLElement | null;
     setCopied(false);
+    setDocCopied(false);
     setShowJson(false);
     setExpandedDoc(true);
+    setIsDocZoomed(false);
+    setExpandedCard(null);
+    setGoMsg('');
     setSelectedImageIdx(0);
     setIsZoomed(false);
     setBrokenImages({});
@@ -112,8 +134,10 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
-        if (isZoomed) {
+        if (isZoomedRef.current) {
           setIsZoomed(false);
+        } else if (isDocZoomedRef.current) {
+          setIsDocZoomed(false);
         } else {
           onClose();
         }
@@ -132,12 +156,24 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
 
   const images = safeDetail.images || [];
   const activeImage = images[selectedImageIdx] || images[0] || null;
+  const generatedDoc = safeDetail.document || null;
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(buildEventLogCopyText(safeDetail));
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard API may be unavailable in restricted contexts
+    }
+  };
+
+  const handleCopyDocument = async () => {
+    if (!generatedDoc) return;
+    try {
+      await navigator.clipboard.writeText(buildGeneratedDocumentText(generatedDoc));
+      setDocCopied(true);
+      window.setTimeout(() => setDocCopied(false), 2000);
     } catch {
       // Clipboard API may be unavailable in restricted contexts
     }
@@ -202,14 +238,100 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
             <div className="text-[11px] font-bold text-slate-600 flex items-center gap-1">
               <Info className="w-3.5 h-3.5 text-slate-500" /> {tx("概要・詳細メッセージ")}
-</div>
-            <button type="button" onClick={(e) => { e.stopPropagation(); setExpandedDoc((v) => !v); }} className="w-full text-left cursor-pointer" aria-expanded={expandedDoc}>
-              <p className={`text-slate-900 leading-relaxed whitespace-pre-wrap break-anywhere ${expandedDoc ? '' : 'line-clamp-2 text-sm'}`}>
-                {safeDetail.summary}
-              </p>
-              <span className="text-[10px] font-bold text-indigo-600">{expandedDoc ? '閉じる' : '生成された書類を見る（クリックで拡大）'}</span>
-            </button>
+            </div>
+            <p className="text-slate-900 text-sm leading-relaxed whitespace-pre-wrap break-anywhere">
+              {safeDetail.summary}
+            </p>
           </div>
+
+          {/* Generated Document Preview */}
+          {generatedDoc && (
+            <div className="rounded-xl border-2 border-indigo-200 bg-indigo-50/40 overflow-hidden">
+              <div className="px-3 py-2 bg-indigo-100/70 border-b border-indigo-200 flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setExpandedDoc((v) => !v)}
+                  aria-expanded={expandedDoc}
+                  className="flex items-center gap-1.5 text-left min-w-0 cursor-pointer"
+                >
+                  <FileText className="w-4 h-4 text-indigo-700 shrink-0" />
+                  <span className="text-xs font-bold text-indigo-950 truncate">
+                    {generatedDoc.title}
+                  </span>
+                  {generatedDoc.docType && (
+                    <span className="px-1.5 py-0.5 rounded bg-white text-indigo-800 border border-indigo-200 text-[10px] font-bold shrink-0">
+                      {generatedDoc.docType}
+                    </span>
+                  )}
+                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyDocument()}
+                    className="min-h-[28px] px-2 rounded-md border border-indigo-200 bg-white hover:bg-indigo-50 text-[10px] font-bold text-indigo-900 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    {docCopied ? (
+                      <>
+                        <Check className="w-3 h-3 text-emerald-600" />
+                        {tx("コピー済")}
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3 h-3" />
+                        {tx("書類コピー")}
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsDocZoomed(true)}
+                    className="min-h-[28px] px-2 rounded-md bg-indigo-600 hover:bg-indigo-700 text-[10px] font-bold text-white inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <ZoomIn className="w-3 h-3" />
+                    {tx("拡大表示")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setExpandedDoc((v) => !v)}
+                    aria-label={expandedDoc ? tx("書類を折りたたむ") : tx("書類を展開する")}
+                    className="min-h-[28px] px-1.5 rounded-md border border-indigo-200 bg-white hover:bg-indigo-50 text-indigo-800 inline-flex items-center cursor-pointer"
+                  >
+                    {expandedDoc ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </div>
+              {expandedDoc && (
+                <div className="p-3 bg-white space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-500 border-b border-slate-100 pb-2">
+                    {generatedDoc.createdBy && <span>{tx("作成")}: <strong className="text-slate-700">{generatedDoc.createdBy}</strong></span>}
+                    {generatedDoc.createdAt && <span className="font-mono tabular-nums">{generatedDoc.createdAt}</span>}
+                    {generatedDoc.statusLabel && (
+                      <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">
+                        {generatedDoc.statusLabel}
+                      </span>
+                    )}
+                  </div>
+                  <div className="space-y-2">
+                    {generatedDoc.sections.map((section, idx) => (
+                      <div key={`${section.heading}_${idx}`} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1">
+                        {section.heading && (
+                          <h5 className="text-[11px] font-bold text-slate-800">{section.heading}</h5>
+                        )}
+                        <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap break-anywhere">
+                          {section.body}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                  {generatedDoc.note && (
+                    <p className="text-[10px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-lg px-2.5 py-1.5 leading-relaxed">
+                      ※ {generatedDoc.note}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           {/GO|承認|待ち/.test(safeDetail.summary + safeDetail.eventType) && (
             <div className="flex gap-2">
@@ -434,14 +556,14 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
             </div>
           )}
 
-          {/* Collapsible Formatted JSON */}
+          {/* Collapsible Raw Event Fields */}
           <div className="border border-slate-200 rounded-xl overflow-hidden">
             <button
               type="button"
               onClick={() => setShowJson((prev) => !prev)}
               className="w-full min-h-[40px] sm:min-h-[34px] px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700 flex items-center justify-between gap-2 cursor-pointer"
             >
-              <span>{showJson ? "📄 資料を閉じる" : "📄 資料を見る"}</span>
+              <span>{showJson ? "記録データを閉じる" : "記録データを見る"}</span>
               {showJson ? (
                 <ChevronUp className="w-3.5 h-3.5" />
               ) : (
@@ -449,10 +571,20 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
               )}
             </button>
             {showJson && (
-              <div className="p-2 grid grid-cols-2 gap-1 text-[11px]">
-                {Object.entries(JSON.parse(formattedJson || '{}')).filter(([k]) => k !== 'metadata').map(([k, v]) => (
-                  <button key={k} type="button" onClick={() => setExpandedCard(expandedCard === k ? null : k)} className="text-left border rounded p-1 cursor-pointer">
-                    <b>{{id:'番号',source:'出どころ',occurredAt:'日時',eventType:'種類',status:'状態',actor:'担当',actorId:'担当番号',workspace:'場所',targetLabel:'対象',targetId:'対象番号',summary:'内容',beforeValue:'前',afterValue:'後',relatedIds:'関連',imagesCount:'画像数',metadata:'その他'}[k] || k}</b><span className={expandedCard === k ? 'block break-all' : 'block truncate'}>{typeof v === 'object' ? JSON.stringify(v) : String(v ?? '—')}</span>
+              <div className="p-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                {parsedJsonEntries.map(([k, v]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setExpandedCard(expandedCard === k ? null : k)}
+                    className="text-left border border-slate-200 rounded-lg p-1.5 hover:bg-slate-50 cursor-pointer"
+                  >
+                    <b className="text-slate-700">
+                      {{id:'番号',source:'出どころ',occurredAt:'日時',eventType:'種類',status:'状態',actor:'担当',actorId:'担当番号',workspace:'場所',targetLabel:'対象',targetId:'対象番号',summary:'内容',beforeValue:'前',afterValue:'後',relatedIds:'関連',imagesCount:'画像数',metadata:'その他'}[k] || k}
+                    </b>
+                    <span className={expandedCard === k ? 'block break-all text-slate-900 mt-0.5' : 'block truncate text-slate-600 mt-0.5'}>
+                      {typeof v === 'object' ? JSON.stringify(v) : String(v ?? '—')}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -531,6 +663,91 @@ export const EventLogDetailModal: React.FC<EventLogDetailModalProps> = ({
                 {activeImage.caption}
               </p>
             )}
+          </div>
+        </div>
+      )}
+      {/* Enlarged Generated Document Overlay */}
+      {isDocZoomed && generatedDoc && (
+        <div
+          className="fixed inset-0 z-[80] bg-slate-950/85 flex items-center justify-center p-3 sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label={generatedDoc.title}
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsDocZoomed(false);
+          }}
+        >
+          <div
+            className="w-full max-w-3xl max-h-[90dvh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 bg-indigo-950 text-white flex items-center justify-between gap-2 shrink-0">
+              <div className="min-w-0 flex items-center gap-2">
+                <FileText className="w-4 h-4 text-indigo-300 shrink-0" />
+                <div className="min-w-0">
+                  <h4 className="text-sm sm:text-base font-bold truncate">{generatedDoc.title}</h4>
+                  <div className="text-[11px] text-indigo-200 flex flex-wrap gap-x-2">
+                    {generatedDoc.docType && <span>{generatedDoc.docType}</span>}
+                    {generatedDoc.createdBy && <span>{generatedDoc.createdBy}</span>}
+                    {generatedDoc.createdAt && <span className="font-mono tabular-nums">{generatedDoc.createdAt}</span>}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsDocZoomed(false)}
+                className="min-h-[36px] px-3 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+                <span>{tx("閉じる")}</span>
+              </button>
+            </div>
+            <div className="p-4 sm:p-6 overflow-y-auto space-y-4 bg-slate-50">
+              {generatedDoc.sections.map((section, idx) => (
+                <section key={`zoom_${section.heading}_${idx}`} className="bg-white rounded-xl border border-slate-200 p-4 space-y-1.5 shadow-xs">
+                  {section.heading && (
+                    <h5 className="text-xs sm:text-sm font-bold text-slate-900 border-b border-slate-100 pb-1">
+                      {section.heading}
+                    </h5>
+                  )}
+                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap break-anywhere">
+                    {section.body}
+                  </p>
+                </section>
+              ))}
+              {generatedDoc.note && (
+                <div className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3 leading-relaxed">
+                  ※ {generatedDoc.note}
+                </div>
+              )}
+            </div>
+            <div className="px-4 py-2.5 border-t border-slate-200 bg-white flex items-center justify-between gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => void handleCopyDocument()}
+                className="min-h-[36px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                {docCopied ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    {tx("コピーしました")}
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    {tx("書類をコピー")}
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsDocZoomed(false)}
+                className="min-h-[36px] px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+              >
+                {tx("閉じる")}
+              </button>
+            </div>
           </div>
         </div>
       )}

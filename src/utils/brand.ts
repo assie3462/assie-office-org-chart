@@ -43,7 +43,10 @@ export function normalizeOrgMembersForDisplay<
         ...member,
         name: member.name || canonical.name,
         title: member.title || canonical.title,
-        modelOrTool: member.modelOrTool || canonical.modelOrTool,
+        modelOrTool:
+          member.id === 'neon' || /gemini\s*4\s*neon/i.test(member.modelOrTool || '')
+            ? 'GPT プラグイン'
+            : (member.modelOrTool || canonical.modelOrTool),
         summary: member.summary || canonical.summary,
       };
     }
@@ -51,9 +54,10 @@ export function normalizeOrgMembersForDisplay<
       const mergedTitle = member.title.includes('実務実行')
         ? member.title
         : `${member.title}／実務実行`;
-      const mergedSummary = member.summary;
+      const mergedSummary = member.summary.replace(/Gemini\s*4\s*Neon/gi, 'GPT プラグイン');
       return {
         ...member,
+        modelOrTool: 'GPT プラグイン',
         title: normalizeAssigneeText(mergedTitle),
         summary: normalizeAssigneeText(mergedSummary),
         details: (member.details || []).map((d) => normalizeAssigneeText(d)),
@@ -95,7 +99,11 @@ export function normalizeOrgMembersForDisplay<
       ...member,
       name: normalizeAssigneeText(member.name),
       title: normalizeAssigneeText(member.title),
-      summary: normalizeAssigneeText(member.summary),
+      modelOrTool:
+        member.id === 'neon' || /gemini\s*4\s*neon/i.test(member.modelOrTool || '')
+          ? 'GPT プラグイン'
+          : member.modelOrTool,
+      summary: normalizeAssigneeText(member.summary).replace(/Gemini\s*4\s*Neon/gi, 'GPT プラグイン'),
       details: (member.details || []).map((d) => normalizeAssigneeText(d)),
     };
   });

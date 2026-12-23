@@ -87,7 +87,7 @@ test('Neon and Manus hit even with changed id and name (content markers)', () =>
   assert.match(memberDisplaySummary(variants[0], 'en'), /direct supervisor/);
   assert.equal(memberDisplayTitle(variants[1], 'en'), 'Execution Agent');
   assert.match(memberDisplaySummary(variants[1], 'en'), /pre-approved tasks/);
-  assert.match(memberDisplaySummary(variants[2], 'en'), /Gemini 4 Neon/);
+  assert.match(memberDisplaySummary(variants[2], 'en'), /GPT Plugin/);
   assert.equal(memberDisplayTitle(variants[3], 'en'), 'Execution Agent');
   for (const member of variants) {
     assertCleanEnglish(memberDisplayTitle(member, 'en'), member.id);

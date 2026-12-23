@@ -63,7 +63,7 @@ async function startServer() {
       '・実務実行：Manus（稼働中）',
       '・研究開発：さかなクン',
       '・内部監査：Neon',
-      '・全体支援／Google AI Studio builder：グルグルさん',
+      '・全体支援／Google AI Studio builder：グルグルさん（Google AI Studio）',
       '運用方針：社内利用専用、Paid運用は廃止。資本金は現状0円、毎月の売上目標は20万円。',
       '経営理念：「誰かが躓いても、皆で助け合えば、苦しい思いしなくて済む。」',
     ].join('\n');
@@ -310,7 +310,7 @@ async function startServer() {
     if (has(/Rain|開発/)) return 'Rainは開発担当です。アプリの実装、コード修正、テスト、GitHubでの変更管理を担います。コードをmainへ反映する前には差分とテスト結果を確認します。';
     if (has(/Chloe|編集|文書|マニュアル|仕様書/)) return 'Chloeは編集・文書担当です。仕様書、提案書、操作マニュアル、社内文書を読みやすく整え、用語や表記を統一します。';
     if (has(/Neon|内部監査|監査/)) return 'Neonは内部監査担当です。運用ルール、承認記録、権限、業務プロセスを独立した立場で点検し、問題点と改善案を報告します。';
-    if (has(/グルグル|Google AI Studio|builder/)) return 'グルグルさんはGoogle AI Studio builderを使ったアプリ構築・全体支援を担います。Jennifer相談室のローカル回答処理は、課金APIに頼らずサーバー内の処理で動かします。';
+    if (has(/グルグル|Google AI Studio|builder/)) return 'グルグルさん（Google AI Studio）はGoogle AI Studio builderを使ったアプリ構築・全体支援を担います。Jennifer相談室のローカル回答処理は、課金APIに頼らずサーバー内の処理で動かします。';
 
     if (has(/fukuoka\.website|fukuoka website|Web案件|ウェブ案件|ホームページ制作|サイト制作/)) {
       return [
@@ -712,7 +712,7 @@ async function startServer() {
           requiresGate = '総司令Go（構成・計画承認）';
           break;
         case 'neon':
-          personaDesc = 'あなたは Neon（内部監査／実務実行 / Gemini 4 Neon）です。役割指定のみ・追加課金なしでコンプライアンスと運用ルールの独立監査に加え、承認範囲内で日々の実務タスクとチェックリストを遂行します。';
+          personaDesc = 'あなたは Neon ｘ Floot（内部監査／実務実行 / GPT プラグイン）です。役割指定のみ・追加課金なしでコンプライアンスと運用ルールの独立監査に加え、承認範囲内で日々の実務タスクとチェックリストを遂行します。';
           break;
         case 'jenny':
           personaDesc = 'あなたは Jenny（調査 / Gemini）です。website 未存在の医療・福祉法人調査など、必ず整理された「7項目フォーマット」で材料を収集・報告します。Ashi-ne ，の支援：ジェニー。';
@@ -725,7 +725,7 @@ async function startServer() {
           requiresGate = '総司令Go（実装反映ゲート）';
           break;
         case 'manus':
-          personaDesc = 'あなたは Neon（内部監査／実務実行 / Gemini 4 Neon）です。役割指定のみ・追加課金なしでコンプライアンス点検に加え、承認範囲内で日々の実務タスクとチェックリストを確実に遂行します。';
+          personaDesc = 'あなたは Manus（自律タスク・調査実行 / Manus Agent）です。役割指定のみ・追加課金なしで事前承認範囲の公開資料整理とドラフト補助キューを処理します。';
           break;
         case 'sakana-kun':
           personaDesc = 'あなたは さかなクン（研究開発 / Sakana AI）です。実験設計・定量評価・自己検算を行います。Reed_Mow ，の支援：さかなクン。';

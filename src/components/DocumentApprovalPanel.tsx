@@ -2286,6 +2286,39 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
                 summary:
                   selectedHistoryEntry.entry.reason ||
                   tx(`${selectedHistoryEntry.doc.title} に対して「${APPROVAL_DOC_HISTORY_LABELS[selectedHistoryEntry.entry.action]}」を実行しました。`),
+                document: {
+                  title: selectedHistoryEntry.doc.title,
+                  docType: tx(APPROVAL_DOC_TYPE_LABELS[selectedHistoryEntry.doc.docType]),
+                  createdBy: selectedHistoryEntry.entry.actorName,
+                  createdAt: selectedHistoryEntry.entry.at.replace('T', ' ').slice(0, 19),
+                  statusLabel: tx(APPROVAL_DOC_STATUS_LABELS[selectedHistoryEntry.doc.status]),
+                  sections: [
+                    {
+                      heading: tx('書類情報'),
+                      body: [
+                        `受付番号: ${formatDocumentReceiptNumber(selectedHistoryEntry.doc.id)}`,
+                        `部署: ${tx(selectedHistoryEntry.doc.department)}`,
+                        `取引先: ${selectedHistoryEntry.doc.issuerOrRecipient || '—'}`,
+                        `金額（税込）: ${
+                          selectedHistoryEntry.doc.amountInclTax !== undefined &&
+                          selectedHistoryEntry.doc.amountInclTax !== null
+                            ? `¥${selectedHistoryEntry.doc.amountInclTax.toLocaleString()}`
+                            : '—'
+                        }`,
+                        `添付数: ${selectedHistoryEntry.doc.attachments?.length || 0}件`,
+                      ].join('\n'),
+                    },
+                    {
+                      heading: tx('操作内容・理由'),
+                      body:
+                        selectedHistoryEntry.entry.reason ||
+                        tx(`「${APPROVAL_DOC_HISTORY_LABELS[selectedHistoryEntry.entry.action]}」を実行しました。`),
+                    },
+                    ...(selectedHistoryEntry.doc.summary
+                      ? [{ heading: tx('内容・備考'), body: selectedHistoryEntry.doc.summary }]
+                      : []),
+                  ],
+                },
                 relatedIds: [
                   {
                     label: tx('受付番号'),

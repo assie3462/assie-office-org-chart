@@ -69,3 +69,38 @@ test('formatMetadataRows and buildEventLogCopyText output safe structured text',
   assert.ok(copy.includes('[非表示]'));
   assert.ok(!copy.includes('must-hide'));
 });
+
+test('sanitizeEventLogDetail preserves generated documents safely and includes them in copy text', () => {
+  const safe = sanitizeEventLogDetail({
+    id: 'evt_doc_1',
+    sourceLabel: '稼働モニター',
+    occurredAt: '2026-12-22 12:00:00',
+    eventType: '完了',
+    actor: 'Jenny（調査）',
+    summary: 'リストを更新しました。',
+    document: {
+      title: 'ASSIE 調査リスト',
+      docType: '調査レポート',
+      createdBy: 'Jenny（調査）',
+      createdAt: '2026-12-22 12:00:00',
+      statusLabel: '社内確認用',
+      sections: [
+        { heading: '対象', body: '連絡先 test@example.com を含む調査メモ' },
+        { heading: '', body: '   ' },
+      ],
+      note: 'ASSIE 社内用',
+    },
+  });
+  assert.ok(safe.document);
+  assert.equal(safe.document.title, 'assie , 調査リスト');
+  assert.equal(safe.document.sections.length, 1);
+  assert.equal(safe.document.sections[0].body, '連絡先 t***@example.com を含む調査メモ');
+  assert.equal(safe.document.note, 'assie , 社内用');
+
+  const copy = buildEventLogCopyText(safe);
+  assert.ok(copy.includes('--- 生成された書類 ---'));
+  assert.ok(copy.includes('■ assie , 調査リスト'));
+  assert.ok(copy.includes('【対象】'));
+  assert.ok(copy.includes('t***@example.com'));
+  assert.ok(!copy.includes('test@example.com'));
+});

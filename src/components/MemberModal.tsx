@@ -69,7 +69,11 @@ export const MemberModal: React.FC<MemberModalProps> = ({
       setTitle(member.title);
       setCategory(member.category);
       setRoleType(member.roleType);
-      setModelOrTool(member.modelOrTool);
+      const normalizedModel =
+        member.id === 'neon' || /gemini\s*4\s*neon/i.test(member.modelOrTool || '')
+          ? 'GPT プラグイン'
+          : member.modelOrTool;
+      setModelOrTool(normalizedModel);
       setSummary(member.summary);
       setDetailsText(member.details.join('\n'));
       setPermissionsText(member.permissions.join(', '));
@@ -109,7 +113,10 @@ export const MemberModal: React.FC<MemberModalProps> = ({
       title: title.trim(),
       roleType,
       category,
-      modelOrTool: modelOrTool.trim() || 'General',
+      modelOrTool:
+        activeMember.id === 'neon' || /gemini\s*4\s*neon/i.test(modelOrTool)
+          ? 'GPT プラグイン'
+          : (modelOrTool.trim() || 'General'),
       summary: summary.trim(),
       details: detailsText
         .split('\n')
@@ -169,13 +176,24 @@ export const MemberModal: React.FC<MemberModalProps> = ({
               <div className="flex flex-wrap items-center gap-1.5 mb-1">
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-semibold uppercase tracking-wider">
                   <Cpu className="w-3.5 h-3.5" />
-                  {isEditing ? modelOrTool || 'Role Setup' : memberDisplayModelOrTool(activeMember, language)}
+                  {isEditing
+                    ? (activeMember.id === 'neon' ? 'GPT プラグイン' : (modelOrTool || 'Role Setup'))
+                    : (activeMember.id === 'neon'
+                        ? (language === 'en' ? 'GPT Plugin' : 'GPT プラグイン')
+                        : memberDisplayModelOrTool(activeMember, language))}
                 </div>
                 {!isEditing && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                    稼働中
-                  </span>
+                  activeMember.id === 'muse' ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                      未稼働
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                      稼働中
+                    </span>
+                  )
                 )}
               </div>
               <h2 className="text-2xl font-bold font-display">

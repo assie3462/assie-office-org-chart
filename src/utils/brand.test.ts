@@ -34,7 +34,7 @@ test('normalizeAssigneeText keeps legacy text safe while normalizeOrgMembersForD
       id: 'neon',
       name: 'Neon',
       title: '内部監査',
-      modelOrTool: 'Gemini 4 Neon',
+      modelOrTool: 'GPT プラグイン',
       summary: '内部監査を担当します。',
       details: ['内部監査'],
     },
@@ -61,12 +61,14 @@ test('normalizeAssigneeText keeps legacy text safe while normalizeOrgMembersForD
       name: 'Neon',
       title: '内部監査／実務実行',
       modelOrTool: 'Gemini 4 Neon',
-      summary: '内部監査と実務タスクを担当します。',
+      summary: 'Gemini 4 Neon を基盤に内部監査と実務タスクを担当します。',
       details: ['内部監査'],
     },
   ]);
   assert.equal(withoutManus.length, 2);
   assert.equal(withoutManus[0].id, 'neon');
+  assert.equal(withoutManus[0].modelOrTool, 'GPT プラグイン');
+  assert.equal(withoutManus[0].summary, 'GPT プラグイン を基盤に内部監査と実務タスクを担当します。');
   assert.equal(withoutManus[1].id, 'manus');
   assert.equal(withoutManus[1].name, 'Manus');
 });

@@ -7,9 +7,9 @@ import {
   computeMonthlySalesProgress,
   MONTHLY_SALES_TARGET_LABEL,
 } from '../utils/leads';
-import { Play, Terminal, Eye, Clock, ArrowRight, ShieldCheck, BriefcaseBusiness, Crown, ChevronRight } from 'lucide-react';
+import { Play, Terminal, Eye, Clock, ArrowRight, ShieldCheck, BriefcaseBusiness, Crown, ChevronRight, FileText } from 'lucide-react';
 import { EventLogDetailModal } from './EventLogDetailModal';
-import type { EventLogDetail, EventLogTone } from '../utils/eventLog';
+import type { EventLogDetail, EventLogGeneratedDocument, EventLogTone } from '../utils/eventLog';
 
 interface LogItem {
   id: string;
@@ -63,6 +63,190 @@ const SHIFT_SCHEDULE_24H = [
     gateNote: '反映時は総司令Go必須',
   },
 ];
+
+function buildGeneratedDocumentForLog(
+  log: LogItem,
+  leads: WebLead[],
+  members: OrgMember[],
+): EventLogGeneratedDocument {
+  const metrics = computeLeadPipelineMetrics(leads);
+  const leadSummaryLines =
+    leads.length > 0
+      ? leads.slice(0, 5).map((l, idx) => {
+          return `${idx + 1}. ${l.clientName}／${l.projectName}（¥${(l.budgetJpy || 0).toLocaleString()} / 状態: ${l.status}）`;
+        }).join('\n')
+      : '現在登録されている案件はありません（案件台帳タブから追加できます）。';
+
+  if (log.agent.includes('Jenny')) {
+    return {
+      title: '医療・福祉法人 調査リスト（7項目フォーマット抜粋）',
+      docType: '調査レポート',
+      createdBy: log.agent,
+      createdAt: log.time,
+      statusLabel: '社内確認用',
+      sections: [
+        {
+          heading: '抽出サマリー',
+          body: `登録案件数: ${leads.length}件 / website未存在: ${metrics.noWebsiteTargetCount}件\n調査方針: 公開情報のみを用い、7項目フォーマット（法人名・業種・URL有無・課題・提案構成・想定単価・状態）で整理しています。`,
+        },
+        {
+          heading: '対象リスト（先頭5件）',
+          body: leadSummaryLines,
+        },
+      ],
+      note: '営業メール送信・外部連絡は社長Go承認後のみ実施します。',
+    };
+  }
+
+  if (log.agent.includes('Chloe')) {
+    return {
+      title: '医療・福祉向け 標準6ページ提案資料 構成書',
+      docType: '提案書ドラフト',
+      createdBy: log.agent,
+      createdAt: log.time,
+      statusLabel: '社内下書き',
+      sections: [
+        {
+          heading: 'ページ構成（標準6ページ）',
+          body: '1. 表紙・導入目的（地域の安心感と信頼性）\n2. 法人案内・理念・アクセス\n3. サービス・診療／支援内容\n4. 空き状況・よくある質問\n5. 採用・連携医療機関向け案内\n6. お問い合わせ・見積条件・保守方針',
+        },
+        {
+          heading: '関連案件状況',
+          body: `対象候補（website未存在）: ${metrics.noWebsiteTargetCount}件 / 社長Go待ち: ${metrics.presidentGoCount}件`,
+        },
+      ],
+      note: '外部提示前に価格・納期の最終確認（社長Go）が必要です。',
+    };
+  }
+
+  if (log.agent.includes('Reed_Mow')) {
+    return {
+      title: '/sales-mail 営業メール文面ドラフト',
+      docType: '営業下書き',
+      createdBy: log.agent,
+      createdAt: log.time,
+      statusLabel: '社長Go待ち',
+      sections: [
+        {
+          heading: '件名案',
+          body: '［ご提案］公式ホームページ開設・地域向け情報発信のご相談（assie ,）',
+        },
+        {
+          heading: '本文ドラフト',
+          body: 'ご担当者様\n\n地域の医療・福祉法人の皆さまへ、見やすく安全な公式ホームページ立ち上げのご提案です。標準6ページ構成で、スマホ閲覧・お問い合わせ導線まで一貫して対応いたします。\n\n※ 送信前に相手先・金額・文面の最終確認をお願いいたします。',
+        },
+        {
+          heading: '送信待ち状況',
+          body: `社長Go待ち案件: ${metrics.presidentGoCount}件（全登録案件 ${leads.length}件）`,
+        },
+      ],
+      note: '二段の鍵（社長Go）承認までは外部送信されません。',
+    };
+  }
+
+  if (log.agent.includes('Neon')) {
+    return {
+      title: '内部監査・運用ルール点検レポート',
+      docType: '監査レポート',
+      createdBy: log.agent,
+      createdAt: log.time,
+      statusLabel: '点検合格',
+      sections: [
+        {
+          heading: '点検項目と結果',
+          body: `・Spark無料枠維持: 合格（追加課金API未使用）\n・二段の鍵（総司令Go / 社長Go）制御: 合格\n・組織メンバー登録数: ${members.length}名\n・社長Go待ち案件数: ${metrics.presidentGoCount}件\n・秘密情報自動マスク: 有効`,
+        },
+        {
+          heading: '監査メモ',
+          body: log.action,
+        },
+      ],
+      note: '外部公開・データ削除・本番反映の前にはあっしぃ , の最終承認が必要です。',
+    };
+  }
+
+  if (log.agent.includes('Manus')) {
+    return {
+      title: '公開情報リサーチ補助・ドラフト整理シート',
+      docType: '作業レポート',
+      createdBy: log.agent,
+      createdAt: log.time,
+      statusLabel: '稼働中（承認範囲内）',
+      sections: [
+        {
+          heading: '処理内容',
+          body: log.action,
+        },
+        {
+          heading: '現在の対象データ概要',
+          body: `連携案件数: ${leads.length}件 / website未存在: ${metrics.noWebsiteTargetCount}件\n担当組織人数: ${members.length}名`,
+        },
+      ],
+      note: '事前承認された読取・下書き範囲のみ実行しています。',
+    };
+  }
+
+  if (log.agent.includes('Rain') || log.agent.includes('Codex')) {
+    return {
+      title: '実装・保守・バックアップ点検記録',
+      docType: '技術レポート',
+      createdBy: log.agent,
+      createdAt: log.time,
+      statusLabel: '総司令Go対象',
+      sections: [
+        {
+          heading: '点検・更新内容',
+          body: log.action,
+        },
+        {
+          heading: '対象体制',
+          body: `組織メンバー数: ${members.length}名 / 管理案件数: ${leads.length}件\n本番反映および外部Git同期前にはビルド・テスト・秘密情報スキャンを実施します。`,
+        },
+      ],
+      note: '本番反映は総司令Go承認後のみ実行します。',
+    };
+  }
+
+  if (log.agent.includes('Adobe Firefly')) {
+    return {
+      title: 'fukuoka.website バナー・ビジュアル素材案ブリーフ',
+      docType: '制作ブリーフ',
+      createdBy: log.agent,
+      createdAt: log.time,
+      statusLabel: '社内確認用',
+      sections: [
+        {
+          heading: '制作概要',
+          body: log.action,
+        },
+        {
+          heading: '構成ポイント',
+          body: '・医療・福祉法人向けの安心感ある配色（クリーン・高コントラスト）\n・スマホ／PC両対応のアスペクト比\n・ブランド表記は「［ assie ，Productions - Fukuoka ．］」に統一',
+        },
+      ],
+      note: '公開前に社長確認を実施します。',
+    };
+  }
+
+  return {
+    title: `${log.agent} 業務記録シート`,
+    docType: LOG_TYPE_LABELS[log.type] || '業務記録',
+    createdBy: log.agent,
+    createdAt: log.time,
+    statusLabel: log.type === 'gate' ? '二段の鍵制御' : '記録済',
+    sections: [
+      {
+        heading: '記録内容',
+        body: log.action,
+      },
+      {
+        heading: '現在の組織・案件スナップショット',
+        body: `稼働メンバー: ${members.length}名\n登録案件: ${leads.length}件（website未存在 ${metrics.noWebsiteTargetCount}件 / 社長Go待ち ${metrics.presidentGoCount}件）`,
+      },
+    ],
+    note: '外部送信・決済・本番反映は必ず承認ゲート経由で行います。',
+  };
+}
 
 export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
   leads = [],
@@ -394,8 +578,13 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
                   </span>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /> {tx("稼働中")}
+              <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${
+                m.id === 'muse'
+                  ? 'bg-slate-100 text-slate-600'
+                  : 'bg-emerald-100 text-emerald-800'
+              }`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${m.id === 'muse' ? 'bg-slate-400' : 'bg-emerald-600'}`} />
+                {tx(m.id === 'muse' ? "未稼働" : "稼働中")}
               </span>
             </div>
           ))}
@@ -461,8 +650,9 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
                 >
                   {tx(LOG_TYPE_LABELS[log.type])}
                 </span>
-                <span className="hidden sm:inline-flex items-center gap-0.5 text-[10px] text-slate-400 font-sans font-semibold">
-                  {tx("詳細")}
+                <span className="inline-flex items-center gap-0.5 text-[10px] text-indigo-300 font-sans font-semibold whitespace-nowrap">
+                  <FileText className="w-3 h-3" />
+                  <span className="hidden sm:inline">{tx("資料を見る")}</span>
                   <ChevronRight className="w-3 h-3" />
                 </span>
               </div>
@@ -493,6 +683,7 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
                 workspace: ORG_METADATA.systemName,
                 targetLabel: tx('仕事の流れ'),
                 summary: tx(selectedLog.action),
+                document: buildGeneratedDocumentForLog(selectedLog, leads, members),
                 metadata: {
                   logType: selectedLog.type,
                   monitorRunning: isRunning,

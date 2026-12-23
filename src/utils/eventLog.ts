@@ -14,6 +14,21 @@ export interface EventLogImageItem {
   caption?: string;
 }
 
+export interface EventLogDocumentSection {
+  heading: string;
+  body: string;
+}
+
+export interface EventLogGeneratedDocument {
+  title: string;
+  docType?: string;
+  createdBy?: string;
+  createdAt?: string;
+  statusLabel?: string;
+  sections: EventLogDocumentSection[];
+  note?: string;
+}
+
 export interface EventLogDetail {
   id: string;
   sourceLabel: string;
@@ -32,6 +47,7 @@ export interface EventLogDetail {
   relatedIds?: EventLogRelatedId[];
   metadata?: Record<string, unknown>;
   images?: EventLogImageItem[];
+  document?: EventLogGeneratedDocument;
 }
 
 const SENSITIVE_KEY_PATTERN =
@@ -80,6 +96,31 @@ export function sanitizeEventLogValue(value: unknown, depth = 0): unknown {
   return String(value);
 }
 
+export function sanitizeEventLogDocument(
+  doc: EventLogGeneratedDocument | undefined
+): EventLogGeneratedDocument | undefined {
+  if (!doc || !doc.title) return undefined;
+  const sections = Array.isArray(doc.sections)
+    ? doc.sections
+        .filter((s) => s && (s.heading?.trim() || s.body?.trim()))
+        .slice(0, 20)
+        .map((s) => ({
+          heading: normalizeDisplayText(maskEmailsInText((s.heading || '').trim())),
+          body: normalizeDisplayText(maskEmailsInText((s.body || '').trim())),
+        }))
+    : [];
+  if (sections.length === 0 && !doc.note?.trim()) return undefined;
+  return {
+    title: normalizeDisplayText(maskEmailsInText(doc.title.trim())),
+    docType: doc.docType ? normalizeDisplayText(maskEmailsInText(doc.docType.trim())) : undefined,
+    createdBy: doc.createdBy ? normalizeDisplayText(maskEmailsInText(doc.createdBy.trim())) : undefined,
+    createdAt: doc.createdAt ? doc.createdAt.trim() : undefined,
+    statusLabel: doc.statusLabel ? normalizeDisplayText(maskEmailsInText(doc.statusLabel.trim())) : undefined,
+    sections,
+    note: doc.note ? normalizeDisplayText(maskEmailsInText(doc.note.trim())) : undefined,
+  };
+}
+
 export function sanitizeEventLogDetail(detail: EventLogDetail): EventLogDetail {
   const safeImages = Array.isArray(detail.images)
     ? detail.images
@@ -110,7 +151,30 @@ export function sanitizeEventLogDetail(detail: EventLogDetail): EventLogDetail {
       ? (sanitizeEventLogValue(detail.metadata) as Record<string, unknown>)
       : undefined,
     images: safeImages && safeImages.length > 0 ? safeImages : undefined,
+    document: sanitizeEventLogDocument(detail.document),
   };
+}
+
+export function buildGeneratedDocumentText(doc: EventLogGeneratedDocument): string {
+  const safe = sanitizeEventLogDocument(doc);
+  if (!safe) return '';
+  const lines: string[] = [`■ ${safe.title}`];
+  const meta: string[] = [];
+  if (safe.docType) meta.push(`種別: ${safe.docType}`);
+  if (safe.createdBy) meta.push(`作成: ${safe.createdBy}`);
+  if (safe.createdAt) meta.push(`作成日時: ${safe.createdAt}`);
+  if (safe.statusLabel) meta.push(`状態: ${safe.statusLabel}`);
+  if (meta.length > 0) lines.push(meta.join(' / '));
+  for (const s of safe.sections) {
+    lines.push('');
+    if (s.heading) lines.push(`【${s.heading}】`);
+    if (s.body) lines.push(s.body);
+  }
+  if (safe.note) {
+    lines.push('');
+    lines.push(`※ ${safe.note}`);
+  }
+  return lines.join('\n');
 }
 
 export function formatValueForDisplay(value: unknown): string {
@@ -153,6 +217,11 @@ export function buildEventLogCopyText(detail: EventLogDetail): string {
     );
   }
   lines.push(`内容: ${safe.summary}`);
+  if (safe.document) {
+    lines.push('');
+    lines.push('--- 生成された書類 ---');
+    lines.push(buildGeneratedDocumentText(safe.document));
+  }
   if (safe.beforeValue !== undefined) {
     lines.push(`変更前: ${formatValueForDisplay(safe.beforeValue)}`);
   }

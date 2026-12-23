@@ -26,7 +26,7 @@ const INITIAL_PHASES: AutomationPhase[] = [
       'https://www.fukuoka.website/ を事業の中核拠点として確立し、Firebase Authentication・Firestore・組織図11名・医療福祉案件台帳を社内利用専用・ゼロコスト（Spark無料枠）で稼働させます。',
     status: 'completed',
     primaryAgentIds: ['jennifer', 'jenny', 'ashi-ne'],
-    supporterInvolvement: ['グルグルさん（アプリ構築）', 'GitHub（データ保守）'],
+    supporterInvolvement: ['グルグルさん（Google AI Studio）（アプリ構築）', 'GitHub（データ保守）'],
     deliverables: ['fukuoka.website 連携基盤', '7項目調査フォーマット台帳', '組織図・ロール権限・招待管理'],
   },
   {
@@ -62,7 +62,7 @@ const INITIAL_PHASES: AutomationPhase[] = [
       '証憑撮影による経費精算・実績報告の自動作成と、医療・福祉Web制作案件の進行管理・保守対応を社内専用ワークスペースで統合運用し、Neonによる継続内部監査で安全性を維持します。',
     status: 'not-started',
     primaryAgentIds: ['assie', 'jennifer', 'neon'],
-    supporterInvolvement: ['全公式サポーター（グルグルさん・Adobe Firefly・Codex・GitHub・マスクさん（Grok）・Cloudflare・Value-Domain）'],
+    supporterInvolvement: ['全公式サポーター（グルグルさん（Google AI Studio）・Adobe Firefly・Codex・GitHub・マスクさん（Grok）・Cloudflare・Value-Domain）'],
     deliverables: ['OCR経費精算・実績報告運用', 'Neon による継続内部監査', '社内規程・承認・監査ログ定着'],
   },
 ];

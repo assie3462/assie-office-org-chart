@@ -490,7 +490,10 @@ export async function loadOrgMembersFromCloud(workspaceId: string): Promise<{
         title: data.title,
         roleType: data.roleType,
         category: data.category,
-        modelOrTool: data.modelOrTool,
+        modelOrTool:
+          data.id === 'neon' || /gemini\s*4\s*neon/i.test(data.modelOrTool || '')
+            ? 'GPT プラグイン'
+            : data.modelOrTool,
         summary: data.summary,
         details: Array.isArray(data.details) ? data.details : [],
         permissions: Array.isArray(data.permissions) ? data.permissions : [],

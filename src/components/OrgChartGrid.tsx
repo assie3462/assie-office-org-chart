@@ -238,14 +238,25 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
                   <tr key={m.id} className="hover:bg-slate-50 transition-colors">
                     <td className="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">{m.name}</td>
                     <td className="py-3 px-4 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                        稼働中
-                      </span>
+                      {m.id === 'muse' ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">
+                          <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                          未稼働
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                          稼働中
+                        </span>
+                      )}
                     </td>
                     <td className="py-3 px-4 text-slate-700">{memberDisplayTitle(m, language)}</td>
                     <td className="py-3 px-4 text-slate-600">{CATEGORY_LABELS[m.category] || m.category}</td>
-                    <td className="py-3 px-4 text-slate-600">{memberDisplayModelOrTool(m, language)}</td>
+                    <td className="py-3 px-4 text-slate-600">
+                      {m.id === 'neon'
+                        ? (language === 'en' ? 'GPT Plugin' : 'GPT プラグイン')
+                        : memberDisplayModelOrTool(m, language)}
+                    </td>
                     <td className="py-3 px-4 text-slate-500 font-mono">{m.reportsTo || '—'}</td>
                     <td className="py-3 px-4 text-right whitespace-nowrap">
                       <button
@@ -363,11 +374,11 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
                       {memberDisplayTitle(vpTech, language)}
                     </span>
                     <div className="flex items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                        稼働中
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                        未稼働
                       </span>
-                      <Cpu className="w-4 h-4 text-blue-500" />
+                      <Cpu className="w-4 h-4 text-slate-400" />
                     </div>
                   </div>
                   <h4 className="text-xl font-bold font-display text-slate-900 group-hover:text-blue-600 transition-colors">
@@ -402,7 +413,9 @@ export const OrgChartGrid: React.FC<OrgChartGridProps> = ({
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span style={member.id === 'neon' ? { border: '2px solid #07B123' } : undefined} className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold tracking-wide truncate max-w-[170px]">
-                      {memberDisplayModelOrTool(member, language)}
+                      {member.id === 'neon'
+                        ? (language === 'en' ? 'GPT Plugin' : 'GPT プラグイン')
+                        : memberDisplayModelOrTool(member, language)}
                     </span>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
