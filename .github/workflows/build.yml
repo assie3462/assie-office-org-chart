@@ -19,6 +19,12 @@ jobs:
       - name: Create build-only Firebase config when AI Studio config is absent
         run: |
           node -e 'const fs = require("node:fs"); if (!fs.existsSync("firebase-applet-config.json")) fs.writeFileSync("firebase-applet-config.json", JSON.stringify({ apiKey: "build-only-placeholder", authDomain: "build-only.invalid", projectId: "build-only-placeholder", storageBucket: "build-only-placeholder.invalid", messagingSenderId: "0", appId: "1:0:web:build-only", firestoreDatabaseId: "(default)" }));'
+      - name: Type-check application
+        run: npm run lint
+      - name: Lint Firestore security rules
+        run: npx eslint firestore.rules
+      - name: Test application utilities and Firestore rules
+        run: npx tsx --test src/utils/*.test.ts firestore.rules.test.ts
       - name: Build production app
         run: npm run build
       - name: Smoke-test local Jennifer chat
