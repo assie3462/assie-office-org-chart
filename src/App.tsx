@@ -882,7 +882,7 @@ function AppShell() {
                 ［ assie ，Productions - Fukuoka ．］
               </span>
               <span className="block text-[10.5px] min-[390px]:text-[11px] sm:text-xs font-medium text-slate-600 leading-snug whitespace-nowrap mt-0.5">
-                {'統括センター [福岡拠点］ Office Org Chart v0.1 - '}
+                {'統括センター [福岡拠点］ Office Org Chart v0.12 - '}
                 <a
                   href={ORG_METADATA.officialWebsite}
                   target="_blank"

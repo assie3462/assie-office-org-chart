@@ -1,0 +1,30 @@
+{
+  "appId": "website.fukuoka.assie.office",
+  "productName": "Office Org Chart",
+  "buildVersion": "0.1.0.0",
+  "directories": {
+    "output": "release/v0.1.0.0"
+  },
+  "files": [
+    "dist/**/*",
+    "packaging/electron-main.cjs",
+    "public/pwa-512x512.png"
+  ],
+  "win": {
+    "target": [
+      { "target": "portable", "arch": ["x64"] },
+      { "target": "nsis", "arch": ["x64"] }
+    ],
+    "artifactName": "Office-Org-Chart-v0.1.0.0-win-${arch}.${ext}"
+  },
+  "mac": {
+    "target": ["dmg", "zip"],
+    "category": "public.app-category.business",
+    "artifactName": "Office-Org-Chart-v0.1.0.0-mac-${arch}.${ext}"
+  },
+  "linux": {
+    "target": ["AppImage", "deb"],
+    "category": "Office",
+    "artifactName": "Office-Org-Chart-v0.1.0.0-linux-${arch}.${ext}"
+  }
+}

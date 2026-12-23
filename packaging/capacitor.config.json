@@ -1,0 +1,9 @@
+{
+  "appId": "website.fukuoka.assie.office",
+  "appName": "Office Org Chart",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "https"
+  }
+}

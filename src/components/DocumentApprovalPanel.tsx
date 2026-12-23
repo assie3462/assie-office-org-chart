@@ -65,7 +65,6 @@ import {
 import { EventLogDetailModal } from './EventLogDetailModal';
 import {
   compressDocumentImageFile,
-  createSyntheticDemoDocumentFile,
   verifyDataUrlHash,
   type CompressedDocumentAttachment,
 } from '../utils/documentImage';
@@ -701,38 +700,6 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
     }
   };
 
-  const handleRunDemo = async (kind: 'application' | 'invoice') => {
-    setFormErrors({});
-    setOcrHint(null);
-    const next = createEmptyForm(approverOptions);
-    next.docType = kind;
-    setForm(next);
-    setFormOpen(true);
-
-    try {
-      const demoFile = await createSyntheticDemoDocumentFile(kind);
-      // Compress and run OCR directly against fresh state
-      setOcrBusy(true);
-      setOcrLabel('デモ見本画像を圧縮・読取準備中...');
-      setOcrPct(15);
-      const compressed = await compressDocumentImageFile(demoFile);
-      setForm((prev) =>
-        prev
-          ? {
-              ...prev,
-              newAttachments: [compressed],
-            }
-          : prev
-      );
-      await runOcrOnAttachment(compressed);
-    } catch (err) {
-      setOcrBusy(false);
-      setOcrPct(null);
-      setOcrLabel('');
-      setOcrHint(err instanceof Error ? err.message : 'デモ画像の生成に失敗しました。');
-    }
-  };
-
   const handleRemoveNewAttachment = (id: string) => {
     setForm((prev) =>
       prev
@@ -936,22 +903,13 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
           </>
         }
         secondaryActions={
-          <>
-            <button
-              type="button"
-              onClick={() => void handleRunDemo('application')}
-              className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition-colors"
-            >
-{tx("デモ申請書")}
-</button>
-            <button
-              type="button"
-              onClick={() => void handleRunDemo('invoice')}
-              className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition-colors"
-            >
-{tx("デモ請求書")}
-</button>
-          </>
+          <button
+            type="button"
+            onClick={() => openNewForm()}
+            className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition-colors"
+          >
+            {tx("手入力で申請")}
+          </button>
         }
         primaryAction={
           <button
@@ -1256,35 +1214,16 @@ export const DocumentApprovalPanel: React.FC<DocumentApprovalPanelProps> = ({
               description={
                 listView === 'inbox'
                   ? tx('自分宛に申請された書類が届くと、ここに期限の近い順で表示されます。')
-                  : tx('スマホ撮影やデモ見本から、すぐに申請・回覧の流れを試せます。')
+                  : tx('スマホ撮影・ファイル添付・手入力から、そのまま申請・回覧を始められます。')
               }
               action={
-                listView !== 'inbox' ? (
-                  <button
-                    type="button"
-                    onClick={() => openNewForm()}
-                    className="min-h-[44px] sm:min-h-[34px] px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
-                  >
-{tx("書類を添付して申請")}
-</button>
-                ) : (
-                  <div className="flex flex-wrap justify-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void handleRunDemo('application')}
-                      className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer"
-                    >
-{tx("デモ申請書で試す")}
-</button>
-                    <button
-                      type="button"
-                      onClick={() => void handleRunDemo('invoice')}
-                      className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer"
-                    >
-{tx("デモ請求書で試す")}
-</button>
-                  </div>
-                )
+                <button
+                  type="button"
+                  onClick={() => openNewForm()}
+                  className="min-h-[44px] sm:min-h-[34px] px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+                >
+                  {tx("書類を添付して申請")}
+                </button>
               }
             />
           </div>

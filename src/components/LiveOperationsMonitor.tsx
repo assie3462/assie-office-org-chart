@@ -7,9 +7,11 @@ import {
   computeMonthlySalesProgress,
   MONTHLY_SALES_TARGET_LABEL,
 } from '../utils/leads';
-import { Play, Terminal, Eye, Clock, ArrowRight, ShieldCheck, BriefcaseBusiness, Crown, ChevronRight, FileText } from 'lucide-react';
+import { Play, Terminal, Eye, Clock, ArrowRight, ShieldCheck, BriefcaseBusiness, Crown, ChevronRight, FileText, Download } from 'lucide-react';
 import { EventLogDetailModal } from './EventLogDetailModal';
 import type { EventLogDetail, EventLogGeneratedDocument, EventLogTone } from '../utils/eventLog';
+
+const OPS_LOGS_STORAGE_KEY = 'assie-office-ops-logs-v1';
 
 interface LogItem {
   id: string;
@@ -254,105 +256,98 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
   onNavigateTab,
 }) => {
   const tx = useTx();
-  const [isRunning, setIsRunning] = useState<boolean>(true);
   const [selectedLog, setSelectedLog] = useState<LogItem | null>(null);
   const leadMetrics = useMemo(() => computeLeadPipelineMetrics(leads), [leads]);
   const salesProgress = useMemo(
     () => computeMonthlySalesProgress(leadMetrics.wonRevenueJpy),
     [leadMetrics.wonRevenueJpy]
   );
-  const [logs, setLogs] = useState<LogItem[]>([
-    {
-      id: 'log-1',
-      time: new Date().toLocaleTimeString('ja-JP'),
-      agent: 'Jennifer（司令塔）',
-      action: 'みんなの仕事の流れをそろえました。',
-      type: 'success',
-    },
-    {
-      id: 'log-manus',
-      time: new Date(Date.now() - 1500).toLocaleTimeString('ja-JP'),
-      agent: 'Manus（自律タスク・調査実行）',
-      action: '組織図連携ステータス「稼働中」で公開情報のリサーチ補助とドラフト整理待機中です（二段の鍵遵守）。',
-      type: 'success',
-    },
-    {
-      id: 'log-2',
-      time: new Date(Date.now() - 3000).toLocaleTimeString('ja-JP'),
-      agent: 'Neon（内部監査）',
-      action: 'Spark無料枠維持・二段の鍵・24時間連続コンプライアンス点検に合格しました。',
-      type: 'audit',
-    },
-    {
-      id: 'log-3',
-      time: new Date(Date.now() - 6000).toLocaleTimeString('ja-JP'),
-      agent: 'Codex & GitHub',
-      action: '保存と見守りが正常か確認しました。',
-      type: 'supporter',
-    },
-    {
-      id: 'log-4',
-      time: new Date(Date.now() - 10000).toLocaleTimeString('ja-JP'),
-      agent: 'あっしぃ ,（社長・総司令）',
-      action: '二段の鍵（総司令Go / 社長Go）常時待機中。外部送信・公開・重要操作は社長承認後のみ実行します。',
-      type: 'gate',
-    },
-  ]);
-
-  const [metrics, setMetrics] = useState({
-    tasksProcessed: 142,
-    activeAgents: members.length,
+  const [newLogAgent, setNewLogAgent] = useState<string>(members[0]?.name || 'あっしぃ ,');
+  const [newLogAction, setNewLogAction] = useState<string>('');
+  const [newLogType, setNewLogType] = useState<LogItem['type']>('success');
+  const [logs, setLogs] = useState<LogItem[]>(() => {
+    try {
+      const raw = localStorage.getItem(OPS_LOGS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    const nowStr = new Date().toLocaleTimeString('ja-JP');
+    return [
+      {
+        id: 'init-org',
+        time: nowStr,
+        agent: 'あっしぃ ,（社長・総司令）',
+        action: `実運用モニターを開始しました（組織メンバー ${members.length}名 / 登録案件 ${leads.length}件）。`,
+        type: 'gate',
+      },
+      {
+        id: 'init-audit',
+        time: nowStr,
+        agent: 'Neon（内部監査）',
+        action: '二段の鍵（総司令Go / 社長Go）およびSpark無料枠保護が有効です。',
+        type: 'audit',
+      },
+    ];
   });
 
   useEffect(() => {
-    setMetrics((prev) => ({ ...prev, activeAgents: members.length }));
-  }, [members.length]);
+    try {
+      localStorage.setItem(OPS_LOGS_STORAGE_KEY, JSON.stringify(logs.slice(0, 100)));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [logs]);
 
-  useEffect(() => {
-    if (!isRunning) return;
-    const interval = setInterval(() => {
-      const randomAgents = [
-        { name: 'Jenny（調査）', action: 'website 未存在の医療・福祉法人リストを7項目フォーマットで更新しました。' },
-        { name: 'Manus（自律タスク・調査実行）', action: '事前承認範囲の公開資料整理とドラフト補助キューを稼働中ステータスで処理しました。' },
-        { name: 'Chloe（編集・文書）', action: '医療・福祉向け標準6ページ提案資料と社内手順書を更新しました。' },
-        { name: 'Rain（開発）', action: '二段ゲート審査対象の実装ブランチを最新化しました。' },
-        { name: 'Neon（内部監査・実務実行）', action: '承認範囲内の定型オペレーションキューを実行しました。' },
-        { name: 'Adobe Firefly（支援）', action: 'fukuoka.website バナー用のビジュアル素材案を準備しました。' },
-        { name: 'Neon（内部監査）', action: '24時間稼働ワークフローと権限分離ルール（Spark無料枠）を点検しました。' },
-        { name: 'Reed_Mow,（営業）', action: '営業メールの文面を用意しました（送るのは社長GO待ち）。' },
-      ];
-      const selected = randomAgents[Math.floor(Math.random() * randomAgents.length)];
-      const types: ('success' | 'audit' | 'supporter' | 'info')[] = ['success', 'audit', 'supporter', 'info'];
-      const chosenType = types[Math.floor(Math.random() * types.length)];
-
-      const newLog: LogItem = {
-        id: `log-${Date.now()}`,
-        time: new Date().toLocaleTimeString('ja-JP'),
-        agent: selected.name,
-        action: selected.action,
-        type: chosenType,
-      };
-
-      setLogs((prev) => [newLog, ...prev.slice(0, 19)]);
-      setMetrics((prev) => ({
-        ...prev,
-        tasksProcessed: prev.tasksProcessed + 1,
-      }));
-    }, 4500);
-
-    return () => clearInterval(interval);
-  }, [isRunning]);
+  const metrics = {
+    tasksProcessed: logs.length,
+    activeAgents: members.length,
+  };
 
   const handleManualTrigger = () => {
     const manualLog: LogItem = {
       id: `log-${Date.now()}`,
       time: new Date().toLocaleTimeString('ja-JP'),
       agent: 'あっしぃ ,（社長・総司令）',
-      action: 'みんなの連携をそろえました。',
+      action: `実運用点検を実施しました（メンバー ${members.length}名 / 案件 ${leads.length}件 / 社長Go待 ${leadMetrics.presidentGoCount}件）。`,
       type: 'gate',
     };
     setLogs((prev) => [manualLog, ...prev]);
-    setMetrics((prev) => ({ ...prev, tasksProcessed: prev.tasksProcessed + 1 }));
+  };
+
+  const handleAddLog = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newLogAction.trim();
+    if (!trimmed) return;
+    const entry: LogItem = {
+      id: `log-${Date.now()}`,
+      time: new Date().toLocaleTimeString('ja-JP'),
+      agent: newLogAgent || 'あっしぃ ,',
+      action: trimmed,
+      type: newLogType,
+    };
+    setLogs((prev) => [entry, ...prev]);
+    setNewLogAction('');
+  };
+
+  const handleExportLogsCsv = () => {
+    const esc = (v: string) => {
+      const safe = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
+      return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+    };
+    const header = ['id', 'time', 'agent', 'type', 'action'];
+    const rows = logs.map((l) => [l.id, l.time, l.agent, LOG_TYPE_LABELS[l.type], l.action].map(esc).join(','));
+    const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ops-event-logs-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -375,16 +370,6 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => setIsRunning(!isRunning)}
-            className={`min-h-[44px] sm:min-h-[34px] px-3 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
-              isRunning ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-amber-600 text-white hover:bg-amber-700'
-            }`}
-          >
-            <span className="w-2 h-2 rounded-full bg-white" />
-            {tx(isRunning ? '監視稼働中' : '一時停止中')}
-          </button>
           <button
             type="button"
             onClick={handleManualTrigger}
@@ -616,10 +601,51 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
             <h4 className="text-base font-bold font-display">{tx("イベントログ（クリックで資料を見る）")}</h4>
           </div>
           <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
-            <span>{tx("中核拠点: fukuoka.website")}</span>
+            <button
+              type="button"
+              onClick={handleExportLogsCsv}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-sans text-[11px] font-semibold cursor-pointer"
+            >
+              <Download className="w-3 h-3" /> {tx("CSV出力")}
+            </button>
+            <span className="hidden sm:inline">{tx("中核拠点: fukuoka.website")}</span>
             <span className="w-2 h-2 rounded-full bg-emerald-400" />
           </div>
         </div>
+
+        <form onSubmit={handleAddLog} className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <select
+            value={newLogAgent}
+            onChange={(e) => setNewLogAgent(e.target.value)}
+            className="sm:col-span-3 px-2.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs"
+          >
+            {members.map((m) => (
+              <option key={m.id} value={m.name}>{m.name}</option>
+            ))}
+          </select>
+          <select
+            value={newLogType}
+            onChange={(e) => setNewLogType(e.target.value as LogItem['type'])}
+            className="sm:col-span-2 px-2.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs"
+          >
+            {(Object.keys(LOG_TYPE_LABELS) as LogItem['type'][]).map((t) => (
+              <option key={t} value={t}>{LOG_TYPE_LABELS[t]}</option>
+            ))}
+          </select>
+          <input
+            type="text"
+            value={newLogAction}
+            onChange={(e) => setNewLogAction(e.target.value)}
+            placeholder={tx("実施した作業・確認結果を記録...")}
+            className="sm:col-span-5 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs placeholder:text-slate-400"
+          />
+          <button
+            type="submit"
+            className="sm:col-span-2 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+          >
+            {tx("ログ記録")}
+          </button>
+        </form>
 
         <div className="space-y-1.5 text-sm max-h-[70vh] overflow-y-auto pr-1">
           {logs.map((log) => (
@@ -669,7 +695,7 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
                 sourceLabel: tx('稼働モニター'),
                 occurredAt: selectedLog.time,
                 eventType: tx(LOG_TYPE_LABELS[selectedLog.type]),
-                status: tx(isRunning ? '稼働中' : '一時停止中'),
+                status: tx(LOG_TYPE_LABELS[selectedLog.type]),
                 statusTone: (
                   selectedLog.type === 'success'
                     ? 'success'
@@ -686,7 +712,7 @@ export const LiveOperationsMonitor: React.FC<LiveOperationsMonitorProps> = ({
                 document: buildGeneratedDocumentForLog(selectedLog, leads, members),
                 metadata: {
                   logType: selectedLog.type,
-                  monitorRunning: isRunning,
+                  mode: 'live-persisted',
                   leadTotalCount: leads.length,
                 },
               } satisfies EventLogDetail)

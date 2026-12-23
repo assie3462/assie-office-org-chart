@@ -3,6 +3,7 @@ import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI, Type } from '@google/genai';
 import dotenv from 'dotenv';
+import { getAiProviderStatus, runWithAiProviderLayer } from './src/lib/aiProvider';
 
 dotenv.config();
 
@@ -26,6 +27,10 @@ async function startServer() {
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', service: 'office-org-chart' });
+  });
+
+  app.get('/api/ai/status', (_req, res) => {
+    res.json(getAiProviderStatus());
   });
 
   // Initialize Gemini only for the other AI features that explicitly need it.
@@ -753,20 +758,42 @@ async function startServer() {
 組織拠点: ［ assie ，Productions - Fukuoka ．］（中核Web拠点: https://www.fukuoka.website/）
 回答言語はユーザーの入力言語に合わせてください。入力が日本語以外なら、その言語で回答してください。`;
 
-      const response = await getAi().models.generateContent({
-        model: 'gemini-4-hydrogen',
-        contents: taskPrompt,
-        config: {
+      if (typeof agentId !== 'string' || typeof taskPrompt !== 'string' || taskPrompt.length > 4000) {
+        return res.status(400).json({ error: '入力内容が不正です。' });
+      }
+
+      const aiResult = await runWithAiProviderLayer(
+        {
+          agentId,
+          agentName: typeof agentName === 'string' ? agentName : undefined,
+          agentTool: typeof agentTool === 'string' ? agentTool : undefined,
+          taskPrompt,
           systemInstruction,
+          requiresGate,
         },
-      });
+        {
+          runGemini: async (reqPayload) => {
+            const response = await getAi().models.generateContent({
+              model: 'gemini-4-hydrogen',
+              contents: reqPayload.taskPrompt,
+              config: {
+                systemInstruction: reqPayload.systemInstruction,
+              },
+            });
+            return response.text || '';
+          },
+        }
+      );
 
       res.json({
         agentId,
         agentName,
         agentTool,
         taskPrompt,
-        resultText: response.text || 'タスク処理を完了しました。',
+        resultText: aiResult.text,
+        provider: aiResult.provider,
+        billing: aiResult.billing,
+        fallbackUsed: aiResult.fallbackUsed,
         requiresGate,
         timestamp: new Date().toISOString(),
       });

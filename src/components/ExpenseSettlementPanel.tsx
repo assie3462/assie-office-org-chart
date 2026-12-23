@@ -33,7 +33,6 @@ import {
 } from '../utils/expense';
 import {
   cacheLocalThumbnail,
-  createSyntheticDemoReceiptFile,
   getLocalThumbnail,
   prepareReceiptImage,
 } from '../utils/receiptImage';
@@ -334,17 +333,7 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
     setReviewIsEditingExisting(false);
   };
 
-  const handleDemoSample = async (kind: 'receipt' | 'invoice') => {
-    try {
-      const demoFile = await createSyntheticDemoReceiptFile(kind);
-      await handleImageFile(demoFile);
-    } catch (err) {
-      setGlobalNotice({
-        type: 'err',
-        text: err instanceof Error ? err.message : 'デモ見本画像の生成に失敗しました。',
-      });
-    }
-  };
+
 
   const handleSaveFromModal = async (
     record: ExpenseRecord,
@@ -688,22 +677,8 @@ export const ExpenseSettlementPanel: React.FC<ExpenseSettlementPanelProps> = ({
                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
                   >
                     <FilePlus2 className="h-3.5 w-3.5" />
-{tx("手入力で新規作成")}
-</button>
-                  <button
-                    type="button"
-                    onClick={() => handleDemoSample('receipt')}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100"
-                  >
-{tx("デモ見本レシートで試す（合成画像）")}
-</button>
-                  <button
-                    type="button"
-                    onClick={() => handleDemoSample('invoice')}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100"
-                  >
-{tx("デモ見本請求書で試す（合成画像）")}
-</button>
+                    {tx("手入力で新規作成")}
+                  </button>
                 </div>
               </div>
             )}
