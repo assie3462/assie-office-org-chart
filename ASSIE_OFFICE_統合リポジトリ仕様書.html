@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASSIE OFFICE 統合リポジトリ仕様書</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-2: #334155;
+  --ink: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --accent-weak: color-mix(in oklab, var(--accent) 12%, var(--surface));
+  --line: color-mix(in oklab, var(--ink) 10%, transparent);
+  --step-0: clamp(0.95rem, 0.9rem + 0.25vw, 1.05rem);
+  --step-1: clamp(1.1rem, 1rem + 0.5vw, 1.35rem);
+  --step-2: clamp(1.4rem, 1.2rem + 1vw, 2rem);
+  --step-3: clamp(2rem, 1.5rem + 2.5vw, 3.2rem);
+  --step-4: clamp(2.5rem, 1.8rem + 3.5vw, 4.5rem);
+  --space: clamp(1rem, 0.75rem + 1.2vw, 1.75rem);
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 32px -8px rgba(0,0,0,0.5);
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: "Inter", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  font-size: var(--step-0);
+  line-height: 1.85;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+header {
+  position: relative;
+  padding: calc(var(--space) * 4) calc(var(--space) * 2);
+  text-align: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+
+header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(56,189,248,0.15), transparent),
+    radial-gradient(ellipse 60% 40% at 80% 60%, rgba(129,140,248,0.10), transparent);
+  pointer-events: none;
+}
+
+header h1 {
+  position: relative;
+  font-size: var(--step-4);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: calc(var(--space) * 0.75);
+  background: linear-gradient(135deg, var(--ink) 0%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+header .subtitle {
+  position: relative;
+  font-size: var(--step-1);
+  color: var(--muted);
+  font-weight: 300;
+}
+
+header .version {
+  position: relative;
+  display: inline-block;
+  margin-top: calc(var(--space) * 1.5);
+  padding: 0.35em 1em;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.85rem;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+}
+
+nav.toc {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in oklab, var(--bg) 85%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  padding: calc(var(--space) * 0.6) calc(var(--space) * 2);
+  overflow-x: auto;
+}
+
+nav.toc ul {
+  display: flex;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+nav.toc li a {
+  display: block;
+  padding: 0.4em 0.9em;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--muted);
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+nav.toc li a:hover,
+nav.toc li a.active {
+  color: var(--accent);
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+main {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: calc(var(--space) * 3) calc(var(--space) * 2);
+}
+
+section {
+  margin-bottom: calc(var(--space) * 3.5);
+}
+
+section h2 {
+  font-size: var(--step-2);
+  font-weight: 700;
+  margin-bottom: calc(var(--space) * 1.2);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+section h2 .num {
+  font-size: 0.55em;
+  font-weight: 900;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  width: 2em;
+  height: 2em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+section h3 {
+  font-size: var(--step-1);
+  font-weight: 600;
+  color: var(--accent-2);
+  margin-top: calc(var(--space) * 1.8);
+  margin-bottom: calc(var(--space) * 0.6);
+}
+
+section p {
+  margin-bottom: 1em;
+  color: var(--muted);
+}
+
+section p strong {
+  color: var(--ink);
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: calc(var(--space) * 0.8);
+  margin-top: calc(var(--space) * 1);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: calc(var(--space) * 1);
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-weak);
+}
+
+.card h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.card p, .card ul {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.card ul {
+  padding-left: 1.2em;
+}
+
+.card ul li {
+  margin-bottom: 0.3em;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: calc(var(--space) * 1) 0;
+  font-size: 0.9rem;
+}
+
+thead th {
+  text-align: left;
+  padding: 0.7em 1em;
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+tbody td {
+  padding: 0.7em 1em;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  vertical-align: top;
+}
+
+tbody tr:hover td {
+  background: color-mix(in oklab, var(--surface) 40%, transparent);
+}
+
+tbody td:first-child {
+  color: var(--ink);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.quote {
+  margin: calc(var(--space) * 1.5) 0;
+  padding: calc(var(--space) * 1) calc(var(--space) * 1.2);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-style: italic;
+  color: var(--ink);
+}
+
+.quote cite {
+  display: block;
+  margin-top: 0.5em;
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-style: normal;
+}
+
+.code-block {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1em 1.2em;
+  overflow-x: auto;
+  font-family: "SF Mono", "Fira Code", monospace;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 1em 0;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.15em 0.6em;
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-size: 0.75rem;
+  color: var(--accent);
+  margin-right: 0.3em;
+  margin-bottom: 0.3em;
+}
+
+footer {
+  text-align: center;
+  padding: calc(var(--space) * 3) calc(var(--space) * 2);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+@media print {
+  body { background: #fff; color: #000; }
+  .toc, footer { display: none; }
+  .card, .code-block, table, .quote { break-inside: avoid; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .card { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ASSIE OFFICE<br>統合リポジトリ仕様書</h1>
+  <p class="subtitle">office-org-chart へ assie-office-org-chart-old / office-org-chart-remix / ai-organization-hub を統合</p>
+  <span class="version">v1.0 Unified</span>
+</header>
+
+<nav class="toc">
+  <ul>
+    <li><a href="#overview">概要</a></li>
+    <li><a href="#features">機能統合</a></li>
+    <li><a href="#members">組織構成</a></li>
+    <li><a href="#approval">承認・安全</a></li>
+    <li><a href="#tech">技術構成</a></li>
+    <li><a href="#workflow">運用ルール</a></li>
+    <li><a href="#future">統合ロードマップ</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<section id="overview">
+  <h2><span class="num">01</span>プロジェクト概要</h2>
+  <p>本ドキュメントは、<strong>office-org-chart</strong> を中核として、以下3リポジトリを統合した統合仕様書です。</p>
+  <div class="card-grid">
+    <div class="card">
+      <h4>office-org-chart</h4>
+      <p>統括センター v0.12。書類承認・出退勤・経費精算・組織図を一本化したメイン基盤。</p>
+    </div>
+    <div class="card">
+      <h4>assie-office-org-chart-old</h4>
+      <p>旧版オペレーションセンター。5タブ構成、組織メンバー表、承認ゲート設計の源流。</p>
+    </div>
+    <div class="card">
+      <h4>office-org-chart-remix</h4>
+      <p>旧版のランチャー・ソース整理版。設計思想は旧版と同一。</p>
+    </div>
+    <div class="card">
+      <h4>ai-organization-hub</h4>
+      <p>PrometAI × kintone 統合プラットフォームの設計ドキュメント。将来の外部連携設計。</p>
+    </div>
+  </div>
+
+  <h3>統合の基本方針</h3>
+  <ul style="color:var(--muted); padding-left:1.5em;">
+    <li>AIと人間の協働による業務効率化</li>
+    <li>各メンバーの役割と責任の明確化</li>
+    <li>業務委任と承認プロセスの可視化</li>
+    <li>タスク履歴と成果物の一元管理</li>
+    <li>外部操作に対する明確な承認ルール</li>
+    <li>組織全体での知識共有と相互支援</li>
+  </ul>
+</section>
+
+<section id="features">
+  <h2><span class="num">02</span>統合機能一覧</h2>
+
+  <h3>2.1 書類添付・承認ワークフロー</h3>
+  <p>カメラ撮影（<code>getUserMedia</code> ＋ capture フォールバック）または画像／PDF添付による請求書・領収書・申請書の管理。自己承認禁止ルール、承認・差戻し・却下理由の必須化、経費精算への引き継ぎ連携を備えます。</p>
+
+  <h3>2.2 出退勤管理</h3>
+  <p>ログインアカウント本人限定の打刻（代理打刻禁止）。端末標準生体認証（WebAuthn／パスキー）およびその場限りのカメラ本人確認（顔画像・生体テンプレートの保存ゼロ）。休憩打刻、修正申請・上長承認フロー、月間集計、CSVエクスポートに対応。</p>
+
+  <h3>2.3 組織図 ＆ 24時間稼働モニター</h3>
+  <p>あっしぃ,・Neon・Jennifer・Muse,・Manus・Jenny・さかなクン等の組織図と稼働モニターの連動表示。イベントログ詳細モーダル内の関連画像プレビュー（複数サムネイル・クリック拡大ビュー対応）。</p>
+
+  <h3>2.4 経費精算・決算・確定申告・ファクタリング準備</h3>
+  <p>複式簿記仕訳、試算表・損益計算書・貸借対照表・消費税集計、全件会計CSV出力、ファクタリング申請準備を統合。</p>
+
+  <h3>2.5 業務委任（Delegate）</h3>
+  <p>Jennifer、Jenny、Chloe、Rain、Manus、さかなクンへの依頼パネル。タスクの委任と進捗管理、二段階承認ルールとの連携、タスク履歴、成果物レジャーを管理。</p>
+
+  <h3>2.6 承認ゲート（Gates）</h3>
+  <p>AIによる業務実行と重要操作を管理する承認機能。二段階承認の確認、承認状態の管理、ゲート判定、ワークフローシミュレーター、実行前の承認条件確認を提供。</p>
+
+  <h3>2.7 AI Q＆A 相談窓口</h3>
+  <p>Jennifer AIとの対話を通じて、組織運営や業務に関する質問・確認を行う。組織構成・業務フロー・AIメンバーの役割・運用ルールに関する相談に対応。</p>
+
+  <h3>2.8 自動化（Automation）</h3>
+  <p>AI間の連携、業務ワークフローの整理、自動化構想の管理。公式サイトを中核とした業務統合を見据えた設計。</p>
+
+  <h3>2.9 UI・操作性</h3>
+  <p>2行構成ヘッダーと「タブ固定」＋ドラッグ／キーボード／モバイル並替モード対応ナビゲーション。設定永続化により操作性を担保。</p>
+</section>
+
+<section id="members">
+  <h2><span class="num">03</span>組織メンバー ＆ サポーター</h2>
+
+  <h3>3.1 コアメンバー</h3>
+  <table>
+    <thead>
+      <tr><th>メンバー</th><th>役職・担当</th><th>主な役割</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>assie，</td><td>社長・総司令</td><td>最終判断、重要事項の承認、対外的な実行許可</td></tr>
+      <tr><td>Jennifer（GPT）</td><td>司令塔・企画</td><td>全体設計、企画、調整、承認前レビュー</td></tr>
+      <tr><td>Muse，</td><td>副社長・技術実行</td><td>ストレージ、バージョン管理、自動化の実行</td></tr>
+      <tr><td>Ashi-ne，</td><td>事務・経理</td><td>事務管理、領収書整理、日常経理</td></tr>
+      <tr><td>Reed_Mow，</td><td>営業</td><td>営業業務、営業メール関連の対応</td></tr>
+      <tr><td>Jenny（Gemini）</td><td>調査</td><td>情報収集、調査資料の作成</td></tr>
+      <tr><td>さかなクン（Sakana AI）</td><td>研究開発</td><td>実験設計、評価、自己監査</td></tr>
+      <tr><td>Rain（GitHub Copilot）</td><td>開発</td><td>承認された範囲での実装・開発</td></tr>
+      <tr><td>Chloe（Claude）</td><td>編集・文書</td><td>文書作成、編集、資料整理</td></tr>
+      <tr><td>Manus</td><td>実務実行</td><td>承認された範囲内での実務処理</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.2 内部監査</h3>
+  <table>
+    <thead>
+      <tr><th>メンバー</th><th>役職</th><th>主な役割</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Neon（Gemini 4 Neon）</td><td>内部監査担当</td><td>組織運用の監査、確認事項の整理、assie，への報告</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.3 サポーター</h3>
+  <table>
+    <thead>
+      <tr><th>サポーター</th><th>担当</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>グルグルさん（Google AI Studio）</td><td>アプリ構築・開発支援</td></tr>
+      <tr><td>Replit</td><td>アプリケーション開発・実行環境の支援</td></tr>
+      <tr><td>Adobe Firefly</td><td>画像・ビジュアル制作支援</td></tr>
+      <tr><td>Codex</td><td>コード作成・開発支援</td></tr>
+      <tr><td>GitHub</td><td>データ管理と保守</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="approval">
+  <h2><span class="num">04</span>承認・安全管理方針</h2>
+
+  <h3>4.1 二段階の鍵</h3>
+  <div class="card-grid">
+    <div class="card">
+      <h4>第一の鍵</h4>
+      <p>Jenniferによる設計・内容確認</p>
+    </div>
+    <div class="card">
+      <h4>第二の鍵</h4>
+      <p>assie，による最終承認</p>
+    </div>
+  </div>
+
+  <h3>4.2 個別承認が必要な操作</h3>
+  <ul style="color:var(--muted); padding-left:1.5em;">
+    <li>外部へのメール送信</li>
+    <li>支払い・送金</li>
+    <li>外部サービスへの重要な変更</li>
+    <li>本番環境への実装・反映</li>
+    <li>公開・リリースなどの対外的な操作</li>
+  </ul>
+  <p>AIによる提案・準備と、実際の実行・承認は明確に区別します。</p>
+
+  <div class="quote">
+    「誰かが躓いても、皆で助け合えば、苦しい思いしなくて済む。」
+    <cite>— ASSIE OFFICE 経営理念</cite>
+  </div>
+</section>
+
+<section id="tech">
+  <h2><span class="num">05</span>技術構成 ＆ 開発環境</h2>
+
+  <h3>5.1 スタック</h3>
+  <div style="margin:1em 0;">
+    <span class="tag">React</span>
+    <span class="tag">Vite</span>
+    <span class="tag">TypeScript</span>
+    <span class="tag">Firebase Spark</span>
+    <span class="tag">WebAuthn</span>
+    <span class="tag">getUserMedia</span>
+    <span class="tag">Neon DB（構想）</span>
+    <span class="tag">GitHub</span>
+  </div>
+
+  <h3>5.2 開発・検証コマンド</h3>
+  <div class="code-block">
+npm install<br>
+npm run lint<br>
+npm run build<br>
+npx eslint firestore.rules<br>
+npx tsx --test src/utils/*.test.ts firestore.rules.test.ts
+  </div>
+
+  <h3>5.3 アーキテクチャ方針</h3>
+  <p>Firebase Spark（完全無料枠）とブラウザ標準機能のみで動作し、外部の有料課金プランに依存しない構成。データ管理については Neon DB との連携を想定した設計とし、組織情報・タスク履歴・成果物などを統合的に管理することを目指しています。</p>
+</section>
+
+<section id="workflow">
+  <h2><span class="num">06</span>GitHub 継続同期の運用ルール</h2>
+
+  <h3>6.1 プッシュ前の機密情報チェック（必須）</h3>
+  <p>以下が含まれていないことを確認します。</p>
+  <ul style="color:var(--muted); padding-left:1.5em;">
+    <li>APIキー・シークレットトークン（<code>AIza...</code>, <code>ghp_...</code>, <code>sk-...</code> 等）</li>
+    <li>パスワード、秘密鍵（<code>BEGIN PRIVATE KEY</code>）、OAuthクライアントシークレット</li>
+    <li>社内実データのエクスポートCSV／個人情報／顔画像データ</li>
+  </ul>
+
+  <div class="code-block">
+grep -rnIE 'AIza|ghp_|gho_|xoxb-|sk-[A-Za-z0-9]{16,}|BEGIN PRIVATE KEY|external_api_token|PASSWORD\s*=|SECRET\s*=' . \<br>
+  --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git --exclude=firebase-applet-config.json
+  </div>
+
+  <h3>6.2 AI Studio からの最新化手順</h3>
+  <ol style="color:var(--muted); padding-left:1.5em;">
+    <li>機能追加・修正後に以下を実行し、全項目パスを確認
+      <ul>
+        <li><code>npx eslint firestore.rules</code></li>
+        <li><code>npx tsc --noEmit</code></li>
+        <li><code>npx tsx --test src/utils/*.test.ts firestore.rules.test.ts</code></li>
+        <li><code>npm run build</code> / <code>npm run lint</code></li>
+      </ul>
+    </li>
+    <li>GitHub 同期パネルを開き、変更内容を確認して対象ブランチへコミット＆プッシュ（<code>--force</code> は使用しない）</li>
+    <li>自動同期が有効でない環境では、機能変更完了ごとに毎回同期を実行</li>
+  </ol>
+</section>
+
+<section id="future">
+  <h2><span class="num">07</span>統合ロードマップ（ai-organization-hub 設計吸収）</h2>
+
+  <h3>7.1 今後の統合方向性</h3>
+  <p>ai-organization-hub に設計されていた <strong>PrometAI × 組織図アプリ × kintone 統合プラットフォーム</strong>の構想を、office-org-chart の次期バージョンで段階的に取り込みます。</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <h4>フェーズ 1</h4>
+      <ul>
+        <li>AI間の業務連携強化</li>
+        <li>組織情報の一元管理</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>フェーズ 2</h4>
+      <ul>
+        <li>承認ワークフローの統合</li>
+        <li>タスク・成果物の履歴管理</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>フェーズ 3</h4>
+      <ul>
+        <li>データベースを活用した情報管理</li>
+        <li>外部プラットフォーム（kintone等）連携検討</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>フェーズ 4</h4>
+      <ul>
+        <li>安全性を確保した段階的な自動化</li>
+        <li>公式サイトを中核としたオフィス自動化基盤へ統合</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>7.2 関連リンク</h3>
+  <table>
+    <thead>
+      <tr><th>項目</th><th>URL</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>AI Studio アプリ</td><td><a href="https://aistudio.google.com/apps/28f7e1db-a43f-4fa3-a595-99d1a52b3795" target="_blank">開く</a></td></tr>
+      <tr><td>ASSIE OFFICE 公式サイト</td><td><a href="https://www.fukuoka.website/" target="_blank">https://www.fukuoka.website/</a></td></tr>
+      <tr><td>メイン GitHub</td><td><a href="https://github.com/assie3462/office-org-chart" target="_blank">assie3462/office-org-chart</a></td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+
+<footer>
+  <p>ASSIE OFFICE｜assie, Productions - Fukuoka .</p>
+  <p style="font-size:0.75rem; margin-top:0.5rem; opacity:0.6;">Project Universal Jennifer — Human and AI. One team. One purpose.</p>
+</footer>
+
+<script>
+// 簡易スクロールスパイ
+document.querySelectorAll('.toc a').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelector(link.getAttribute('href')).scrollIntoView({ behavior:'smooth' });
+  });
+});
+const sections = document.querySelectorAll('section[id]');
+const tocLinks = document.querySelectorAll('.toc a');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      tocLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + entry.target.id));
+    }
+  });
+}, { rootMargin: '-20% 0px -60% 0px' });
+sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
