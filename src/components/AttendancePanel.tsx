@@ -32,11 +32,14 @@ import {
   ATTENDANCE_PUNCH_LABELS,
   checkAttendanceCorrectionPermissions,
   checkPunchGuard,
+  formatSelfRecordReason,
+  isSoloAdminSelfRecorded,
   roundCoordinate,
   todayIsoJst,
   DEFAULT_WORK_CONFIG,
   determineCurrentWorkStatus,
   formatMinutesToHours,
+  formatPunchTimeJst,
   generateAttendanceTimesheetCsv,
 } from '../utils/attendance';
 import { PageHeader, StatusBadge } from './ui/AppPrimitives';
@@ -51,10 +54,16 @@ export interface AttendancePanelProps {
   actorEmail?: string;
   globalRole?: WorkspaceRole;
   workspaceRole?: WorkspaceRole;
+  isGlobalAdmin?: boolean;
   isLocalPreview: boolean;
   onPunch: (record: AttendanceRecord) => Promise<void>;
   onSubmitCorrection: (request: AttendanceCorrectionRequest) => Promise<void>;
-  onDecideCorrection: (requestId: string, decision: 'approved' | 'rejected', reason: string) => Promise<void>;
+  onDecideCorrection: (
+    requestId: string,
+    decision: 'approved' | 'rejected',
+    reason: string,
+    isSelfRecord?: boolean
+  ) => Promise<void>;
 }
 
 export const AttendancePanel: React.FC<AttendancePanelProps> = ({
@@ -66,6 +75,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
   actorEmail,
   globalRole,
   workspaceRole,
+  isGlobalAdmin = false,
   isLocalPreview,
   onPunch,
   onSubmitCorrection,
@@ -73,7 +83,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
 }) => {
   const tx = useTx();
   const isManagerOrAdmin =
-    isLocalPreview || globalRole === 'admin' || workspaceRole === 'admin' || workspaceRole === 'editor';
+    isLocalPreview || isGlobalAdmin || globalRole === 'admin' || workspaceRole === 'admin' || workspaceRole === 'editor';
 
   const todayIso = useMemo(() => todayIsoJst(), []);
   const currentMonthIso = useMemo(() => todayIsoJst().slice(0, 7), []);
@@ -94,7 +104,10 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
   // Decision reason modal
   const [decidingRequestId, setDecidingRequestId] = useState<string | null>(null);
   const [decisionAction, setDecisionAction] = useState<'approved' | 'rejected'>('approved');
+  const [decisionIsSelfRecord, setDecisionIsSelfRecord] = useState(false);
   const [decisionReason, setDecisionReason] = useState('');
+  const [decisionError, setDecisionError] = useState<string | null>(null);
+  const [decisionBusy, setDecisionBusy] = useState(false);
 
   // Local camera confirmation modal (never persists captured face image)
   const [pendingCameraPunch, setPendingCameraPunch] = useState<AttendancePunchType | null>(null);
@@ -274,15 +287,28 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
 
   const handleExecuteDecision = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!decidingRequestId) return;
-    if (!decisionReason.trim()) {
-      alert(tx('承認・却下の理由を入力してください（必須）。'));
+    if (!decidingRequestId || decisionBusy) return;
+    const trimmed = decisionReason.trim();
+    if (!trimmed) {
+      setDecisionError(tx('理由を入力してください（必須）。'));
       return;
     }
-
-    await onDecideCorrection(decidingRequestId, decisionAction, decisionReason.trim());
-    setDecidingRequestId(null);
-    setDecisionReason('');
+    setDecisionBusy(true);
+    setDecisionError(null);
+    try {
+      const finalReason =
+        decisionIsSelfRecord && decisionAction === 'approved'
+          ? formatSelfRecordReason(trimmed)
+          : trimmed;
+      await onDecideCorrection(decidingRequestId, decisionAction, finalReason, decisionIsSelfRecord);
+      setDecidingRequestId(null);
+      setDecisionReason('');
+      setDecisionIsSelfRecord(false);
+    } catch (err) {
+      setDecisionError(err instanceof Error ? err.message : tx('記録の更新に失敗しました。'));
+    } finally {
+      setDecisionBusy(false);
+    }
   };
 
   return (
@@ -608,8 +634,8 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                     myMonthlySummary.days.map((d) => (
                       <tr key={d.date} className="hover:bg-slate-50">
                         <td className="py-2 px-3 font-bold text-slate-900">{d.date}</td>
-                        <td className="py-2 px-3 text-slate-700">{d.clockInTime ? d.clockInTime.slice(11, 16) : '—'}</td>
-                        <td className="py-2 px-3 text-slate-700">{d.clockOutTime ? d.clockOutTime.slice(11, 16) : '—'}</td>
+                        <td className="py-2 px-3 text-slate-700">{formatPunchTimeJst(d.clockInTime)}</td>
+                        <td className="py-2 px-3 text-slate-700">{formatPunchTimeJst(d.clockOutTime)}</td>
                         <td className="py-2 px-3 text-slate-600">{d.totalBreakMinutes}{tx("分")}</td>
                         <td className="py-2 px-3 font-bold text-slate-900">{tx(formatMinutesToHours(d.totalWorkMinutes))}</td>
                         <td className="py-2 px-3 text-indigo-700">{tx(d.overtimeMinutes > 0 ? `${d.overtimeMinutes}分` : '0分')}</td>
@@ -641,7 +667,10 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
         <div className="space-y-4">
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
             <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-              <h4 className="text-xs font-bold text-slate-900">{tx("打刻修正申請の一覧")}</h4>
+              <div>
+                <h4 className="text-xs font-bold text-slate-900">{tx("打刻修正申請の一覧")}</h4>
+                <p className="text-[10px] text-slate-500 mt-0.5">{tx("承認済み・本人記録済みの申請は、タイムカードと月間勤務表へ自動反映されます。")}</p>
+              </div>
               <button
                 type="button"
                 onClick={() => setIsCorrectionModalOpen(true)}
@@ -670,7 +699,8 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {correctionRequests.map((req) => {
-                      const check = checkAttendanceCorrectionPermissions(req, actorUid, isManagerOrAdmin);
+                      const check = checkAttendanceCorrectionPermissions(req, actorUid, isManagerOrAdmin, isGlobalAdmin);
+                      const selfRecorded = isSoloAdminSelfRecorded(req);
                       return (
                         <tr key={req.id} className="hover:bg-slate-50">
                           <td className="py-2 px-3 font-bold text-slate-900">{req.userName}</td>
@@ -678,21 +708,41 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                           <td className="py-2 px-3 font-mono">
                             {tx(ATTENDANCE_PUNCH_LABELS[req.proposedPunchType])} ({req.proposedTime.slice(11, 16)})
                           </td>
-                          <td className="py-2 px-3 max-w-xs truncate" title={req.reason}>
-                            {req.reason}
+                          <td className="py-2 px-3 max-w-xs truncate" title={req.decisionReason ? `${req.reason} / ${req.decisionReason}` : req.reason}>
+                            <div>{req.reason}</div>
+                            {req.decisionReason && (
+                              <div className="text-[10px] text-slate-500 truncate">
+                                {req.decisionReason}
+                              </div>
+                            )}
                           </td>
                           <td className="py-2 px-3">
                             <span
-                              className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                                req.status === 'approved'
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : req.status === 'rejected'
-                                    ? 'bg-rose-100 text-rose-800'
-                                    : 'bg-amber-100 text-amber-800'
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${
+                                req.status === 'approved' && selfRecorded
+                                  ? 'bg-indigo-100 text-indigo-800'
+                                  : req.status === 'approved'
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : req.status === 'rejected'
+                                      ? 'bg-rose-100 text-rose-800'
+                                      : 'bg-amber-100 text-amber-800'
                               }`}
                             >
-                              {tx(req.status === 'approved' ? '承認済' : req.status === 'rejected' ? '却下' : '承認待ち')}
+                              {tx(
+                                req.status === 'approved' && selfRecorded
+                                  ? '管理者本人記録'
+                                  : req.status === 'approved'
+                                    ? '承認済'
+                                    : req.status === 'rejected'
+                                      ? '却下'
+                                      : '承認待ち'
+                              )}
                             </span>
+                            {req.status === 'approved' && (
+                              <div className="text-[9px] text-slate-400 mt-0.5">
+                                {tx(selfRecorded ? '第三者承認なし · 自動反映済' : '自動反映済')}
+                              </div>
+                            )}
                           </td>
                           <td className="py-2 px-3 text-right">
                             {req.status === 'pending' && check.canApprove ? (
@@ -702,7 +752,9 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                                   onClick={() => {
                                     setDecidingRequestId(req.id);
                                     setDecisionAction('approved');
+                                    setDecisionIsSelfRecord(false);
                                     setDecisionReason('');
+                                    setDecisionError(null);
                                   }}
                                   className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
                                 >
@@ -713,9 +765,40 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                                   onClick={() => {
                                     setDecidingRequestId(req.id);
                                     setDecisionAction('rejected');
+                                    setDecisionIsSelfRecord(false);
                                     setDecisionReason('');
+                                    setDecisionError(null);
                                   }}
                                   className="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold cursor-pointer"
+                                >
+                                  {tx("却下")}
+                                </button>
+                              </div>
+                            ) : req.status === 'pending' && check.canSelfRecord ? (
+                              <div className="flex items-center justify-end gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setDecidingRequestId(req.id);
+                                    setDecisionAction('approved');
+                                    setDecisionIsSelfRecord(true);
+                                    setDecisionReason('');
+                                    setDecisionError(null);
+                                  }}
+                                  className="px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold whitespace-nowrap cursor-pointer"
+                                >
+                                  {tx("本人記録")}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setDecidingRequestId(req.id);
+                                    setDecisionAction('rejected');
+                                    setDecisionIsSelfRecord(true);
+                                    setDecisionReason('');
+                                    setDecisionError(null);
+                                  }}
+                                  className="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold whitespace-nowrap cursor-pointer"
                                 >
                                   {tx("却下")}
                                 </button>
@@ -863,25 +946,42 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
               <h4 className="text-sm font-bold text-slate-900">
-                {tx("打刻修正の")}{tx(decisionAction === 'approved' ? '承認' : '却下')}
+                {decisionIsSelfRecord && decisionAction === 'approved'
+                  ? tx("打刻修正の管理者本人記録")
+                  : `${tx("打刻修正の")}${tx(decisionAction === 'approved' ? '承認' : '却下')}`}
               </h4>
               <button
                 type="button"
-                onClick={() => setDecidingRequestId(null)}
+                onClick={() => {
+                  setDecidingRequestId(null);
+                  setDecisionError(null);
+                }}
                 className="text-slate-400 hover:text-slate-600 cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
+            {decisionIsSelfRecord && decisionAction === 'approved' && (
+              <div className="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-800 leading-relaxed">
+                {tx("1人運用モード（assie, 専用）のため、第三者承認ではなく「承認者なし・本人による事後修正」としてあなたのアカウントIDで記録します。")}
+              </div>
+            )}
+
+            {decisionError && (
+              <div role="alert" className="p-2 rounded-lg bg-rose-50 border border-rose-200 text-[11px] text-rose-700">
+                {decisionError}
+              </div>
+            )}
+
             <div>
               <label className="text-[11px] font-semibold text-slate-700 block mb-1">
-                {tx("判定理由（必須）")} <span className="text-rose-500">*</span>
+                {tx(decisionIsSelfRecord && decisionAction === 'approved' ? '事後修正の理由（必須）' : '判定理由（必須）')} <span className="text-rose-500">*</span>
               </label>
               <textarea
                 value={decisionReason}
                 onChange={(e) => setDecisionReason(e.target.value)}
-                placeholder={tx("確認結果や理由を入力してください")}
+                placeholder={tx(decisionIsSelfRecord && decisionAction === 'approved' ? '例：打刻忘れのため本人確認のうえ事後記録' : '確認結果や理由を入力してください')}
                 rows={3}
                 required
                 className="w-full p-2 rounded-lg border border-slate-300 text-xs"
@@ -891,18 +991,29 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
             <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
               <button
                 type="button"
-                onClick={() => setDecidingRequestId(null)}
-                className="min-h-[34px] px-3 rounded-lg border border-slate-300 text-slate-700 cursor-pointer"
+                disabled={decisionBusy}
+                onClick={() => {
+                  setDecidingRequestId(null);
+                  setDecisionError(null);
+                }}
+                className="min-h-[34px] px-3 rounded-lg border border-slate-300 text-slate-700 cursor-pointer disabled:opacity-50"
               >
                 {tx("キャンセル")}
               </button>
               <button
                 type="submit"
-                className={`min-h-[34px] px-4 rounded-lg text-white font-bold cursor-pointer ${
-                  decisionAction === 'approved' ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-rose-600 hover:bg-rose-500'
+                disabled={decisionBusy}
+                className={`min-h-[34px] px-4 rounded-lg text-white font-bold cursor-pointer disabled:opacity-50 ${
+                  decisionIsSelfRecord && decisionAction === 'approved'
+                    ? 'bg-indigo-600 hover:bg-indigo-500'
+                    : decisionAction === 'approved'
+                      ? 'bg-emerald-600 hover:bg-emerald-500'
+                      : 'bg-rose-600 hover:bg-rose-500'
                 }`}
               >
-                {tx(decisionAction === 'approved' ? '承認する' : '却下する')}
+                {decisionIsSelfRecord && decisionAction === 'approved'
+                  ? tx('本人記録として保存')
+                  : tx(decisionAction === 'approved' ? '承認する' : '却下する')}
               </button>
             </div>
           </form>

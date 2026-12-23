@@ -2075,20 +2075,27 @@ export async function decideAttendanceCorrectionInCloud(
   decision: 'approved' | 'rejected',
   reason: string,
   actorUid: string,
-  actorName: string
+  actorName: string,
+  isSelfRecord: boolean = false
 ): Promise<void> {
   const ref = doc(db, 'workspaces', workspaceId, 'attendanceCorrections', requestId);
   const cleanName = (actorName || '管理者').slice(0, 120);
-  const cleanReason = reason.trim().slice(0, 300);
-  if (!cleanReason) {
-    throw new Error('承認・却下の理由を入力してください。');
+  const trimmedReason = reason.trim();
+  if (!trimmedReason) {
+    throw new Error('承認・却下・本人記録の理由を入力してください。');
   }
+  const finalReason = isSelfRecord && decision === 'approved'
+    ? (trimmedReason.startsWith('[管理者本人記録・第三者承認なし]')
+        ? trimmedReason
+        : `[管理者本人記録・第三者承認なし] ${trimmedReason}`
+      ).slice(0, 300)
+    : trimmedReason.slice(0, 300);
   try {
     await updateDoc(ref, {
       status: decision,
       decidedByUid: actorUid,
       decidedByName: cleanName,
-      decisionReason: cleanReason,
+      decisionReason: finalReason,
       decidedAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -2096,9 +2103,13 @@ export async function decideAttendanceCorrectionInCloud(
       workspaceId,
       actorUid,
       cleanName,
-      decision === 'approved' ? '打刻修正承認' : '打刻修正却下',
+      isSelfRecord && decision === 'approved'
+        ? '打刻修正（管理者本人記録）'
+        : decision === 'approved'
+          ? '打刻修正承認'
+          : '打刻修正却下',
       requestId,
-      cleanReason.slice(0, 120)
+      finalReason.slice(0, 120)
     );
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, `workspaces/${workspaceId}/attendanceCorrections/${requestId}`);

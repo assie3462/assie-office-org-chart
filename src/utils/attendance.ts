@@ -31,14 +31,63 @@ export function formatMinutesToHours(minutes: number): string {
   return `${Math.floor(safe / 60)}時間${String(safe % 60).padStart(2, '0')}分`;
 }
 
+function toEpochMs(value: string): number {
+  const ms = new Date(value).getTime();
+  return Number.isFinite(ms) ? ms : 0;
+}
+
 function minutesBetween(start: string, end: string): number {
   const a = new Date(start).getTime();
   const b = new Date(end).getTime();
   return Number.isFinite(a) && Number.isFinite(b) && b > a ? Math.round((b - a) / 60000) : 0;
 }
 
+function toTimestampMs(value: unknown): number {
+  if (!value) return 0;
+  if (typeof value === 'string' || typeof value === 'number') {
+    const ms = new Date(value).getTime();
+    return Number.isFinite(ms) ? ms : 0;
+  }
+  if (typeof value === 'object' && value !== null) {
+    const v = value as { toMillis?: () => number; seconds?: number };
+    if (typeof v.toMillis === 'function') return v.toMillis();
+    if (typeof v.seconds === 'number') return v.seconds * 1000;
+  }
+  return 0;
+}
+
+/** ISO時刻（Z / +09:00 混在可）を JST の HH:mm 表示へ整形する。 */
+export function formatPunchTimeJst(value: string | undefined): string {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (!Number.isFinite(d.getTime())) {
+    return value.length >= 16 ? value.slice(11, 16) : value;
+  }
+  return new Intl.DateTimeFormat('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(d);
+}
+
+/** 修正申請の proposedTime を JST オフセット付き ISO 文字列へ正規化する。 */
+export function normalizeProposedPunchTimeIso(targetDate: string, proposedTime: string): string {
+  const trimmed = (proposedTime || '').trim();
+  if (/Z$|[+-]\d{2}:\d{2}$/.test(trimmed)) {
+    return trimmed;
+  }
+  const timeMatch = trimmed.match(/(\d{2}:\d{2})(?::(\d{2}))?/);
+  if (timeMatch) {
+    const hhmm = timeMatch[1];
+    const ss = timeMatch[2] || '00';
+    return `${targetDate}T${hhmm}:${ss}+09:00`;
+  }
+  return `${targetDate}T00:00:00+09:00`;
+}
+
 export function determineCurrentWorkStatus(records: AttendanceRecord[]) {
-  const latest = [...records].sort((a, b) => a.punchTime.localeCompare(b.punchTime)).at(-1);
+  const latest = [...records].sort((a, b) => toEpochMs(a.punchTime) - toEpochMs(b.punchTime)).at(-1);
   const status = !latest || latest.punchType === 'clock_out'
     ? (latest ? 'clocked_out' : 'not_started')
     : latest.punchType === 'break_start'
@@ -55,19 +104,95 @@ export function determineCurrentWorkStatus(records: AttendanceRecord[]) {
   };
 }
 
+export const SELF_RECORD_REASON_PREFIX = '[管理者本人記録・第三者承認なし] ';
+
+export function formatSelfRecordReason(reason: string): string {
+  const clean = reason.trim();
+  if (clean.startsWith(SELF_RECORD_REASON_PREFIX.trim())) {
+    return clean.slice(0, 300);
+  }
+  return `${SELF_RECORD_REASON_PREFIX}${clean}`.slice(0, 300);
+}
+
+export function isSoloAdminSelfRecorded(request: AttendanceCorrectionRequest): boolean {
+  if (request.status === 'pending') return false;
+  const reason = request.decisionReason || '';
+  return (
+    reason.startsWith(SELF_RECORD_REASON_PREFIX.trim()) ||
+    Boolean(request.decidedByUid && request.decidedByUid === request.userUid)
+  );
+}
+
 export function checkAttendanceCorrectionPermissions(
   request: AttendanceCorrectionRequest,
   actorUid: string,
-  isManagerOrAdmin: boolean
+  isManagerOrAdmin: boolean,
+  isGlobalAdmin: boolean = false
 ) {
   const isOwner = request.userUid === actorUid;
+  const isPending = request.status === 'pending';
+  const canSelfRecord = isGlobalAdmin && isOwner && isPending;
   return {
-    canView: isOwner || isManagerOrAdmin,
-    canEdit: isOwner && request.status === 'pending',
-    canApprove: isManagerOrAdmin && request.status === 'pending' && !isOwner,
-    canReject: isManagerOrAdmin && request.status === 'pending' && !isOwner,
-    isSelfBlocked: isManagerOrAdmin && isOwner && request.status === 'pending',
+    canView: isOwner || isManagerOrAdmin || isGlobalAdmin,
+    canEdit: isOwner && isPending,
+    canApprove: isManagerOrAdmin && isPending && !isOwner,
+    canReject: (isManagerOrAdmin && isPending && !isOwner) || canSelfRecord,
+    canSelfRecord,
+    isSelfBlocked: isManagerOrAdmin && isOwner && isPending && !isGlobalAdmin,
   };
+}
+
+/**
+ * 承認済み・管理者本人記録済みの打刻修正申請を、元の打刻レコードに自動反映する。
+ * - 元の打刻レコードは変更しない（不変の監査証跡として維持）。
+ * - 同じ (userUid, date, punchType) スロットに承認済み修正がある場合は最新の修正を優先反映し二重計上を防ぐ。
+ * - pending / rejected は反映しない。
+ */
+export function applyApprovedCorrectionsToAttendance(
+  records: AttendanceRecord[],
+  corrections: AttendanceCorrectionRequest[]
+): AttendanceRecord[] {
+  const approved = corrections.filter((req) => req.status === 'approved');
+  if (approved.length === 0) return records;
+
+  const latestBySlot = new Map<string, { req: AttendanceCorrectionRequest; orderMs: number }>();
+  approved.forEach((req, index) => {
+    const slotKey = `${req.userUid}|${req.targetDate}|${req.proposedPunchType}`;
+    const orderMs =
+      toTimestampMs(req.decidedAt) ||
+      toTimestampMs(req.updatedAt) ||
+      toTimestampMs(req.createdAt) ||
+      index;
+    const prev = latestBySlot.get(slotKey);
+    if (!prev || orderMs >= prev.orderMs) {
+      latestBySlot.set(slotKey, { req, orderMs });
+    }
+  });
+
+  const keptRaw = records.filter((rec) => {
+    const slotKey = `${rec.userUid}|${rec.punchDate}|${rec.punchType}`;
+    return !latestBySlot.has(slotKey);
+  });
+
+  const synthesized: AttendanceRecord[] = [...latestBySlot.values()].map(({ req }) => ({
+    id: `corr_applied_${req.id}`,
+    workspaceId: req.workspaceId,
+    userUid: req.userUid,
+    userName: req.userName,
+    punchType: req.proposedPunchType,
+    punchTime: normalizeProposedPunchTimeIso(req.targetDate, req.proposedTime),
+    punchDate: req.targetDate,
+    authMethod: 'login',
+    note: isSoloAdminSelfRecorded(req)
+      ? `[管理者本人記録・自動反映] ${req.reason}`
+      : `[修正承認・自動反映] ${req.reason}`,
+    locationConsent: false,
+    createdAt: req.decidedAt || req.updatedAt || req.createdAt,
+  }));
+
+  return [...keptRaw, ...synthesized].sort(
+    (a, b) => toEpochMs(b.punchTime) - toEpochMs(a.punchTime)
+  );
 }
 
 export interface AttendanceDaySummary {
@@ -104,7 +229,7 @@ export function aggregateMonthlyAttendance(
     grouped.set(r.punchDate, list);
   });
   const days = [...grouped.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, punches]) => {
-    punches.sort((a, b) => a.punchTime.localeCompare(b.punchTime));
+    punches.sort((a, b) => toEpochMs(a.punchTime) - toEpochMs(b.punchTime));
     let clockInTime: string | undefined;
     let clockOutTime: string | undefined;
     let breakStart: string | undefined;
@@ -140,7 +265,15 @@ export function aggregateMonthlyAttendance(
 export function generateAttendanceTimesheetCsv(summary: MonthlyAttendanceSummary): string {
   const rows = [
     ['日付', '出勤', '退勤', '休憩(分)', '実働(分)', '残業(分)', '状態'],
-    ...summary.days.map(d => [d.date, d.clockInTime || '', d.clockOutTime || '', String(d.totalBreakMinutes), String(d.totalWorkMinutes), String(d.overtimeMinutes), d.status]),
+    ...summary.days.map(d => [
+      d.date,
+      d.clockInTime ? formatPunchTimeJst(d.clockInTime) : '',
+      d.clockOutTime ? formatPunchTimeJst(d.clockOutTime) : '',
+      String(d.totalBreakMinutes),
+      String(d.totalWorkMinutes),
+      String(d.overtimeMinutes),
+      d.status,
+    ]),
   ];
   return rows.map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
 }

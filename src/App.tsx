@@ -31,6 +31,7 @@ const GoogleDrivePanel = lazy(() => import('./components/GoogleDrivePanel').then
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { buildNotifications, jstDateKey } from './utils/dashboard';
+import { applyApprovedCorrectionsToAttendance } from './utils/attendance';
 import { LegalSupportModal, type LegalTab } from './components/LegalSupportModal';
 import { AuthModal } from './components/AuthModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -766,10 +767,14 @@ function AppShell() {
   const displayedExpenses = isExpenseCloudConnected ? cloudExpenses : localExpenses;
   const displayedExpenseReports = isExpenseCloudConnected ? cloudExpenseReports : localExpenseReports;
   const displayedApprovalDocs = isExpenseCloudConnected ? cloudApprovalDocs : localApprovalDocs;
-  const displayedAttendance = isExpenseCloudConnected ? cloudAttendanceRecords : localAttendanceRecords;
+  const rawAttendance = isExpenseCloudConnected ? cloudAttendanceRecords : localAttendanceRecords;
   const displayedCorrections = isExpenseCloudConnected
     ? cloudAttendanceCorrections
     : localAttendanceCorrections;
+  const displayedAttendance = React.useMemo(
+    () => applyApprovedCorrectionsToAttendance(rawAttendance, displayedCorrections),
+    [rawAttendance, displayedCorrections]
+  );
   const displayedJournals = isExpenseCloudConnected ? cloudJournals : localJournals;
   const displayedFactoring = isExpenseCloudConnected ? cloudFactoringRecords : localFactoringRecords;
 
@@ -887,7 +892,7 @@ function AppShell() {
                 ［ assie ，Productions - Fukuoka ．］
               </span>
               <span className="block text-[10.5px] min-[390px]:text-[11px] sm:text-xs font-medium text-slate-600 leading-snug whitespace-nowrap mt-0.5">
-                {'統括センター [福岡拠点］ Office Org Chart v0.12 - '}
+                {'Office Org Chart v0.12 - '}
                 <a
                   href={ORG_METADATA.officialWebsite}
                   target="_blank"
@@ -1177,6 +1182,7 @@ function AppShell() {
             actorEmail={user?.email || undefined}
             globalRole={isExpenseCloudConnected ? userProfile?.role : 'admin'}
             workspaceRole={isExpenseCloudConnected ? workspaceRole : 'admin'}
+            isGlobalAdmin={isGlobalAdmin}
             isLocalPreview={!isExpenseCloudConnected}
             onPunch={async (record) => {
               if (isExpenseCloudConnected && user) {
@@ -1197,7 +1203,7 @@ function AppShell() {
                 ]);
               }
             }}
-            onDecideCorrection={async (requestId, decision, reason) => {
+            onDecideCorrection={async (requestId, decision, reason, isSelfRecord) => {
               if (isExpenseCloudConnected && user) {
                 await decideAttendanceCorrectionInCloud(
                   activeWorkspaceId,
@@ -1205,7 +1211,8 @@ function AppShell() {
                   decision,
                   reason,
                   user.uid,
-                  actorName
+                  actorName,
+                  Boolean(isSelfRecord && isGlobalAdmin)
                 );
               } else {
                 const nowIso = new Date().toISOString();
