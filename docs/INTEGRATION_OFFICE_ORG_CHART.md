@@ -13,7 +13,7 @@
 | リポジトリ | 扱い | 統合先配置 / 状態 |
 |---|---|---|
 | `assie-office-org-chart` | 最新ベース（正本） | ルート一式（41コンポーネント・承認・出退勤・経理・QR・PWA・Firestoreルール・イベントログ生成書類表示） |
-| `office-org-chart-remix` | 固有機能を移植済 | `launcher/`, `packaging/`（Electron/Capacitor/Windows起動スクリプト）, `src/lib/driveHelpers.ts`, `src/lib/driveHelpers.test.ts`（`firebase-applet-config.json` は移植対象外） |
+| `office-org-chart-remix` | **完全統合済** | `launcher/`, `packaging/`（Electron/Capacitor/Windows起動スクリプト）, `src/lib/{driveHelpers,driveClient,googleAuth,pwaHelpers}.ts` + tests, `src/hooks/{useOnlineStatus,usePWAInstall}.ts`, `src/components/{GoogleDrivePanel,GoogleSignInButton,DriveConfirmModal,OfflineIndicator,PWAInstallButton}.tsx`, `public/{icon.svg,pwa-*.png,apple-touch-icon.png}`（`firebase-applet-config.json` は統合先設定を維持・上書き禁止） |
 | `assie-office-org-chart-old` | 履歴保存 | コード上書きせず、元リポジトリ維持＋必要に応じてローカル `git bundle` / アーカイブタグで参照保存 |
 | `ai-organization-hub` | 設計書・SQL保存済 | `docs/hub/`（PrometAI × 組織図 × kintone 設計書、`schema-final.sql` / `seed-v1.1.sql` — 検証ブランチ専用・本番DB未適用） |
 | `O` | 空リポジトリ記録 | 0KB・ファイルなしのため統合コードなし（履歴記録のみ） |
@@ -22,7 +22,9 @@
 
 - **共有QRコード & 短縮URL**: `src/components/ShareQrModal.tsx`（`https://qr.paps.jp/apfj`）をそのまま維持。
 - **イベントログ「生成された書類」表示**: 構造化データ・折りたたみ／拡大表示・書類コピー・メール自動マスク・禁止語保護。
-- **PWA / 2段の鍵 / 多言語 / 経理・承認・出退勤**: 最新ベースから完全維持。
+- **Google Drive 連携（`drive` タブ）**: 最小権限スコープ（`drive` / `drive.activity.readonly`）、アクセストークンはメモリ内保持のみ、切断時も本体ログインを維持。
+- **PWA / オフライン表示 / 各OS導入ガイド**: ヘッダーの「アプリ化」ボタン＋オフライン状態バナー（`OfflineIndicator`）を統合。
+- **2段の鍵 / 多言語 / 経理・承認・出退勤**: 最新ベースから完全維持。
 
 ## 3. AI Provider Layer（GMO AI Gateway 対応）
 

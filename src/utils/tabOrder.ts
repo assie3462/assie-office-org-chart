@@ -12,6 +12,7 @@ export type ActiveTab =
   | 'delegate'
   | 'gates'
   | 'assistant'
+  | 'drive'
   | 'cloud';
 
 export const DEFAULT_TAB_ORDER: ActiveTab[] = [
@@ -28,6 +29,7 @@ export const DEFAULT_TAB_ORDER: ActiveTab[] = [
   'delegate',
   'gates',
   'assistant',
+  'drive',
   'cloud',
 ];
 

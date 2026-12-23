@@ -27,6 +27,9 @@ const TemplatePanel = lazy(() => import('./components/TemplatePanel').then(m => 
 const WorkflowPanel = lazy(() => import('./components/WorkflowPanel').then(m => ({ default: m.WorkflowPanel })));
 const CloudAccessPanel = lazy(() => import('./components/CloudAccessPanel').then(m => ({ default: m.CloudAccessPanel })));
 const GateSimulator = lazy(() => import('./components/GateSimulator').then(m => ({ default: m.GateSimulator })));
+const GoogleDrivePanel = lazy(() => import('./components/GoogleDrivePanel').then(m => ({ default: m.GoogleDrivePanel })));
+import { OfflineIndicator } from './components/OfflineIndicator';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { buildNotifications, jstDateKey } from './utils/dashboard';
 import { LegalSupportModal, type LegalTab } from './components/LegalSupportModal';
 import { AuthModal } from './components/AuthModal';
@@ -154,6 +157,7 @@ import {
   Share2,
   Bell,
   LayoutDashboard,
+  HardDrive,
 } from 'lucide-react';
 
 const LOCAL_LEADS_STORAGE_KEY = 'assie_web_leads_v1';
@@ -812,6 +816,7 @@ function AppShell() {
     delegate: { id: 'delegate', label: uiLanguage === 'en' ? 'AI Task Delegation' : 'AIタスク指示', shortLabel: uiLanguage === 'en' ? 'Tasks' : '指示', icon: Send },
     gates: { id: 'gates', label: uiLanguage === 'en' ? 'Two-Key Approval' : '二段の鍵', shortLabel: uiLanguage === 'en' ? 'Approval' : '鍵', icon: ShieldCheck },
     assistant: { id: 'assistant', label: uiLanguage === 'en' ? 'Jennifer AI Desk' : 'Jennifer ，AI 相談室', shortLabel: uiLanguage === 'en' ? 'AI Desk' : '相談室', icon: Bot },
+    drive: { id: 'drive', label: uiLanguage === 'en' ? 'Google Drive' : 'Google ドライブ', shortLabel: uiLanguage === 'en' ? 'Drive' : 'ドライブ', icon: HardDrive },
     cloud: { id: 'cloud', label: uiLanguage === 'en' ? 'Cloud & Access' : 'クラウド・権限', shortLabel: uiLanguage === 'en' ? 'Access' : '権限', icon: Cloud },
   };
 
@@ -928,6 +933,7 @@ function AppShell() {
                 )}
               </button>
             )}
+            <PWAInstallButton />
             <button type="button" onClick={() => setIsShareQrOpen(true)} aria-label={uiLanguage === 'en' ? 'Show share QR code' : '共有QRコードを表示' } className="min-h-[36px] sm:min-h-[32px] flex items-center gap-1 px-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold text-[11px] hover:bg-slate-50 whitespace-nowrap cursor-pointer"><Share2 className="w-3.5 h-3.5" /><span>{uiLanguage === 'en' ? 'Share' : 'シェア'}</span></button>
           </div>
         </div>
@@ -1535,6 +1541,7 @@ function AppShell() {
             }}
           />
         )}
+        {activeTab === 'drive' && <GoogleDrivePanel />}
         {activeTab === 'cloud' && (
           <CloudAccessPanel
             user={user}
@@ -1875,6 +1882,7 @@ function AppShell() {
         }}
         onOpenAuth={() => setIsAuthModalOpen(true)}
       />
+      <OfflineIndicator />
     </div>
     </LanguageProvider>
   );
